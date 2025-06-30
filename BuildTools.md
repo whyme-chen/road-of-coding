@@ -1,6 +1,6 @@
 # 基础理论
 
-构建是指将源代码转换为可执行软件的过程。构建工具的作用在于自动化和简化这一过程，使得开发人员能够更加高效地进行软件构建、测试和部署。
+**构建是指将源代码和资源文件转换为可执行软件的过程**。构建工具的作用在于自动化和简化这一过程，使得开发人员能够更加高效地进行软件构建、测试和部署。
 
 构建工具通常会执行以下任务：
 
@@ -12,7 +12,7 @@
 6. **静态代码分析**：对代码进行静态分析，寻找潜在的问题和优化点。
 7. **发布部署**：将构建好的软件发布到指定的环境中，可以是测试环境、预生产环境或者生产环境。
 
-项目的构建经历了三个时代：
+Java项目的构建经历了三个时代：
 
 * Apache Ant（2000 年左右）
 * Maven（2004年）
@@ -45,6 +45,7 @@ CMake官网：https://cmake.org/
 * GNU Make Manual: https://www.gnu.org/software/make/manual/
 * CMake官方文档: https://cmake.org/documentation/
 * Makefile Tutorial: https://makefiletutorial.com/
+* [20分钟Makefile光速入门教程](https://www.bilibili.com/video/BV1tyWWeeEpp/?spm_id_from=333.1245.0.0&vd_source=fabefd3fabfadb9324761989b55c26ea)
 
 ## 概述
 
@@ -88,32 +89,8 @@ Make是一个自动化构建工具，它通过读取Makefile文件中的规则�
    * 主要在Unix/Linux环境开发
    * 需要简单直接的构建流程
    * 团队熟悉Make语法
-   * 项目依赖关系相对简单
+   * 项目依赖关系相对简单make hello
 
-5. 最简单的Makefile
-
-   让我们从一个最简单的例子开始：
-
-   ```makefile
-   hello:
-       echo "Hello, World!"
-   ```
-
-   ~~~makefile
-   # 编译hello.c程序
-   hello: hello.c
-       gcc hello.c -o hello
-   
-   # 清理编译产物
-   clean:
-       rm -f hello
-   ~~~
-
-   运行方式：
-
-   ```bash
-   make hello
-   ```
 
 
 ## 基础语法
@@ -130,6 +107,33 @@ target: prerequisites
 - target: 目标文件
 - prerequisites: 依赖文件
 - command: 要执行的命令（必须以Tab开头）
+
+### 快速入门
+
+最简单的Makefile
+
+让我们从一个最简单的例子开始：
+
+```makefile
+hello:
+    echo "Hello, World!"
+```
+
+~~~makefile
+# 编译hello.c程序
+hello: hello.c
+    gcc hello.c -o hello
+
+# 清理编译产物
+clean:
+    rm -f hello
+~~~
+
+运行方式：
+
+```bash
+make hello
+```
 
 ### 变量使用
 
@@ -1269,6 +1273,8 @@ Gradle DSL 提供了灵活、强大的方式来管理项目的构建过程，并
 
 ### Kotlin
 
+> 具体参考：[Kotlin](./Kotlin)
+
 ### Groovy
 
 > 具体参考：[Groovy](./Groovy.md)
@@ -1292,6 +1298,8 @@ Gradle DSL 提供了灵活、强大的方式来管理项目的构建过程，并
 ## IDEA集成
 
 参考：[Gradle | IntelliJ IDEA Documentation (jetbrains.com)](https://www.jetbrains.com/help/idea/gradle.html)
+
+# Webpack
 
 # 常用镜像源
 
