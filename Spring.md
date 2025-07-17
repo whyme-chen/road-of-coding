@@ -521,8 +521,66 @@ Spring程序开发步骤：
     * \<map>标签
     * <properties>标签
   * <constructor-arg>标签 
-
 * <import>标签：导入其他的spring的分文件
+
+### 生命周期管理
+
+自定义Bean的初始化和销毁
+
+* 使用场景：常用于执行初始化任务（数据加载、资源分配）和资源释放（关闭文件，关闭数据库连接）
+
+* 实现方式：
+
+  * 接口`InitializingBean`和`DisposableBean`
+
+  * 注解`@PostConstruct`和`@PreDestroy`
+
+    * JSR-250规范的一部分，通常用于管理Bean的生命周期。在Spring框架或Java EE/ Jakarta EE环境中，这两个注解用于在Bean初始化和销毁时执行特定的方法。
+
+    * 一个类中可以有多个@PostConstruct和@PreDestroy方法，但通常每个类中只使用一个，以避免混淆。
+
+    * 被标识方法可以是任意访问修饰符（public、protected、private），但必须是void返回类型，并且不能有参数。
+
+    * 执行顺序
+
+      ~~~mermaid
+      graph LR
+      A[构造函数] --> B[依赖注入] --> C[@PostConstruct] --> D[业务方法] --> E[@PreDestroy]
+      
+      ~~~
+
+      
+
+  * XML配置中的init-method和destroy-method属性
+
+  ~~~java
+  import javax.annotation.PostConstruct;
+  import javax.annotation.PreDestroy;
+  
+  public class MyBean {
+  
+      public MyBean() {
+          System.out.println("MyBean的构造函数被调用");
+      }
+  
+      @PostConstruct
+      public void init() {
+          System.out.println("MyBean的@PostConstruct方法被调用，执行初始化操作");
+          // 这里可以执行初始化操作，比如打开资源、建立连接等
+      }
+  
+      public void doSomething() {
+          System.out.println("MyBean正在执行一些业务操作");
+      }
+  
+      @PreDestroy
+      public void destroy() {
+          System.out.println("MyBean的@PreDestroy方法被调用，执行清理操作");
+          // 这里可以执行清理操作，比如关闭资源、断开连接等
+      }
+  }
+  
+  ~~~
 
 ## 注解开发
 
