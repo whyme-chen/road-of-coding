@@ -6,6 +6,7 @@
 
 * https://www.bilibili.com/video/BV1WZ4y1P7Bp?p=1
 * https://www.bilibili.com/video/BV1Fi4y1S7ix/?p=2&spm_id_from=pageDriver&vd_source=fabefd3fabfadb9324761989b55c26ea
+* https://springdoc.tech/
 
 ## 简介
 
@@ -114,7 +115,11 @@ Spring程序开发步骤：
 
 ### Bean及其配置
 
-1. Bean：在Spring中，由Spring IoC容器管理的对象被称为Bean。在容器本身中，Bean定义被表示为 `BeanDefinition` 对象
+1. Bean：在Spring中，由Spring IoC容器管理的对象被称为Bean。在容器本身中，Bean定义被表示为 `BeanDefinition` 对象。配置方式通常又三种：
+
+   * 注解配置（主流趋势，推荐使用）：适用于自开发代码使用
+   * Java代码配置：适用与三方资源引入
+   * xml文件配置（或groovy脚本）：适用于三方资源引入
 
 2. Bean标签的基本配置
 
@@ -241,16 +246,14 @@ Spring程序开发步骤：
 
      * **有参构造**
 
-     * 属性注入（不推荐）
-
-     * `@Bean`方法参数或方法调用注入
+     * ~~属性注入（不推荐）~~
 
    * 注入方式的选择：
 
      ![image-20230212110259762](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121103544.png)
 
    ```
-   <!--setter方法-->
+<!--setter方法-->
    <bean id="userService" class="service.impl.UserServiceImpl">
        <property name="userDao" ref="userDao"/>
    </bean>
@@ -260,7 +263,7 @@ Spring程序开发步骤：
        <constructor-arg name="userDao" ref="userDao"/>
    </bean>
    ```
-
+   
 2. 依赖注入的数据类型
 
    * 普通数据类型
@@ -572,17 +575,25 @@ Spring程序开发步骤：
 
      ![image-20230212161055301](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121610894.png)
 
-   * @Resource： `@Resource`是Java EE提供的注解，也可以在Java SE中使用。它可以通过名称或类型进行依赖注入。
+   * @Resource： 
 
+     * `@Resource`是Java EE提供的注解，是JSR250规范的实现，也可以在Java SE中使用。
      * 当使用`@Resource`注解时，可以通过`name`属性指定要注入的依赖项的名称，或者通过`type`属性指定要注入的依赖项的类型。
-     * 如果指定了`name`属性，则会按照名称进行注入，如果没有找到与该名称匹配的依赖项，则会抛出异常。
+       * 如果指定了`name`属性，则会按照名称进行注入，如果没有找到与该名称匹配的依赖项，则会抛出异常。
        * 如果指定了`type`属性，则会按照类型进行注入，如果找到多个与该类型匹配的依赖项，则会选择其中一个进行注入。
        * 如果既没有指定`name`属性，也没有指定`type`属性，则会按照名称进行注入，即默认使用被注解字段或方法的名称作为依赖项的名称。
 
-   * @Autowired： `@Autowired`是Spring框架提供的注解，用于实现自动装配。该注解可以使用在成员变量、set方法和构造器上。
+   * @Inject：
 
+     * `@Inject`是JSR330 (Dependency Injection for Java)中的规范。
+     * 根据类型进行自动装配的，如果需要按名称进行装配，则需要配合@Named
+
+   * @Autowired：
+
+     *  `@Autowired`是Spring框架提供的注解，基于`AutowiredAnnotationBeanPostProcessor `实现用于实现自动装配。
+     * 该注解可以使用在成员变量、set方法、构造器、参数、注解上。
      * 当使用`@Autowired`注解时，Spring会尝试根据被注解字段或方法的类型来寻找匹配的依赖项进行注入。
-       * 如果找到多个与该类型匹配的依赖项，则会根据一定的规则（如优先级、限定符等）选择其中一个进行注入。
+       * 如果找到多个与该类型匹配的依赖项，则会根据一定的规则（如优先级、限定符等）选择其中一个进行注入。（搭配`@Qualifier`实现按照名称进行注入）
        * 如果没有找到与该类型匹配的依赖项，则会抛出异常。
 
      ![image-20230212161016594](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121610133.png)
@@ -671,7 +682,7 @@ Spring程序开发步骤：
 
 ### 核心概念
 
-1. AOP (Aspect Oriented Progr amming)：面向切面编程，一种编程范式。指导开发者如何组织程序结构。AOP并不是Spring框架的专属名称，它是OOP的一个延续，通过预编译的方式和运行期间动态代理实现程序功能的统一维护的一种技术。
+1. AOP (Aspect Oriented Programming)：面向切面编程，一种编程范式。指导开发者如何组织程序结构。AOP并不是Spring框架的专属名称，它是OOP的一个延续，通过**预编译的方式和运行期间动态代理**实现程序功能的统一维护的一种技术。
 
 2. 作用：在**不修改原始设计**的基础上为其进行**功能增强**
 
@@ -1138,19 +1149,17 @@ Spring Event是Spring的事件通知机制，可以将相互耦合的代码解�
    }
    ```
 
->>>>>>> 52071a02add265787740552d6708b67902e86887
-
 # Spring MVC
 
 参考文档：https://pdai.tech/files/kaitao-springMVC.pdf
 
 ## 概述
 
-SpringMVC是一种基于Java的实现MVC设计模型的请求驱动类型的轻量级**Web框架**，属于SpringFrameWork的后续产品，已经融合在Spring Web Flow中。SpringMVC已经成为目前最主流的MVC框架之一，并且随着Spring3.0 的发布,全面超越Struts2,成为最优秀的MVC框架。它通过一套注解， 让一个简单的Java类成为处理请求的控制器，而无须实现任何接口。同时它还支持RESTful编程风格的请求。
+SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的轻量级Web框架**，属于SpringFrameWork的后续产品，已经融合在Spring Web Flow中。SpringMVC已经成为目前最主流的MVC框架之一，并且随着Spring3.0 的发布,全面超越Struts2,成为最优秀的MVC框架。它通过一套注解， 让一个简单的Java类成为处理请求的控制器，而无须实现任何接口。同时它还支持RESTful编程风格的请求。
 
 ![image-20220318144526046](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220318144526046.png)
 
-### SpringMVC开发步骤
+## 开发步骤
 
 1. 导入SpringMVC相关坐标（spring-webmvc和javax.servlet-api）
 
@@ -1217,6 +1226,8 @@ SpringMVC是一种基于Java的实现MVC设计模型的请求驱动类型的轻�
 
 ![image-20230217165530465](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171655397.png)
 
+![image-20220331215507482](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220331215507482.png)
+
 4. 配置SpringMVC核心文件（spring-mvc.xml或者注解形式）
    ![image-20230217150429514](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171504191.png)
 
@@ -1224,13 +1235,11 @@ SpringMVC是一种基于Java的实现MVC设计模型的请求驱动类型的轻�
 
    ![image-20220318144920983](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220318144920983.png)
 
-### SpringMvc组件解析（执行流程分析）
+## 组件解析（执行流程分析）
 
 参考视频：https://www.bilibili.com/video/BV1WZ4y1P7Bp?p=46&vd_source=fabefd3fabfadb9324761989b55c26ea
 
 ![image-20230217164118218](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171641527.png)
-
-![](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220318152049532.png)
 
 ![image-20230218093259342](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302180933186.png)
 
@@ -1242,7 +1251,7 @@ SpringMVC是一种基于Java的实现MVC设计模型的请求驱动类型的轻�
 
 4. DispatcherServlet调用HandlerAdapter处理器适配器。
 
-5. HandlerAdapter经过适配调用具体的处理器(Controller,咖叫后端控制器)。
+5. HandlerAdapter经过适配调用具体的处理器(Controller，后端控制器)。
 
 6. Controller执行完成返回ModelAndView。
 
@@ -1279,16 +1288,16 @@ SpringMVC是一种基于Java的实现MVC设计模型的请求驱动类型的轻�
 > 6、视图View（需要工程师开发）
 > 作用：把数据展现给用户的页面
 > View是一个接口，实现类支持不同的View技术（jsp、freemarker、pdf等）
+>
+> 7、LocaleResolver
+>
+> 作用：在视图解析/渲染时，还需要考虑国际化(Local)
+>
+> 8、 ThemeResolver
+>
+> 作用：ThemeSource接口和ThemeResolver，包含一些静态资源的集合(样式及图片等），用来控制应用的视觉风格。
 
-### SpringMVC注解解析
-
-![image-20220318152957666](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220318152957666.png)
-
-### SpringMVC配置文件解析
-
-![image-20220331215507482](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220331215507482.png)
-
-## SpringMVC的数据响应
+## 数据响应
 
 1. 响应方式
 
@@ -1435,7 +1444,7 @@ SpringMVC是一种基于Java的实现MVC设计模型的请求驱动类型的轻�
    </beans>
    ```
 
-## SpringMVC获得请求数据
+## 请求数据解析
 
 1. 获得请求参数
 
@@ -1743,6 +1752,1127 @@ SpringMVC是一种基于Java的实现MVC设计模型的请求驱动类型的轻�
    请求路径参数
 
    ![image-20220223213435601](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220223213435601.png)
+
+# Spring Boot
+
+## 基础入门
+
+### 简介
+
+1. 概述：SringBoot是由Pivtal团队提供的全新框架，其设计目的是用来简化Spring的初始搭建和开发过程。
+
+2. 优势对比
+
+   * Spring程序
+     * 依赖设置繁琐
+     * 配置繁琐
+   * SpringBoot程序优点
+     * 起步依赖：提供依赖启动器简化构建配置，可快速构建独立的Spring应用
+     * 辅助功能：直接嵌入Tomcat、Jetty和Undertow服务器（无需部署WAR文件）
+     * 自动配置：简化常用工程相关配置
+
+### 快速上手
+
+> 注意从SpringBoot3.1.1开始需要java17，spring framework6.0.10及以上版本
+
+3. 创建项目方式
+
+   * 借助idea创建（阿里镜像网址：[http://start.aliyun](http://start.aliyun)）
+   * 借助官网创建（https://start.spring.io/）
+   * 创建Maven项目，手动添加Springboot依赖
+
+4. 入门案例解析
+
+   * parent：所有SpringBoot项目要继承的项目，定义了若干坐标版本号（依赖管理，而非依赖）以达到减少依赖冲突的目的。
+
+     ![image-20220223170214665](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220223170214665.png)
+
+   * starter：定义了当前项目使用的所有依赖坐标，以达到减少依赖配置的目的。
+
+   * 引导类
+
+     ![image-20220223173016842](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220223173016842.png)
+
+   * 内嵌tomcat
+
+     ![image-20220223173832559](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220223173832559.png)
+
+5. 热部署
+
+   在开发过程中，通常会对一段业务代码不断地修改测试，在修改之后往往需要重启服务，有些服务需要加载很久才能启动成功，这种不必要的重复操作极大的降低了程序开发效率。为此，Spring Boot框架专门提供了进行热部署的依赖启动器，用于进行项目热部署，而无需手动重启项目。
+
+   * 添加spring-boot-devtools热部署依赖启动器
+
+     ```xml
+     <!-- 引入热部署依赖 -->
+     <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-devtools</artifactId>
+     </dependency>
+     ```
+
+   * idea工具热部署设置
+
+### 基础配置
+
+#### 全局配置文件
+
+1. 属性配置
+
+   配置属性参考：https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html#appendix.application-properties
+
+   ![image-20220223222016095](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220223222016095.png)
+
+   注意：SpringBoot默认配置文件为application.properties，通过键值对配置
+
+2. 配置文件分类
+
+   * properties
+   * yml(主流)
+   * yaml
+
+   ![image-20220223222330450](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220223222330450.png)
+
+   > 注意：SpringBootp配置文件的加载顺序（优先级）：**properties>yml>yaml**
+   >
+   > 使用idea在yaml文件中配置时，代码提示失效解决方案：
+   >
+   > ![image-20220224150428417](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224150428417.png)
+
+3. yaml文件
+
+   * YAML（YAML Ain‘t Markup Lanuage），一种数据序列化格式
+
+   * 优点：
+
+     * 容易阅读
+     * 容易与脚本语言交互
+     * 以数据为核心，重数据轻格式
+
+   * YAML文件扩展名
+
+     * .yml
+     * .yaml(主流)
+
+   * yaml语法规则
+
+     ![image-20220224150924547](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224150924547.png)
+
+     ![image-20220224151857640](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224151857640.png)
+
+     ![image-20220224152016549](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224152016549.png)
+
+   * yaml数据读取
+
+     ![image-20220224152744940](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224152744940.png)
+
+     * 将全部数据封装到Envirorment对象
+
+       ![image-20220224155427033](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224155427033.png)
+
+     * 自定义对象封装指定数据
+
+       ![image-20220224160118620](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224160118620.png)
+
+   * 引用变量
+
+     ![image-20220224155032097](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224155032097.png)
+
+> 总结：
+>
+> 1. 读取配置文件数据的方式
+>    * 使用Environment对象的getProperty()方法读取
+>    * 使用@Value注解
+>    * 使用@ConfigurationProperties(prefix = "")注解进行映射
+
+#### 自定义配置文件
+
+1. @PropertySource：在项目启动入口类中使用，将自定义的配置文件加载到项目中（.property或.yml文件）
+2. @ImportResource：在项目启动入口类中使用，将自定义配置文件加载到Spring上下文中（.xml文件）
+3. @Configuration：
+
+### 高级配置
+
+1. 使用@ConfigurationProperties为第三方bean绑定属性
+
+   ![image-20230528163717624](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281637305.png)
+
+   ![image-20230528164057851](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281641781.png)
+
+2. 松散绑定
+
+   * @CanfigurationProperties绑定属性支持属性名宽松绑定，绑定前缀名命名规范:仅能使用纯小写字母、数字、下划线作为合法的字符
+   * 宽松绑定不支持注解@Value引用单个属性的方式
+
+3. 常用计量单位
+
+   ![image-20230528165141032](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281651311.png)
+
+4. 开启Bean数据校验
+
+   * 添加JSR303规范坐标与Hibernate校验框架对应坐标
+
+     ![image-20230528170422423](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281704053.png)
+
+   * 对Bean开启校验功能
+
+     ![image-20230528170501329](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281705453.png)
+
+   * 设置校验规则
+
+     ![image-20230528170521320](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281705729.png)
+
+### 常用注解
+
+参考文章：https://juejin.cn/post/6844904136492711950
+
+1. @SpringBootApplication：
+
+   ~~~java
+   @Target({ElementType.TYPE})
+   @Retention(RetentionPolicy.RUNTIME)
+   @Documented
+   @Inherited
+   @SpringBootConfiguration
+   @EnableAutoConfiguration
+   @ComponentScan(
+       excludeFilters = {@Filter(
+       type = FilterType.CUSTOM,
+       classes = {TypeExcludeFilter.class}
+   ), @Filter(
+       type = FilterType.CUSTOM,
+       classes = {AutoConfigurationExcludeFilter.class}
+   )}
+   )
+   public @interface SpringBootApplication {
+       //......
+   }
+   ~~~
+
+2. @import
+
+   * springboot中@Enable***开头的注解表示开启某项功能，其底层依赖@import注解。
+   * @import注解可以向容器中导入类，这些类对象会被注入到容器中
+     * 直接导入
+     * 导入配置类
+     * 导入ImportSelector接口实现类
+     * 导入ImportBeanDefinitionRegister接口的实现类
+
+3. @ConditionalOnClass&@ConditionOnBean等条件依赖注解
+
+   用于在特定条件下加载或不加载一个Bean或一个配置类。
+
+   `@ConditionalOnClass`: 这个注解用于指定只有在**类路径下存在指定的类**时才会创建被注解的Bean或配置类。如果类路径中不存在指定的类，则不会创建。
+
+   `@ConditionalOnBean`: 这个注解用于指定只有在**Spring容器中存在指定的Bean**时才会创建被注解的Bean或配置类。如果Spring容器中不存在指定的Bean，则不会创建。
+
+   常见的条件依赖注解有：
+
+   | 注解                            | 功能说明                                             |
+   | ------------------------------- | ---------------------------------------------------- |
+   | @ConditionalOnBean              | 仅在当前上下文中存在某个bean时，才会实例化这个Bean   |
+   | @ConditionalOnClass             | 某个class位于类路径上，才会实例化这个Bean            |
+   | @ConditionalOnExpression        | 当表达式为true的时候，才会实例化这个Bean             |
+   | @ConditionalOnMissingBean       | 仅在当前上下文中不存在某个bean时，才会实例化这个Bean |
+   | @ConditionalOnMissingClass      | 某个class在类路径上不存在的时候，才会实例化这个Bean  |
+   | @ConditionalOnNotWebApplication | 不是web应用时才会实例化这个Bean                      |
+   | @AutoConfigureAfter             | 在某个bean完成自动配置后实例化这个bean               |
+   | @AutoConfigureBefore            | 在某个bean完成自动配置前实例化这个bean               |
+
+## 应用
+
+参考：
+
+* https://gitee.com/BiMon/spring-boot-demo
+
+### 导入导出Excel
+
+#### Apache POI
+
+#### hutool
+
+#### EasyPOI
+
+3. 基于EasyPoi导出
+
+   参考：https://zhuanlan.zhihu.com/p/426308817
+
+   ```java
+       /**
+        * easypoi实现导出
+        * @param map
+        * @param request
+        * @param response
+        */
+       @RequestMapping(value = "/exportByEasyPoi", method = RequestMethod.GET)
+       public void exportByEasyPoi(ModelMap map,
+                                    HttpServletRequest request,
+                                    HttpServletResponse response) {
+           List<User> users = userMapper.selectList(null);
+           ExportParams params = new ExportParams("用户列表", "用户列表", ExcelType.XSSF);
+           map.put(NormalExcelConstants.DATA_LIST, users);
+           map.put(NormalExcelConstants.CLASS, User.class);
+           map.put(NormalExcelConstants.PARAMS, params);
+           map.put(NormalExcelConstants.FILE_NAME, "users");
+           PoiBaseView.render(map, request, response, NormalExcelConstants.EASYPOI_EXCEL_VIEW);
+       }
+   
+   ==========================================
+   /**
+   实体类
+   */
+   package com.example.pojo;
+   
+   import cn.afterturn.easypoi.excel.annotation.Excel;
+   import com.baomidou.mybatisplus.annotation.IdType;
+   import com.baomidou.mybatisplus.annotation.TableId;
+   import com.baomidou.mybatisplus.annotation.TableName;
+   import lombok.AllArgsConstructor;
+   import lombok.Data;
+   import lombok.EqualsAndHashCode;
+   import lombok.NoArgsConstructor;
+   
+   /**
+    * @author whyme-chen
+    * @date 2022/4/30 9:30
+    */
+   @Data
+   @TableName(value = "tb_user")
+   @AllArgsConstructor
+   @NoArgsConstructor
+   @EqualsAndHashCode(callSuper = false)
+   public class User {
+       /*
+   * EasyPoi的核心注解@Excel，通过在对象上添加@Excel注解，可以将对象信息直接导出到Excel中去，下面对注解中的属性做个介绍；
+       name：Excel中的列名；
+       width：指定列的宽度；
+       needMerge：是否需要纵向合并单元格；
+       format：当属性为时间类型时，设置时间的导出导出格式；
+       desensitizationRule：数据脱敏处理，3_4表示只显示字符串的前3位和后4位，其他为*号；
+       replace：对属性进行替换；
+       suffix：对数据添加后缀。
+   * */
+   
+   @TableId(value = "id",type = IdType.AUTO)
+   @Excel(name = "ID",width = 10)
+   private Long id;
+   
+   @Excel(name = "用户名",width = 30)
+   private String userName;
+   
+   @Excel(name = "密码",width = 40)
+   private String password;
+   
+   @Excel(name = "姓名",width = 30)
+   private String name;
+   
+   @Excel(name = "年龄",width = 20,replace = {"男_0", "女_1"})
+   private Integer age;
+   
+   @Excel(name = "邮箱",width = 50)
+   private String email;
+   }
+   ```
+
+4. 基于EasyPoi导入
+
+   ~~~java
+   @RequestMapping(value = "/importByEasyPoi", method = RequestMethod.POST)
+       public String importByEasyPoi(@RequestPart("file") MultipartFile file) {
+           ImportParams params = new ImportParams();
+           params.setTitleRows(1);
+           params.setHeadRows(1);
+           try {
+               List<User> list = ExcelImportUtil.importExcel(
+                       file.getInputStream(),
+                       User.class, params);
+               return list.toString();
+           } catch (Exception e) {
+               e.printStackTrace();
+               return "导入失败！";
+           }
+       }
+   ~~~
+
+#### EasyExcel
+
+参考：
+
+* [黑马阿里EasyExcel实战教程](https://www.bilibili.com/video/BV1bF411D7M8/?spm_id_from=333.337.search-card.all.click&vd_source=fabefd3fabfadb9324761989b55c26ea)
+* [官网](https://easyexcel.opensource.alibaba.com/)
+
+1. EasyExcel
+2. 快速入门
+
+### 发送邮件
+
+#### 基本概念
+
+1. SMTP（Simple Mail Transfer Protocol）：简单邮件传输协议，用于发送电子邮件的传输协议
+2. POP3（Post Office Protocol - Version 3）：用于接收电子邮件的标准协议
+3. IMAP（Interface Mail Access Protocol）：互联网消息协议，是POP3的替代协议
+
+#### 基于JavaMail实现
+
+参考：https://www.cnblogs.com/antLaddie/p/15583991.html
+
+#### 整合JavaMail
+
+1. 导入依赖
+
+   ```xml
+           <dependency>
+               <groupId>org.springframework.boot</groupId>
+               <artifactId>spring-boot-starter-mail</artifactId>
+           </dependency>
+   ```
+
+2. 配置
+
+   ```yml
+     # 邮箱配置（application.yml中）（开启邮箱的SMTP服务）
+     mail:
+       host: smtp.qq.com
+       username: 2710335790@qq.com
+       password: untmkgyrgdjbdhag
+   ```
+
+3. 编写代码，发送邮件
+
+   ```java
+   package com.chen.service.impl;
+   
+   import com.chen.service.ISendMailService;
+   import org.springframework.beans.factory.annotation.Autowired;
+   import org.springframework.mail.SimpleMailMessage;
+   import org.springframework.mail.javamail.JavaMailSender;
+   import org.springframework.mail.javamail.MimeMessageHelper;
+   import org.springframework.stereotype.Service;
+   
+   import javax.mail.MessagingException;
+   import javax.mail.internet.MimeMessage;
+   import java.io.File;
+   
+   /**
+    * @author whyme-chen
+    * @date 2022/5/8 19:52
+    */
+   @Service
+   public class SendMailServiceImpl implements ISendMailService {
+   
+       @Autowired
+       private JavaMailSender javaMailSender;
+   
+       //邮件发送人
+        private String form = "2710335790@qq.com";
+       //邮件接收人
+       private String to = "2949613269@qq.com";
+       // 邮件标题
+       private String subject = "测试";
+       // 邮件正文
+       private String context = "测试邮件发送功能的实现";
+       // 邮件正文2
+       private String text = "<a href='https://www.baidu.com/'>前往百度</a>";
+       /**
+    * 发送简单邮件
+    */
+   @Override
+   public void sendMail() {
+       SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
+       //设置基本信息
+       simpleMailMessage.setFrom(form);//whymechen将替代邮箱好+"whymechen"
+       simpleMailMessage.setTo(to);
+       simpleMailMessage.setSubject(subject);
+       simpleMailMessage.setText(context);
+   
+       javaMailSender.send(simpleMailMessage);
+   }
+   
+   /**
+    * 发送多部件邮件
+    */
+   @Override
+   public void sendMultiPartsMail() {
+       try {
+           MimeMessage mimeMessage =javaMailSender.createMimeMessage();
+           MimeMessageHelper helper = new MimeMessageHelper(mimeMessage,true);//true表示是否允许发送附件
+   
+           helper.setFrom(form);
+           helper.setTo(to);
+           helper.setSubject(subject);
+           helper.setText(text,true);//可以解析html
+   
+           //添加附件
+           File lanqiao = new File("C:\\Users\\hp\\Desktop\\蓝桥常见考点.txt");
+           helper.addAttachment(lanqiao.getName(),lanqiao);
+   
+           javaMailSender.send(mimeMessage);
+       } catch (MessagingException e) {
+           e.printStackTrace();
+       }
+   }
+   ```
+
+### 打包与运维
+
+1. 使用maven打包项目后，可以使用`java -jar 工程名`运行jar包
+
+   ![image-20230524230040792](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305242300813.png)
+
+2. 临时属性设置
+
+   ~~~shell
+   # 带属性数启动SpringBoot，携带多个属性启动SpringBoot，属性间使用空格分隔
+   java –jar springboot.jar –-server.port=80
+   ~~~
+
+3. 属性加载顺序
+
+   参考地址：https://docs.spring.io/spring-boot/docs/current/referencehtml/spring-boot-features.htmlboot-features-external-config
+
+4. 配置文件类别：多层级配置文件间的属性采用叠加并覆盖的形式作用于程序
+
+   ![image-20230524231842289](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305242318701.png)
+
+5. 自定义配置文件
+
+   ![image-20230524232149244](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305242321432.png)
+
+   注意：
+
+   * 单服务器项目: 使用自定义配置文件需求较低
+   * 多服务器项目: 使用自定义配置文件需求较高，将所有配置放置在一个目录中，统一管理
+   * 基于springcloud技术，所有的服务器将不再设置配置文件，而是通过配置中心进行设定，动态加载配置信息
+
+6. 多环境开发
+
+   ![image-20230525221702051](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305252217588.png)
+
+   ![image-20230525221957097](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305252219487.png)
+
+   ![image-20230525222405129](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305252224524.png)
+
+   > 当Maven与SpringBoot同时对多环境进行控制时，以Mavn为主SpringBoot使用@..@占位符读取Maven对应的配置属性值。
+   >
+   > 基于SpringBoot读取Maven配置属性的前提下，如果在Idea下测工程时pom.xml每次更新需要手动compile方可生效。
+
+### 日志控制
+
+参考：[Spring Boot统一日志框架](http://c.biancheng.net/spring_boot/slf4j-logback.html)
+
+Spring Boot 选用 SLF4J + Logback 的组合来搭建日志系统。
+
+#### 日志配置
+
+1. 日志级别：
+
+   | 序号 | 日志级别 | 说明                                                        |
+   | ---- | -------- | ----------------------------------------------------------- |
+   | 1    | trace    | 追踪，指明程序运行轨迹。                                    |
+   | 2    | debug    | 调试，实际应用中一般将其作为最低级别，而 trace 则很少使用。 |
+   | 3    | info     | 输出重要的信息，使用较多。                                  |
+   | 4    | warn     | 警告，使用较多。                                            |
+   | 5    | error    | 错误信息，使用较多。                                        |
+
+   > 上述日志级别的优先级依次升高。当一条日志信息的级别大于或等于配置文件的级别时，就对这条日志进行记录。
+
+2. 日志输出格式
+
+   | 序号 | 输出格式                     | 说明                                                         |
+   | ---- | ---------------------------- | ------------------------------------------------------------ |
+   | 1    | %d{yyyy-MM-dd HH:mm:ss, SSS} | 日志生产时间,输出到毫秒的时间                                |
+   | 2    | %-5level                     | 输出日志级别，-5 表示左对齐并且固定输出 5 个字符，如果不足在右边补 0 |
+   | 3    | %logger 或 %c                | logger 的名称                                                |
+   | 4    | %thread 或 %t                | 输出当前线程名称                                             |
+   | 5    | %p                           | 日志输出格式                                                 |
+   | 6    | %message 或 %msg 或 %m       | 日志内容，即 logger.info("message")                          |
+   | 7    | %n                           | 换行符                                                       |
+   | 8    | %class 或 %C                 | 输出 Java 类名                                               |
+   | 9    | %file 或 %F                  | 输出文件名                                                   |
+   | 10   | %L                           | 输出错误行号                                                 |
+   | 11   | %method 或 %M                | 输出方法名                                                   |
+   | 12   | %l                           | 输出语句所在的行数, 包括类名、方法名、文件名、行数           |
+   | 13   | hostName                     | 本地机器名                                                   |
+   | 14   | hostAddress                  | 本地 ip 地址                                                 |
+
+3. 常见配置文件选项
+
+   ~~~yml
+   
+   logging:
+     # 配置记录器级别
+     level:
+       org.springframework.web: "debug"
+       org.hibernate: "error"
+   ~~~
+
+4. 自定义日志配置
+
+   在 Spring Boot 的配置文件 application.porperties/yml 中，可以对日志的一些默认配置进行修改，但这种方式只能修改个别的日志配置，想要修改更多的配置或者使用更高级的功能，则需要通过日志实现框架自己的配置文件进行配置。
+
+   Spring 官方提供了各个日志实现框架所需的配置文件，用户只要将指定的配置文件放置到项目的类路径下即可。
+
+   | 日志框架                | 配置文件                                                     |
+   | ----------------------- | ------------------------------------------------------------ |
+   | Logback                 | logback-spring.xml、logback-spring.groovy、logback.xml、logback.groovy |
+   | Log4j2                  | log4j2-spring.xml、log4j2.xml                                |
+   | JUL (Java Util Logging) | logging.properties                                           |
+
+   > 从上可以看出日志框架的配置文件主要分为两类，一类是普通的日志配置文件，即不带spring标识的配置文件，例如logback.xml，一类是带有spring标识的配置文件，例如logback-spring.xml
+
+   logback.xml等项目的类路径不带 spring 标识的普通日志配置文件，会跳过 Spring Boot，直接被日志框架加载。
+
+   ~~~xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <!--
+   scan：当此属性设置为true时，配置文件如果发生改变，将会被重新加载，默认值为true。
+   scanPeriod：设置监测配置文件是否有修改的时间间隔，如果没有给出时间单位，默认单位是毫秒当scan为true时，此属性生效。默认的时间间隔为1分钟。
+   debug：当此属性设置为true时，将打印出logback内部日志信息，实时查看logback运行状态。默认值为false。
+   -->
+   <configuration scan="false" scanPeriod="60 seconds" debug="false">
+       <!-- 定义日志的根目录 -->
+       <property name="LOG_HOME" value="/app/log"/>
+       <!-- 定义日志文件名称 -->
+       <property name="appName" value="bianchengbang-spring-boot-logging"></property>
+       <!-- ch.qos.logback.core.ConsoleAppender 表示控制台输出 -->
+       <appender name="stdout" class="ch.qos.logback.core.ConsoleAppender">
+           <!--
+           日志输出格式：
+      %d表示日期时间，
+      %thread表示线程名，
+      %-5level：级别从左显示5个字符宽度
+      %logger{50} 表示logger名字最长50个字符，否则按照句点分割。
+      %msg：日志消息，
+      %n是换行符
+           -->
+           <layout class="ch.qos.logback.classic.PatternLayout">
+               <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread]**************** %-5level %logger{50} - %msg%n</pattern>
+           </layout>
+       </appender>
+   
+       <!-- 滚动记录文件，先将日志记录到指定文件，当符合某个条件时，将日志记录到其他文件 -->
+       <appender name="appLogAppender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+           <!-- 指定日志文件的名称 -->
+           <file>${LOG_HOME}/${appName}.log</file>
+           <!--
+           当发生滚动时，决定 RollingFileAppender 的行为，涉及文件移动和重命名
+           TimeBasedRollingPolicy： 最常用的滚动策略，它根据时间来制定滚动策略，既负责滚动也负责出发滚动。
+           -->
+           <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+               <!--
+               滚动时产生的文件的存放位置及文件名称 %d{yyyy-MM-dd}：按天进行日志滚动
+               %i：当文件大小超过maxFileSize时，按照i进行文件滚动
+               -->
+               <fileNamePattern>${LOG_HOME}/${appName}-%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+               <!--
+               可选节点，控制保留的归档文件的最大数量，超出数量就删除旧文件。假设设置每天滚动，
+               且maxHistory是365，则只保存最近365天的文件，删除之前的旧文件。注意，删除旧文件是，
+               那些为了归档而创建的目录也会被删除。
+               -->
+               <MaxHistory>365</MaxHistory>
+               <!--
+               当日志文件超过maxFileSize指定的大小是，根据上面提到的%i进行日志文件滚动 注意此处配置SizeBasedTriggeringPolicy是无法实现按文件大小进行滚动的，必须配置timeBasedFileNamingAndTriggeringPolicy
+               -->
+               <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+                   <maxFileSize>100MB</maxFileSize>
+               </timeBasedFileNamingAndTriggeringPolicy>
+           </rollingPolicy>
+           <!-- 日志输出格式： -->
+           <layout class="ch.qos.logback.classic.PatternLayout">
+               <pattern>%d{yyyy-MM-dd HH:mm:ss} [ %thread ] ------------------ [ %-5level ] [ %logger{50} : %line ] -
+                   %msg%n
+               </pattern>
+           </layout>
+       </appender>
+   
+       <!--
+     logger主要用于存放日志对象，也可以定义日志类型、级别
+     name：表示匹配的logger类型前缀，也就是包的前半部分
+     level：要记录的日志级别，包括 TRACE < DEBUG < INFO < WARN < ERROR
+     additivity：作用在于children-logger是否使用 rootLogger配置的appender进行输出，
+     false：表示只用当前logger的appender-ref，true：
+     表示当前logger的appender-ref和rootLogger的appender-ref都有效
+       -->
+       <!-- hibernate logger -->
+       <logger name="net.biancheng.www" level="debug"/>
+       <!-- Spring framework logger -->
+       <logger name="org.springframework" level="debug" additivity="false"></logger>
+   
+       <!--
+       root与logger是父子关系，没有特别定义则默认为root，任何一个类只会和一个logger对应，
+       要么是定义的logger，要么是root，判断的关键在于找到这个logger，然后判断这个logger的appender和level。
+       -->
+       <root level="info">
+           <appender-ref ref="stdout"/>
+           <appender-ref ref="appLogAppender"/>
+       </root>
+   </configuration> 
+   ~~~
+
+   Spring Boot 推荐用户使用 logback-spring.xml等带有 spring 标识的配置文件。该类配置文件不会直接被日志框架加载，而是由 Spring Boot 对它们进行解析。这样就可以使用 Spring Boot 的高级功能 Profile，实现在不同的环境中使用不同的日志配置。
+
+#### 日志文件
+
+### 热部署
+
+#### 开启部署
+
+1. 导入依赖
+
+   ~~~xml
+   <dependency>
+   <groupId>org.springframework.boot</groupId><artifactId>spring-boot-devtools</artifactId></dependency>
+   ~~~
+
+2. 重新编译（在IDEA中点击Build Project重新构建项目）
+
+> 可以通过设置IDEA来自动重新编译热部署，而不需要每次手动重新构建项目
+
+#### 热部署范围配置
+
+1. 默认不触发重启的目录列表
+
+   * /META-INF/maven
+   * /META-INF/resources
+   * /resources
+   * /static
+   * /public
+   * /templates
+
+2. 在springboot文件中配置热部署相关参数
+
+   ~~~yaml
+   devtools:
+   	restart:
+   		exclude: public/**,static/**
+   ~~~
+
+3. 设置高优先级属性禁用热部署
+
+   ~~~java
+   // 启动类
+   public static void main(String[] args) {
+   System,setProperty("spring.devtools.restart.enabled"，"false");SpringApplication.run(SSMPApplication.class);}
+   ~~~
+
+### 测试
+
+#### 整合JUnit
+
+* 导入测试对应的starter
+
+* 测试类使用@SpringBootTest修饰
+
+  ![image-20220224161459266](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220224161459266.png)
+
+* 使用自动装配的形式添加要测试的对象
+
+> 注意：
+>
+> * 测试类如果存在与引导类所在包或子包中无需指定引导类
+> * 测试类如果不存在于引导类所在的包或子包中需要通过classes属性指定引导类
+
+#### 测试配置
+
+1. 加载测试专用属性（临时属性）
+
+   ![image-20230528171344770](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281713010.png)
+
+   ![image-20230528171404475](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281714883.png)
+
+2. 加载测试专用配置（临时配置）
+
+   ![image-20230528171655411](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281716301.png)
+
+3. Web环境模拟测试
+
+   ![image-20230528172201797](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281722173.png)
+
+   ~~~java
+   // 发送虚拟请求
+   
+   //创建web模拟环境
+   @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+   //开启虚拟mvc调用
+   @AutoConfigureMockMvc
+   class SpringbootConfigurationApplicationTests {
+   
+       @Test
+       void contextLoads(@Autowired MockMvc mockMvc) throws Exception {
+           RequestBuilder requestBuilder = MockMvcRequestBuilders.get("/users");
+           mockMvc.perform(requestBuilder);
+       }
+   
+   }
+   
+   ~~~
+
+4. 数据层测试事务回滚：避免测试的脏数据污染数据库数据
+
+   ![image-20230528174924593](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281749060.png)
+
+5. 测试用例数据设定
+
+   ![image-20230528175417549](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305281754324.png)
+
+### 数据层解决方案
+
+1. 数据源配置（SpringBoot提供了3种内嵌的数据源对象供开发者选择）
+   * HikariCP
+   * Tomcat提供DataSource
+   * CommonsDBCP
+2. 内置持久化技术：jdbcTemplate
+3. 数据库选用（SpringBoot提供了3种内嵌数据库供开发者选择，提高开发测试效率）
+   * H2
+   * HSQL
+   * Derby
+
+#### 整合MyBatis
+
+1. 步骤
+
+   > 1. 导入对应依赖（mybatis，数据库驱动）
+   > 2. 配置数据源
+   > 3. 设计数据表
+   > 4. 编写实体类
+   > 5. 编写对应Mapper接口与映射
+
+#### 整合MyBatis-Plus
+
+1. 步骤
+
+   > 1. 导入对应依赖（mybatis-plus，数据库驱动）
+   > 2. 配置数据源
+   > 3. 设计数据表
+   > 4. 编写实体类
+   > 5. 编写对应Mapper接口与映射，继承BaseMapper
+
+2. 业务层——快速开发
+
+   > 使用MyBatisPlus提供有业务层通用接口 (ISerivce<T>) 与业务层通用实现类 (ServiceImpl<M,T>)
+   >
+   > 在通用类基础上做功能重载或功能追加
+   > 注意重载时不要覆盖原始操作，避免原始提供的功能丢失
+
+#### 整合Druid
+
+#### 整合Redis
+
+#### 整合MongoDB
+
+#### 整合ES（Elasticsearch）
+
+### 监控
+
+1. 监控的意义
+
+   * 监控服务状态
+   * 监控服务运行指标（内存、虚拟机、线程、请求）
+   * 监控日志
+   * 管理服务
+
+2. 监控实施方式
+
+   * 显示监控信息的服务器:用于获取服务信息,并显示对应的信息
+   * 运行的服务:启动时主动上报，告知监控服务器自己需要受到监控
+
+3. 可视化监控平台
+
+   * Spring Boot Admin,开源社区项目，用于管理和监控SpringBoot应用程序。客户端注册到服务端后，通过HTTP
+     请求方式，服务端定期从客户端获取对应的信息，并通过UI界面展示对应信息。
+
+     > https://github.com/codecentric/spring-boot-admin
+
+4. 监控原理
+
+   * Actuator提供了SpringBoot生产就绪功能，通过端点的配置与访问，获取端点信息
+   * 端点描述了一组监控信息，SpringBoot提供了多个内置端点，也可以根据需要自定义端点信息
+   * 访问当前应用所有端点信息: /actuator
+   * 访问端点详细信息: /actuator/端 点名称
+
+5. 自定义监控指标
+
+#### Spring Boot Admin
+
+项目地址：https://github.com/codecentric/spring-boot-admin
+
+### 缓存
+
+1. 缓存：一种介于数据永久存储介质与数据应用之间的数据临时存储介质
+
+2. 作用：使用缓存可以有效的减少低速数据读取过程的次数(例如磁盘10)，提高系统性能
+
+3. spring缓存使用
+
+   * 引入依赖
+
+     ~~~xml
+             <dependency>
+                 <groupId>org.springframework.boot</groupId>
+                 <artifactId>spring-boot-starter-cache</artifactId>
+             </dependency> 
+     ~~~
+
+   * 开启缓存功能
+
+     ~~~java
+     @SpringBootApplication
+     //开启缓存功能
+     @EnableCaching
+     public class SpringBootCacheApplication {
+         public static void main(String[] args) {
+             SpringApplication.run(SpringBootCacheApplication.class,args);
+         }
+     }
+     ~~~
+
+   * 标注缓存
+
+     ```java
+     @Cacheable(value = "cacheSpace",key = "#id")
+     public User getById(Long id) {
+         return userMapper.selectById(id);
+     }
+     ```
+
+4. SpringBoot提供的缓存技术除了提供默认的缓存方案，还可以对其他缓存技术进行整合，统一接口方便缓存技术的开发与管理
+
+   * Generic
+   * JCache
+   * Ehcache
+   * Hazelcast
+   * Infinispan
+   * Couchbase
+   * Redis
+   * Caffenine
+   * Simple (默认)memcached
+
+### 定时任务
+
+1. 常见业务：
+
+   * 年度报表
+   * 缓存统计报告
+
+2. JDK实现：java.util.Timer类和java.util.TimerTask类
+
+3. 市面上流行的定时任务技术框架
+
+   * Quartz
+   * Spring Task
+
+4. Cron表达式
+
+   参考：https://zhuanlan.zhihu.com/p/437328366
+
+   >  在线生成工具
+   >
+   >  * https://cron.qqe2.com/
+   >  * https://www.pppet.net/
+
+#### 整合Quartz
+
+相关概念：
+
+* 工作(Job) :用于定义具体执行的工作
+* 工作明细(JobDetail) :用于描述定时工作相关的信息
+* 触发器(Trigger) :用于描述触发工作的规则，通常使用cron表达式定义调度规则
+* 调度器(Scheduler) :描述了工作明细与触发器的对应关系
+
+1. 导入坐标
+
+   ~~~xml
+           <dependency>
+               <groupId>org.springframework.boot</groupId>
+               <artifactId>spring-boot-starter-quartz</artifactId>
+           </dependency>
+   ~~~
+
+2. 定义具体工作，继承QuartzJobBean
+
+   ~~~java
+   public class MyQuartz extends QuartzJobBean {
+       @Override
+       protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
+           System.out.println("now is "+new SimpleDateFormat("yyyy年MM月dd日 HH:mm:ss").format(new Date(System.currentTimeMillis())));
+       }
+   }
+   ~~~
+
+3. 配置（定义工作明细与触发器，并绑定对应关系）
+
+   ~~~java
+   @Configuration
+   public class QuartzConfig {
+   
+       @Bean
+       public JobDetail printJobDetail(){
+           // 绑定具体工作
+           return JobBuilder.newJob(MyQuartz.class).storeDurably().build();
+       }
+   
+       @Bean
+       public Trigger printTrigger(){
+           // 绑定对应工作明细
+           return TriggerBuilder.newTrigger()
+                   .forJob(printJobDetail())
+                   .withSchedule(CronScheduleBuilder.cronSchedule("0/5 * * * * ?"))
+                   .build();
+       }
+   }
+   ~~~
+
+#### Spring Task
+
+1. 开启定时任务，在启动类中使用@EnableScheduling
+
+   ~~~java
+   @SpringBootApplication
+   // 开启开启定时任务
+   @EnableScheduling
+   public class SpringbootTaskApplication {
+   
+       public static void main(String[] args) {
+           SpringApplication.run(SpringbootTaskApplication.class, args);
+       }
+   
+   }
+   ~~~
+
+2. 定义定时任务
+
+   ~~~java
+   @Component
+   public class SpringTaskDemo {
+       @Scheduled(cron = "* * * * * ?")
+       public void print(){
+           System.out.println("spring task is running.....");
+       }
+   }
+   ~~~
+
+3. 相关配置（application配置文件中）
+
+   ~~~yml
+   spring:
+     task:
+       scheduling:
+         # 任务调度线程池大小，默认为1
+         pool:
+           size: 1
+         # 调度线程名称前缀，默认scheduling
+         thread-name-prefix: task_
+         shutdown:
+           # 线程池关闭时等待所有任务完成
+           await-termination: false
+           # 调度线程关闭前最大等待时间，确保最后一定关闭
+           await-termination-period: 10s
+   
+   ~~~
+
+### 消息
+
+1. 消息类型
+   * 同步消息
+   * **异步消息**
+2. 企业级应用中广泛使用的异步消息传递技术
+   * JMS（Java Message Service）：一个规范，等同于JDBC规范，提供了与消息服务相关的API接口
+     * JMS消息模型
+       * peer-2-peer:点对点模型，消息发送到一个队列中，队列保存消息。队列的消息只能被-一个消费者消费，或超时
+       * publish-subscribe:发布订阅模型，消息可以被多个消费者消费，生产者和消费者完全独立,不需要感知对方的存在
+     * JMS消息种类
+       * TextMessage
+       * MapMessage
+       * BytesMessage
+       * StreamMessage
+       * ObjectMessage
+       * Message ( 只有消息头和属性)
+     * JMS实现: ActiveMQ、 Redis、HornetMQ、 RabbitMQ、 RocketMQ (没有完全遵守JMS规范)
+   * AMQP（ advanced message queuing protocol） ：一种种协议(高级消息队列协议，也是消息代理规范) ,规范了网络交换的数据格式，兼容jMS
+     * 优点：具有跨平台性,服务器供应商，生产者，消费者可以使用不同的语言来实现
+     * AMQP消息模型
+       * direct exchange
+       * fanout exchange
+       * topic exchange
+       * headers exchange
+       * system exchange
+     * 消息种类：byte[]
+     * AMQP实现：RabbitMQ、 StormMQ、RocketMQ
+   * MOTT（Message Queueing Telemetry Transport）：消息队列遥测传输，专为小设备设计，是物联网(I0T) 生态
+     系统中主要成分之一
+
+#### 整合ActiveMQ
+
+#### 整合RabbitMQ
+
+#### 整合RocketMQ
+
+#### 整合Kafka
+
+## 原理分析
+
+### 自定义starter
+
+Spring Boot大大简化了项目初始搭建以及开发过程，而这些都是通过Spring Boot提供的starter来完成的。
+
+spring boot 在配置上相比spring要简单许多, 其核心在于spring-boot-starter, 在使用spring boot来搭建一个项目时, 只需要引入官方提供的starter, 就可以直接使用, 免去了各种配置。starter简单来讲就是引入了一些相关依赖和一些初始化的配置。starter坐标本身通常没有任何代码内容，其目的是在中央仓库维护环境依赖。
+
+Spring官方提供了很多starter，第三方也可以定义starter。为了加以区分，starter从名称上进行了如下规范：
+
+* Spring官方提供的starter名称为：spring-boot-starter-xxx，例如Spring官方提供的spring-boot-starter-web
+* 第三方提供的starter名称为：xxx-spring-boot-starter，例如由mybatis提供的mybatis-spring-boot-starter
+
+Spring Boot之所以能够帮我们简化项目的搭建和开发过程，主要是基于它提供的**起步依赖**和**自动配置**。
+
+#### 起步依赖
+
+将具备某种功能的坐标打包到一起，可以简化依赖导入的过程。例如，我们导入spring-boot-starter-web这个starter，则和web开发相关的jar包都一起导入到项目中了。
+
+#### 自动配置
+
+自动配置，就是无须手动配置xml，自动配置并管理bean，可以简化开发过程。
+
+Spring Boot自动配置涉及到如下几个关键步骤：
+
+* 基于Java代码的Bean配置
+* 自动配置条件依赖
+* Bean参数获取：创建配置文件并配置相关属性
+* Bean的发现：通过**@EnableAutoConfiguration，借助**@**Import**的支持，收集和注册依赖包中相关的bean定义
+* Bean的加载：通过上述自动配置注解从jar包中读取META-INF/spring.factories
+
+##### Bean的加载方式和加载控制
+
+1. bean的加载
+
+   * xml
+
+   * 注解方式
+
+     * xml配置包扫描
+
+       ~~~xml
+       <context:component-scan base-package=""/>
+       ~~~
+
+     * @Component（@Controller、@Service、@Repository）标识自动以Bean、@Bean标识第三方Bean、@Import、@ImportResources
+
+   * 使用上下文对象在容器初始化完毕后注入bean（Application.registerBean的方式）
+
+   * 导入实现了ImportSelector接口的类，实现对导入源的编程式处理
+
+   * 导入实现了ImportBeanDefinitionRegistrar接口的类，通过BeanDefinition的注册器注册实名bean,实现对容器中bean的裁定，例如对现有bean的覆盖，进而达成不修改源代码的情况下更换实现的效果
+
+2. @Configuration的proxyBeanMethods属性
+
+   ![image-20230623111707253](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202306231117946.png)
+
+3. bean的控制
+
+##### Bean的依赖属性配置
+
+##### 自动配置原理
+
+##### 变更自动配置
 
 # Spring WebFlux
 

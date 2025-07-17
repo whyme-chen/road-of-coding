@@ -440,6 +440,19 @@
 
    ![image-20221125203802196](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211252038644.png)
 
+#### Hash
+
+1. 定义：哈希索引就是采用一定的hash算法，将键值换算成新的hash值，映射到对应的槽位上,然后存储在hash表中。
+2. 特点
+   * Hash索引只能用于对等比较(=，in)， 不支持范围查询(between, >，<, ..
+   * 无法利用索引完成排序操作
+   * 查询效率高，通常只需要一次检索就可以了 ，效率通常要高于B+tree索引
+3. 支持的存储引擎：在MySQL中，支持hash索引的是Memory引擎, 而InnoDB中具有[自适应hash](https://mp.weixin.qq.com/s/ra4v1XR5pzSWc-qtGO-dBg)功能，hash索引是存储引擎根据B+Tree索引在指定条件下自动构建的。
+
+#### 二叉排序树（BST）
+
+1. 定义：左子树均小于根节点、右子树均大于根节点，左右子树均为二叉排序树。
+
 #### B-Tree
 
 * 特性
@@ -471,15 +484,6 @@
 4. mysql中的B+Tree：MySQL索引数据结构对经典的B+Tree进行了优化。在原B+Tree的基础. 上,增加一个指向相邻叶子节点的链表指针，就形成了带有顺序指针的B+Tree,提高区间访问的性能。
 
    ![image-20221125205030347](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211252050009.png)
-
-#### Hash索引
-
-1. 哈希索引就是采用一定的hash算法，将键值换算成新的hash值，映射到对应的槽位上,然后存储在hash表中。
-2. 特点
-   * Hash索引只能用于对等比较(=，in)， 不支持范围查询(between, >，<, ..
-   * 无法利用索引完成排序操作
-   * 查询效率高，通常只需要- -次检索就可以了 ，效率通常要高于B+tree索引
-3. 支持的存储引擎：在MySQL中，支持hash索引的是Memory引擎, 而InnoDB中具 有自适应hash功能，hash索引是存储引擎根据B+Tree索引在指定条件下自动构建的。
 
 ### 索引分类
 
