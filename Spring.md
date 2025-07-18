@@ -585,6 +585,80 @@ Spring程序开发步骤：
   
   ~~~
 
+### 体系结构设计
+
+参考：https://pdai.tech/md/spring/spring-x-framework-ioc-source-1.html
+
+![img](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-7.png)
+
+![](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-2.png)
+
+1. `BeanFactory`：
+
+   该接口是 IoC 容器的核心基础，**作为最顶层的一个接口类，定义了IOC容器的基本功能规范（获取 Bean 的基本功能）**。
+
+   随着应用场景日益复杂多样，仅靠 `BeanFactory` 接口的功能已无法满足需求。所以，Spring 设计了多种子接口，以此来扩展和增强容器的能力。多层次多类型子接口优点：
+
+   * **功能模块化**：通过定义不同的子接口，能够将容器的功能进行细分，让每个接口专注于特定领域的能力，像自动装配、生命周期管理、配置管理等。
+   * **扩展性**：子接口可以在不改变基础接口的前提下，灵活添加新功能，这很好地体现了开闭原则。
+   * **分层抽象**：Spring 的容器体系采用分层设计，不同的子接口对应不同的抽象层次，例如 ApplicationContext 就是建立在 BeanFactory 之上的高级容器接口。
+   * **场景适配**：针对不同的应用场景，如 Web 应用、测试环境、批处理等，提供专门的功能接口。
+
+   常见的子接口如下：
+
+   * `HierarchicalBeanFactory`：该接口用于支持父子容器的层级结构，借助它可以实现父容器和子容器的隔离与继承。
+     - `getParentBeanFactory()`：获取父容器。
+     - `containsLocalBean()`：检查本地容器是否包含特定名称的 Bean。
+   * `ListableBeanFactory`：此接口用于支持批量获取 Bean，在需要获取多个 Bean 或进行 Bean 扫描的场景中非常实用。
+     - `getBeanNamesForType()`：根据类型获取所有匹配的 Bean 名称。
+     - `getBeansOfType()`：根据类型获取所有匹配的 Bean 实例。
+   * `AutowireCapableBeanFactory`：该接口支持自动装配和创建外部对象，在需要手动管理 Bean 创建过程的场景下发挥作用。
+     - `createBean()`：创建指定类型的 Bean 实例。
+     - `autowireBeanProperties()`：自动装配 Bean 的属性。
+   * `ConfigurableBeanFactory`：这是一个可配置的低级容器接口，主要用于框架内部，支持设置类加载器、属性编辑器等功能。
+     - `setParentBeanFactory()`：设置父容器。
+     - `registerSingleton()`：手动注册单例 Bean。
+   * `ConfigurableListableBeanFactory`：它整合了 ListableBeanFactory 和 ConfigurableBeanFactory 的功能，还增加了 Bean 定义的解析和修改功能，在 Bean 定义加载完成后但还未实例化时进行修改。
+     - `ignoreDependencyType()`：忽略特定类型的自动装配。
+     - `getBeanDefinition()`：获取 Bean 定义进行修改。
+   * `ApplicationContext`：作为高级容器接口，ApplicationContext 继承了多个接口的功能，包括 MessageSource（国际化支持）、ResourcePatternResolver（资源加载）、ApplicationEventPublisher（事件发布）等，是应用开发中最常用的接口。
+     - 它的实现类有 `ClassPathXmlApplicationContext`、`FileSystemXmlApplicationContext`、`AnnotationConfigApplicationContext` 等。
+
+2. `BeanRegistry`和`BeanDefinition`
+
+   * `BeanRgistry`：提供了向容器手工注册 BeanDefinition 对象的方法。
+
+   * `BeanDefinition`：定义容器中各种Bean对象及其相互的关系
+
+     ![](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-3.png)
+
+   * `BeanDefinitionReader`：`BeanDefinition`解析器
+
+     ![img](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-5.png)
+
+   * `BeanDefinitioinHolder`：`BeanDefination的包装类`，用来存储BeanDefinition，name以及aliases等。
+
+3. `ApplicationContext`
+
+   * 表示的是应用的上下文，除了对Bean的管理外，还包含了
+
+     * 访问资源： 对不同方式的Bean配置（即资源）进行加载。(实现ResourcePatternResolver接口)
+     * 国际化: 支持信息源，可以实现国际化。（实现MessageSource接口）
+     * 应用事件: 支持应用事件。(实现ApplicationEventPublisher接口)
+
+   * 接口设计
+
+     * **ApplicationEventPublisher**：让容器拥有发布应用上下文事件的功能，包括容器启动事件、关闭事件等。实现了 ApplicationListener 事件监听接口的 Bean 可以接收到容器事件 ， 并对事件进行响应处理 。 在 ApplicationContext 抽象实现类AbstractApplicationContext 中，我们可以发现存在一个 ApplicationEventMulticaster，它负责保存所有监听器，以便在容器产生上下文事件时通知这些事件监听者。
+     * **MessageSource**：为应用提供 i18n 国际化消息访问的功能；
+     * **ResourcePatternResolver** ： 所 有 ApplicationContext 实现类都实现了类似于PathMatchingResourcePatternResolver 的功能，可以通过带前缀的 Ant 风格的资源文件路径装载 Spring 的配置文件。
+     * **LifeCycle**：该接口是 Spring 2.0 加入的，该接口提供了 start()和 stop()两个方法，主要用于控制异步处理过程。在具体使用时，该接口同时被 ApplicationContext 实现及具体 Bean 实现， ApplicationContext 会将 start/stop 的信息传递给容器中所有实现了该接口的 Bean，以达到管理和控制 JMX、任务调度等目的。
+
+     ![img](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-51.png)
+
+   * 接口实现
+
+4. 接口
+
 ## 注解开发
 
 1. Spring是轻代码重配置的框架，配置比较繁重，影响开发效率，所以注解开发是一种趋势
@@ -2277,22 +2351,24 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
 
    ![image-20230524230040792](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305242300813.png)
 
-2. 临时属性设置
+2. META-INF目录
+
+3. 临时属性设置
 
    ~~~shell
    # 带属性数启动SpringBoot，携带多个属性启动SpringBoot，属性间使用空格分隔
    java –jar springboot.jar –-server.port=80
    ~~~
 
-3. 属性加载顺序
+4. 属性加载顺序
 
    参考地址：https://docs.spring.io/spring-boot/docs/current/referencehtml/spring-boot-features.htmlboot-features-external-config
 
-4. 配置文件类别：多层级配置文件间的属性采用叠加并覆盖的形式作用于程序
+5. 配置文件类别：多层级配置文件间的属性采用叠加并覆盖的形式作用于程序
 
    ![image-20230524231842289](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305242318701.png)
 
-5. 自定义配置文件
+6. 自定义配置文件
 
    ![image-20230524232149244](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305242321432.png)
 
@@ -2302,7 +2378,7 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
    * 多服务器项目: 使用自定义配置文件需求较高，将所有配置放置在一个目录中，统一管理
    * 基于springcloud技术，所有的服务器将不再设置配置文件，而是通过配置中心进行设定，动态加载配置信息
 
-6. 多环境开发
+7. 多环境开发
 
    ![image-20230525221702051](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305252217588.png)
 
