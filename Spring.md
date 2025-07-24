@@ -252,7 +252,7 @@ Spring程序开发步骤：
 
      ![image-20230212110259762](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121103544.png)
 
-   ```
+   ```xml
 <!--setter方法-->
    <bean id="userService" class="service.impl.UserServiceImpl">
        <property name="userDao" ref="userDao"/>
@@ -312,9 +312,26 @@ Spring程序开发步骤：
      * 使用按名称装配时( byName )必须保障容器中具有指定名称的bean , 因变量名与配置耦合, 不推荐使用
      * 自动装配优先级低于setter注入与构造器注入,同时出现时自动装配配置失效
 
-   ```
+   ```xml
    <bean id="userService" class="service.impl.UserServiceImpl" autowire="byType"/>
    ```
+   
+5. 总结
+
+   * <bean>标签：
+
+     * id属性：容器中Bean实例的唯一标识，不允许重复
+     * class属性：要实例化的Bean的全限定名
+     * scope属性：Bean的作用范围
+     * <property>标签：属性注入
+       * name属性：属性名称
+       * value属性：注入的普通属性名称
+       * ref属性：注入的对象引用值
+       * <list>标签
+       * \<map>标签
+       * <properties>标签
+     * <constructor-arg>标签 
+   * <import>标签：导入其他的spring的分文件
 
 ### 案例：配置数据源（连接池）
 
@@ -509,87 +526,11 @@ Spring程序开发步骤：
    </beans>
    ```
 
-### 配置知识点总结
-
-* <bean>标签：
-
-  * id属性：容器中Bean实例的唯一标识，不允许重复
-  * class属性：要实例化的Bean的全限定名
-  * scope属性：Bean的作用范围
-  * <property>标签：属性注入
-    * name属性：属性名称
-    * value属性：注入的普通属性名称
-    * ref属性：注入的对象引用值
-    * <list>标签
-    * \<map>标签
-    * <properties>标签
-  * <constructor-arg>标签 
-* <import>标签：导入其他的spring的分文件
-
-### 生命周期管理
-
-自定义Bean的初始化和销毁
-
-* 使用场景：常用于执行初始化任务（数据加载、资源分配）和资源释放（关闭文件，关闭数据库连接）
-
-* 实现方式：
-
-  * 接口`InitializingBean`和`DisposableBean`
-
-  * 注解`@PostConstruct`和`@PreDestroy`
-
-    * JSR-250规范的一部分，通常用于管理Bean的生命周期。在Spring框架或Java EE/ Jakarta EE环境中，这两个注解用于在Bean初始化和销毁时执行特定的方法。
-
-    * 一个类中可以有多个@PostConstruct和@PreDestroy方法，但通常每个类中只使用一个，以避免混淆。
-
-    * 被标识方法可以是任意访问修饰符（public、protected、private），但必须是void返回类型，并且不能有参数。
-
-    * 执行顺序
-
-      ~~~mermaid
-      graph LR
-      A[构造函数] --> B[依赖注入] --> C[@PostConstruct] --> D[业务方法] --> E[@PreDestroy]
-      
-      ~~~
-
-      
-
-  * XML配置中的init-method和destroy-method属性
-
-  ~~~java
-  import javax.annotation.PostConstruct;
-  import javax.annotation.PreDestroy;
-  
-  public class MyBean {
-  
-      public MyBean() {
-          System.out.println("MyBean的构造函数被调用");
-      }
-  
-      @PostConstruct
-      public void init() {
-          System.out.println("MyBean的@PostConstruct方法被调用，执行初始化操作");
-          // 这里可以执行初始化操作，比如打开资源、建立连接等
-      }
-  
-      public void doSomething() {
-          System.out.println("MyBean正在执行一些业务操作");
-      }
-  
-      @PreDestroy
-      public void destroy() {
-          System.out.println("MyBean的@PreDestroy方法被调用，执行清理操作");
-          // 这里可以执行清理操作，比如关闭资源、断开连接等
-      }
-  }
-  
-  ~~~
-
 ### 体系结构设计
 
 参考：https://pdai.tech/md/spring/spring-x-framework-ioc-source-1.html
 
-![img](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-7.png)
+![img](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-71.png)
 
 ![](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-2.png)
 
@@ -657,7 +598,90 @@ Spring程序开发步骤：
 
    * 接口实现
 
+     * 从类结构设计上看， 围绕着是否需要Refresh容器衍生出两个抽象类：
+       * `GenericApplicationContext`： 是初始化的时候就创建容器，往后的每次refresh都不会更改
+       * `AbstractRefreshableApplicationContext`： `AbstractRefreshableApplicationContext`及子类的每次refresh都是先清除已有(如果不存在就创建)的容器，然后再重新创建。
+       * 从加载的源来看（比如xml,groovy,annotation等）， 衍生出众多类型的ApplicationContext, 
+       * `FileSystemXmlApplicationContext`： 从文件系统下的一个或多个xml配置文件中加载上下文定义，也就是说系统盘符中加载xml配置文件。
+       * `ClassPathXmlApplicationContext`： 从类路径下的一个或多个xml配置文件中加载上下文定义，适用于xml配置的方式。
+       * `AnnotationConfigApplicationContext`： 从一个或多个基于java的配置类中加载上下文定义，适用于java注解的方式。
+       * `ConfigurableApplicationContext`： 扩展于 ApplicationContext，它新增加了两个主要的方法： refresh()和 close()，让 ApplicationContext 具有启动、刷新和关闭应用上下文的能力。在应用上下文关闭的情况下调用 refresh()即可启动应用上下文，在已经启动的状态下，调用 refresh()则清除缓存并重新装载配置信息，而调用close()则可关闭应用上下文。
+
+     ![img](https://pdai.tech/images/spring/springframework/spring-framework-ioc-source-61.png)
+
 4. 接口
+
+### 容器初始化
+
+参考：https://pdai.tech/md/spring/spring-x-framework-ioc-source-2.html
+
+> 主要内容为：如何实现将资源配置（以xml配置为例）通过加载，解析，生成BeanDefination并注册到IoC容器中的。
+
+### 生命周期管理
+
+> 主要内容为：如何从IOC容器已有的BeanDefinition信息，实例化出Bean对象，同时利用 Bean 在其存活期间的指定时刻完成一些相关操作。这种时刻可能有很多，但一般情况下，会在 Bean 被初始化后和被销毁前执行一些相关操作。
+>
+
+**自定义Bean的初始化和销毁**
+
+* 使用场景：常用于执行初始化任务（数据加载、资源分配）和资源释放（关闭文件，关闭数据库连接）
+
+* 实现方式：
+
+  * 接口`InitializingBean`和`DisposableBean`
+
+  * 注解`@PostConstruct`和`@PreDestroy`
+
+    * JSR-250规范的一部分，通常用于管理Bean的生命周期。在Spring框架或Java EE/ Jakarta EE环境中，这两个注解用于在Bean初始化和销毁时执行特定的方法。
+
+    * 一个类中可以有多个@PostConstruct和@PreDestroy方法，但通常每个类中只使用一个，以避免混淆。
+
+    * 被标识方法可以是任意访问修饰符（public、protected、private），但必须是void返回类型，并且不能有参数。
+
+    * 执行顺序
+
+      ~~~mermaid
+      graph LR
+      A[构造函数] --> B[依赖注入] --> C[@PostConstruct] --> D[业务方法] --> E[@PreDestroy]
+      
+      ~~~
+
+      
+
+  * XML配置中的init-method和destroy-method属性
+
+  ~~~java
+  import javax.annotation.PostConstruct;
+  import javax.annotation.PreDestroy;
+  
+  public class MyBean {
+  
+      public MyBean() {
+          System.out.println("MyBean的构造函数被调用");
+      }
+  
+      @PostConstruct
+      public void init() {
+          System.out.println("MyBean的@PostConstruct方法被调用，执行初始化操作");
+          // 这里可以执行初始化操作，比如打开资源、建立连接等
+      }
+  
+      public void doSomething() {
+          System.out.println("MyBean正在执行一些业务操作");
+      }
+  
+      @PreDestroy
+      public void destroy() {
+          System.out.println("MyBean的@PreDestroy方法被调用，执行清理操作");
+          // 这里可以执行清理操作，比如关闭资源、断开连接等
+      }
+  }
+  
+  ~~~
+
+**Bean获取**
+
+核心方法：org.springframework.beans.factory.support.AbstractBeanFactory#doGetBean
 
 ## 注解开发
 
