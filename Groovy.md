@@ -29,9 +29,10 @@
 
 ## 安装
 
-1. 下载并解压或使用包管理工具或使用构建工具
-2. 配置`GROOVY_HOME`环境变量
-3. 验证安装
+1. 下载二进制包
+2. 使用包管理器
+3. 使用构建工具引入依赖获取
+4. 使用IDE插件支持
 
 ## 基本语法
 
@@ -70,3 +71,86 @@
 ### 异常处理
 
 ### 闭包
+
+1. 定义
+
+   * 闭包（Closure）是Groovy中的一种特殊对象，它是一段可以被传递和执行的代码块，类似于匿名函数或lambda表达式，但功能更强大。
+   * 闭包是一个代码块，可以：
+     - 作为参数传递给方法
+     - 作为变量存储
+     - 在不同上下文中执行
+
+   | 特性     | 函数                 | 闭包                   |
+   | -------- | -------------------- | ---------------------- |
+   | 定义位置 | 固定的类或脚本中     | 可以在任何地方定义     |
+   | 传递性   | 不能直接作为参数传递 | 可以作为参数传递       |
+   | 变量捕获 | 不能捕获外部变量     | 可以捕获和访问外部变量 |
+   | 执行方式 | 直接调用             | 可以延迟执行           |
+
+2. 基本语法
+
+   ~~~groovy
+   // 定义闭包
+   def myClosure = { 参数 -> 代码体 }
+   
+   // 执行闭包
+   myClosure(参数)
+   // 或者
+   myClosure.call(参数)
+   ~~~
+
+3. 基本应用
+
+   ```groovy
+   def numbers = [1, 2, 3, 4, 5]
+   
+   // each方法使用闭包遍历元素
+   numbers.each { num -> println num }
+   
+   // collect方法使用闭包转换元素
+   def squares = numbers.collect { num -> num * num }
+   
+   // findAll方法使用闭包过滤元素
+   def evens = numbers.findAll { num -> num % 2 == 0 }
+   
+   // eachLine方法使用闭包处理文件每一行
+   new File("data.sql").eachLine { line ->
+       println line
+   }
+   
+   // withReader使用闭包处理文件读取器
+   new File("data.sql").withReader { reader ->
+       def line
+       while ((line = reader.readLine()) != null) {
+           println line
+       }
+   }
+   ```
+
+4. 特性
+
+   隐式参数
+
+   ```groovy
+   // 当只有一个参数时，可以用it代替显式参数名
+   [1, 2, 3].each { println it }
+   
+   // 等价于
+   [1, 2, 3].each { it -> println it }
+   ```
+
+   变量作用域
+
+   ```groovy
+   def multiplier = 3
+   def closure = { num -> num * multiplier }  // 闭包可以访问外部变量
+   println closure(5)  // 输出15
+   ```
+
+   闭包委托
+
+   ```groovy
+   def closure = { name -> "Hello, ${name}" }
+   closure.delegate = [name: "World"]
+   println closure.call()  // 可以改变闭包的执行上下文
+   ```

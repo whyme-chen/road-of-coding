@@ -1209,7 +1209,10 @@ gradle [taskName...] [--option-name...]
 ## 任务&插件
 
 1. 任务：表示构建执行的一些独立的工作单元，例如编译类、创建JAR、生成Javadoc或将存档发布到存储库。任务间可以相互依赖。
-2. 插件：应用到Gradle构建脚本中，以添加新的任务、配置或其他与构建相关的功能:
+2. 插件：应用到Gradle构建脚本中，以添加新的任务、配置或其他与构建相关的功能。例如：
+   * 提供预定义的任务（tasks）
+   * 设置默认的项目结构
+   * 添加特定的配置扩展
 3. 插件的三种类型（分发形式）
    * **Core plugins** - Gradle develops and maintains a set of [Core Plugins](https://docs.gradle.org/current/userguide/plugin_reference.html#plugin_reference).
      * 例如：`java`，`groovy`，`ear`
