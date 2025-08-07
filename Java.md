@@ -8568,7 +8568,7 @@ git管理的文件有三种状态：已修改（modified）,已暂存（staged�
 
 ![img](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/201751509379751.png)
 
-### 常用操作（本地）
+### 常用操作
 1. 本地库初始化
    * git init：现有目录创建仓库 
    * git clone 【url】;从远程库克隆
@@ -8715,21 +8715,61 @@ $ git branch -dr [remote/branch]
 
 #### 标签
 
-1. 简介：标签是为了更方便地参考提交而给它标上易懂的名称。Git可以使用2种标签：轻标签和注解标签。打上的标签是固定的，不能像分支那样可以移动位置。
+1. 简介：
+    * 标签是为了更方便地参考提交而给它标上易懂的名称。
+    
+    * 打上的标签是固定的，不能像分支那样可以移动位置。
 
+    * 主要用于标记重要的项目里程碑，比如发布版本（v1.0, v2.1.3 等）。
+    
+    * **创建标签是本地操作**。默认情况下，git push 不会推送标签到远程仓库，需要显式地推送。
+    
+      ~~~shell
+      # 推送单个标签到远程
+      git push origin v1.0.0
+      
+      # 推送所有本地标签到远程
+      git push origin --tags
+      ~~~
+    
 2. 类型
 
-   * 轻标签
-   * 注解标签
+   * 轻标签：轻量标签只是一个指向特定提交的指针，不包含任何其他信息。它更像是一个不会改变的分支引用。适用于临时或内部使用的标签。
+
+   * 注解（附注）标签：附注标签是完整的 Git 对象，包含标签名、标签版本、标签创建者、打标签时间、标签说明信息，并且可以被 GPG 签名。这是**最常用的标签类型，强烈推荐用于发布版本**。
 
 3. 常用操作
 
    ~~~
    # 添加轻标签
    git tag <tagname>
-   
+   git tag v1.0.0-light
+
    # 添加注解标签
-   git tag -a <tagname>
+   git tag -a <tagname> -m <tagmessage>
+   git tag -a v1.0.0 -m "Release version 1.0.0"
+   
+# 为特定的提交打附注标签
+   git tag -a v1.0.0-rc1 -m "Release candidate 1" a1b2c3d
+   
+   # 为特定的提交打轻量标签
+   git tag v1.0.0-beta a1b2c3d
+   
+# 列出所有标签
+   git tag
+   
+   # 按字母顺序列出标签（常用）
+   git tag -l
+   
+   # 按版本号排序列出标签（v1.0.1, v1.0.10, v1.0.2 -> v1.0.1, v1.0.2, v1.0.10）
+   git tag -l --sort=-version:refname
+   
+   # 搜索标签（例如，查找所有 v1 开头的标签）
+   git tag -l "v1.*"
+   
+   # 查看附注标签的完整信息（包含作者、日期、消息）
+   git show v1.0.0
+   
    
    # 删除标签
    git tag -d <tagname>
