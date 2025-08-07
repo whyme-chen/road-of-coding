@@ -120,7 +120,7 @@ def move_assets_and_update_links(base_dir):
 # --- 使用示例 ---
 if __name__ == "__main__":
     # 请将 'your_target_directory' 替换为您要处理的实际目录路径
-    target_directory = r"D:\\workspace\studyWorkSpace\\road-of-coding"  # Windows 路径示例
+    target_directory = r"D:\\workspace\\studyWorkSpace\\road-of-coding\\系统架构设计"  # Windows 路径示例
     # target_directory = "/path/to/your_target_directory"  # Linux/Mac 路径示例
 
     move_assets_and_update_links(target_directory)
