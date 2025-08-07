@@ -136,9 +136,7 @@ if __name__ == "__main__":
     phone_number = args.phone
     terminal = args.terminal
     qr_code = ""
-    
-    sys.argv[1]
-    
+        
     sms_code = get_sms_code(env, phone_number)
     if sms_code is not None:
         token_result = get_token_wiht_code(env, phone_number, sms_code, qr_code, terminal)
