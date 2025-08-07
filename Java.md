@@ -9571,8 +9571,9 @@ Java图形验证码，支持gif、中文、算术等类型，可用于Java Web�
 2. [Java全栈知识体系](https://pdai.tech/)
 3. [JavaGuide](https://javaguide.cn/)
 4. [TAI](http://javatai.cn/)
-5. [慕课教程-编程入门快速学习手册 (imooc.com)](https://www.imooc.com/wiki/)
-6. [effective-resourses](https://github.com/wususu/effective-resourses)
-7. [Java各类技术栈 架构图汇总](https://mp.weixin.qq.com/s?__biz=MzAwOTE3NDY5OA==&mid=2647929690&idx=1&sn=b3f8dac73ce076e990fef898de73e214&chksm=8343389fb434b189934f58353be070d5c5e76809ad279ca05b687fd62f4149ffe83622ba9468&scene=27)
-8. [Jakarta EE（JAVA EE）规范概念、规则全梳理帮你捋清 JAVA EE 技术栈](https://www.bilibili.com/video/BV1fb4y1G7Jp/?spm_id_from=333.999.0.0)
+5. [advanced-java](https://java.doocs.org)
+6. [慕课教程-编程入门快速学习手册 (imooc.com)](https://www.imooc.com/wiki/)
+7. [effective-resourses](https://github.com/wususu/effective-resourses)
+8. [Java各类技术栈 架构图汇总](https://mp.weixin.qq.com/s?__biz=MzAwOTE3NDY5OA==&mid=2647929690&idx=1&sn=b3f8dac73ce076e990fef898de73e214&chksm=8343389fb434b189934f58353be070d5c5e76809ad279ca05b687fd62f4149ffe83622ba9468&scene=27)
+9. [Jakarta EE（JAVA EE）规范概念、规则全梳理帮你捋清 JAVA EE 技术栈](https://www.bilibili.com/video/BV1fb4y1G7Jp/?spm_id_from=333.999.0.0)
 

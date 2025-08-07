@@ -1382,10 +1382,6 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
 
    > com后一个_表示一类操作
 
-2. 慢查询日志
-
-   ![image-20230223103611305](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231130225.png)
-
 3. profiles详情
 
    ![image-20230223113419776](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231134047.png)
@@ -1399,6 +1395,17 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
    ![image-20230223115318090](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231808259.png)
 
    ![image-20230223180744379](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231807951.png)
+
+### 慢查询
+
+1. 慢查询日志
+
+   ![image-20230223103611305](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231130225.png)
+
+2. 慢SQL优化思路
+
+   * 优化SQL语句本身
+   * 索引角度
 
 ### 锁分析
 

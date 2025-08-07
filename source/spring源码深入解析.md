@@ -3,7 +3,6 @@
 参考：
 
 * [Spring Framework（6.x）源码编译与源码阅读入门](https://blog.csdn.net/qq_25409421/article/details/135991212?spm=1001.2101.3001.6650.2&utm_medium=distribute.pc_relevant.none-task-blog-2%7Edefault%7EYuanLiJiHua%7EPosition-2-135991212-blog-127945857.235%5Ev43%5Epc_blog_bottom_relevance_base5&depth_1-utm_source=distribute.pc_relevant.none-task-blog-2%7Edefault%7EYuanLiJiHua%7EPosition-2-135991212-blog-127945857.235%5Ev43%5Epc_blog_bottom_relevance_base5&utm_relevant_index=5)
-* [在windows10使用Gradle编译Spring源码](https://blog.csdn.net/qq_34738512/article/details/129747004)
 * [IDEA 导入 spring 源码](https://blog.csdn.net/xhmico/article/details/130612527)
 
 ## 环境&工具准备
@@ -15,6 +14,8 @@
 2. Git
 
 3. Gradle
+
+   > 建议使用gradle wrapper
 
 4. IDEA
 
@@ -30,20 +31,45 @@
 
 获取源码到本地后，先修改仓库相关配置（例如：国内的阿里镜像仓库）和gradle warpper获取地址以加快构建速度。
 
-修改仓库镜像：打开build.gradle文件，在repositories部分添加阿里云镜像： 
+修改仓库镜像：打开`build.gradle`文件，在repositories部分添加阿里云镜像： 
 
-```gradle
+```groovy
 maven { url 'https://maven.aliyun.com/repository/public' }  
 maven { url 'https://maven.aliyun.com/repository/spring' }  
 ```
 
-配置本地Gradle路径：修改gradle-wrapper.properties中的distributionUrl为本地路径（如file:///D:/gradle-8.11.1-all.zip）避免重复下载。
+配置本地Gradle路径：修改`gradle-wrapper.properties`中的distributionUrl为本地路径，加快下载速度。
 
-然后可以按照[官方文档](https://github.com/spring-projects/spring-framework/wiki/Build-from-Source)使用命令行进行构建。
+~~~properties
+# 指定从本地获取
+# distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
+distributionUrl=file:///C:/Users/whymechen/.gradle/wrapper/dists/gradle-8.7-bin.zip
+~~~
 
-命令行预编译：
+配置Gradle下载代理：国内下载以下依赖可能导致超时，可通过`gradle.properties`配置代理，用于下载一些依赖。
+
+~~~properties
+# 配置 Java 工具链的本地路径
+org.gradle.java.installations.paths=D:\\downloads\\packages\\bellsoft-jdk17.0.16+12-windows-amd64-lite\\jdk-17.0.16-lite
+
+# HTTP 代理
+systemProp.http.proxyHost=127.0.0.1
+systemProp.http.proxyPort=7890
+# 不需要走代理的地址（可根据需要调整）
+systemProp.http.nonProxyHosts=localhost|127.0.0.1|*.aliyun.com
+
+# HTTPS 代理
+systemProp.https.proxyHost=127.0.0.1
+systemProp.https.proxyPort=7890
+systemProp.https.nonProxyHosts=localhost|127.0.0.1|*.aliyun.com
+~~~
+
+然后可以按照[官方文档](https://github.com/spring-projects/spring-framework/wiki/Build-from-Source)使用命令行进行构建。命令行预编译：
 
 ~~~bash
+# 编译整个项目
+gradlew.bat clean build -x test
+# 编译指定模块
 gradlew.bat :spring-oxm:compileTestJava
 ~~~
 

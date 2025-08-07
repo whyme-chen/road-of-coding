@@ -613,16 +613,54 @@ Spring程序开发步骤：
 
 ### 容器初始化
 
-参考：https://pdai.tech/md/spring/spring-x-framework-ioc-source-2.html
+参考：
+
+* https://pdai.tech/md/spring/spring-x-framework-ioc-source-2.html
+* https://javaguide.cn/system-design/framework/spring/spring-knowledge-and-questions-summary.html#bean-%E7%9A%84%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%BA%86%E8%A7%A3%E4%B9%88
 
 > 主要内容为：如何实现将资源配置（以xml配置为例）通过加载，解析，生成BeanDefination并注册到IoC容器中的。
 
-### 生命周期管理
+### Bean生命周期管理
 
 > 主要内容为：如何从IOC容器已有的BeanDefinition信息，实例化出Bean对象，同时利用 Bean 在其存活期间的指定时刻完成一些相关操作。这种时刻可能有很多，但一般情况下，会在 Bean 被初始化后和被销毁前执行一些相关操作。
 >
 
-**自定义Bean的初始化和销毁**
+#### **基本流程**
+
+1. 创建 Bean 的实例：通过BeanDefinition信息创建出Bean对象。
+2. Bean 属性赋值/填充：为 Bean 设置相关属性和依赖，例如@Autowired 等注解注入的对象、@Value 注入的值、setter方法或构造函数注入依赖和值、@Resource注入的各种资源。
+3. Bean 初始化：通过实现BeanNameAware，BeanClassLoaderAware，BeanFactoryAware等其他*.Aware接口相应的方法和InitializingBean，BeanPostProcessor 接口这些扩展点来介入容器创建Bean的过程中自定义Bean的一些相关信息和行为。
+4. 销毁 Bean：通过DisposableBean 接口，Bean 配置文件中的destroy-method 属性或者@PreDestroy 注解标记 Bean 销毁之前执行的方法。记录Bean销毁前需要执行的操作，然后在Bean真正销毁时执行。（资源释放等）
+
+AbstractAutowireCapableBeanFactory 的 doCreateBean() 方法中能看到依次执行了这 4 个阶段：
+
+```java
+protected Object doCreateBean(final String beanName, final RootBeanDefinition mbd, final @Nullable Object[] args)
+    throws BeanCreationException {
+// 1. 创建 Bean 的实例
+BeanWrapper instanceWrapper = null;
+if (instanceWrapper == null) {
+    instanceWrapper = createBeanInstance(beanName, mbd, args);
+}
+
+Object exposedObject = bean;
+try {
+    // 2. Bean 属性赋值/填充
+    populateBean(beanName, mbd, instanceWrapper);
+    // 3. Bean 初始化
+    exposedObject = initializeBean(beanName, exposedObject, mbd);
+}
+
+// 4. 销毁 Bean-注册回调接口
+try {
+    registerDisposableBeanIfNecessary(beanName, bean, mbd);
+}
+
+return exposedObject;
+```
+![img](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/spring-bean-lifestyle.png)
+
+#### **自定义Bean的初始化和销毁**
 
 * 使用场景：常用于执行初始化任务（数据加载、资源分配）和资源释放（关闭文件，关闭数据库连接）
 
@@ -679,9 +717,36 @@ Spring程序开发步骤：
   
   ~~~
 
-**Bean获取**
+#### **Bean获取**
 
 核心方法：org.springframework.beans.factory.support.AbstractBeanFactory#doGetBean
+
+#### 循环依赖
+
+> 特别说明：针对容器创建的作用域为单例的Bean讨论该问题。
+
+Spring 框架使用三级缓存来解决循环依赖问题，本质就是三个Map。
+
+~~~java
+// 一级缓存
+/** Cache of singleton objects: bean name to bean instance. */
+private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>(256);
+
+// 二级缓存
+/** Cache of early singleton objects: bean name to bean instance. */
+private final Map<String, Object> earlySingletonObjects = new HashMap<>(16);
+
+// 三级缓存
+/** Cache of singleton factories: bean name to ObjectFactory. */
+private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(16);
+~~~
+
+1. 循环依赖支持
+   * SpringBoot 2.6.x 以前是默认允许循环依赖的，2.6.x 以后官方不再推荐编写存在循环依赖的代码
+   * 可通过全局配置`spring.main.allow-circular-references=true`设置允许循环依赖（简单粗暴但不推荐）
+   * 可通过`@Lazy`注解标识类是否需要懒加载/延迟加载或者配置全局懒加载（不建议），在一定程度上解决循环依赖，但是
+2. 基本流程
+3. `@Lazy`解决循环依赖（代理对象的使用）
 
 ## 注解开发
 
@@ -842,9 +907,9 @@ Spring程序开发步骤：
 
 2. 作用：在**不修改原始设计**的基础上为其进行**功能增强**
 
-3. Spring理念；无侵入式
+   * 将一些与业务无关，却为业务模块所共同调用的逻辑或责任（例如事务处理、日志管理、权限控制等）封装起来，便于减少系统的重复代码，降低模块间的耦合度，并有利于未来的可拓展性和可维护性。
 
-4. 核心概念（**在哪里对什么做怎样的功能增强**）
+3. 核心概念（**在哪里对什么做怎样的功能增强**）
 
    * 连接点（JoinPoint）：程序执行过程中的任意位置，粒度为执行方法、抛出异常、设置变量等。在 Spring 中这些点指的是方法，可以看作正在访问的，或者等待访问的那些需要被增强功能的方法。**Spring 只支持方法类型的连接点。**
    * 切入点（PointCut）：匹配连接点的式子，实质就是**一个规则**，定义了我们要对哪些JoinPoint（哪个类的哪个方法）进行增强。
@@ -863,6 +928,16 @@ Spring程序开发步骤：
    * 织入（Weaving）：织入是一种动作的描述，在程序运行时将增强的功能代码也就是通知，根据通知的类型（前缀后缀等…）放到对应的位置，生成代理对象。
 
    ![image-20230212205103543](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302122051537.png)
+
+4. Spring AOP vs AspectJ
+
+   | 特性           | Spring AOP                                               | AspectJ                                    |
+   | -------------- | -------------------------------------------------------- | ------------------------------------------ |
+   | **增强方式**   | 运行时增强（基于动态代理）                               | 编译时增强、类加载时增强（直接操作字节码） |
+   | **切入点支持** | 方法级（Spring Bean 范围内，不支持 final 和 staic 方法） | 方法级、字段、构造器、静态方法等           |
+   | **性能**       | 运行时依赖代理，有一定开销，切面多时性能较低             | 运行时无代理开销，性能更高                 |
+   | **复杂性**     | 简单，易用，适合大多数场景                               | 功能强大，但相对复杂                       |
+   | **使用场景**   | Spring 应用下比较简单的 AOP 需求                         | 高性能、高复杂度的 AOP 需求                |
 
 > 装饰者设计模式同样可以实现在不修改源代码的前提下进行功能增强，但是该方式侵入性较强，需要有顶层接口类设计和代码结构要求。
 
@@ -912,17 +987,6 @@ Spring程序开发步骤：
        }
    }
    ```
-
-### 工作流程
-
-1. Spring容器启动
-2. 读取所有切面配置中的切入点
-3. 初始化bean ,判定bean对应的类中的方法是否匹配到任意切入点
-   * 匹配失败 ,创建对象
-   * 匹配成功 ,创建原始对象(目标对象)的代理对象
-4. 获取bean执行方法
-   * 获取bean ,调用方法并执行,完成操作
-   * 获取的bean是代理对象时 , 根据代理对象的运行模式运行原始方法与增强的内容,完成操作
 
 ### 切入点表达式
 
@@ -1002,7 +1066,16 @@ Spring程序开发步骤：
 
 ![image-20230216204057235](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162040119.png)
 
+### 工作流程
 
+1. Spring容器启动
+2. 读取所有切面配置中的切入点
+3. 初始化bean ,判定bean对应的类中的方法是否匹配到任意切入点
+   * 匹配失败 ,创建对象
+   * 匹配成功 ,创建原始对象(目标对象)的代理对象
+4. 获取bean执行方法
+   * 获取bean ,调用方法并执行,完成操作
+   * 获取的bean是代理对象时 , 根据代理对象的运行模式运行原始方法与增强的内容,完成操作
 
 ### 代理模式
 
@@ -1141,11 +1214,14 @@ Spring程序开发步骤：
 
 2. Spring事务的作用：在数据层或业务层保障一系列的数据库操作同成功同失败。
 
-3. 实现(编程式的注解方式)
+3. 事务管理方式
 
-   > 编程式
-   >
-   > 声明式：xml配置和注解配置
+   * 编程式
+     * 通过 `TransactionTemplate`或者`TransactionManager`手动管理事务，实际应用中很少使用
+   * 声明式：xml配置和注解配置
+     * 代码侵入性较小，实际通过AOP实现，常用注解`@Transactional`
+
+4. 使用（注解方式）
 
    * 在业务层添加事务管理器
 
@@ -1159,32 +1235,79 @@ Spring程序开发步骤：
 
      ![image-20230217111439817](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171114547.png)
 
-4. 编程式事务的相关对象
+5. 相关对象
 
-   ![image-20230218113305962](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181133052.png)
+   * **`PlatformTransactionManager`**：（平台）事务管理器，Spring 事务策略的核心。
 
-   ![image-20230218113330404](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181133185.png)
+     * Spring不直接管理事务，而是提供多种事务管理器。
 
-5. spring事务角色
+     ![image-20230218113305962](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181133052.png)
 
-   * 事务管理员：发起事务方,在Spring中通常指代业务层开启事务的方法。
-   * 事务协调员：加入事务方,在Spring中通常指代数据层方法,也可以是业务层方法。
+     ![img](https://javaguide.cn/assets/PlatformTransactionManager-Sss6sitn.png)
 
-6. 事务相关配置
+   * **`TransactionDefinition`**：事务定义信息(事务隔离级别、传播行为、超时、只读、回滚规则)。
 
-   ![image-20230217112303737](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171123496.png)
+     ![image-20230218113330404](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181133185.png)
+
+   * **`TransactionStatus`**：事务运行状态。
+
+6. 事务属性
 
    * 事务的隔离级别
 
+     * **`ransactionDefinition.ISOLATION_DEFAULT`** :使用后端数据库默认的隔离级别，MySQL 默认采用的 `REPEATABLE_READ` 隔离级别 Oracle 默认采用的 `READ_COMMITTED` 隔离级别.
+
      ![image-20230218113506460](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181135598.png)
 
-   * 事务的传播行为：事务协调员对事务管理员所携带事务的处理态度
+   * 事务的传播行为：为解决业务层方法间相互调用的事务问题
 
+     > 参考：[太难了~面试官让我结合案例讲讲自己对Spring事务传播行为的理解。](https://mp.weixin.qq.com/s?__biz=Mzg2OTA0Njk0OA==&mid=2247486668&idx=2&sn=0381e8c836442f46bdc5367170234abb&chksm=cea24307f9d5ca11c96943b3ccfa1fc70dc97dd87d9c540388581f8fe6d805ff548dff5f6b5b&token=1776990505&lang=zh_CN#rd)
+
+     * 事务角色
+       * 事务管理员：发起事务方,在Spring中通常指代业务层开启事务的方法。
+       * 事务协调员：加入事务方,在Spring中通常指代数据层方法,也可以是业务层方法。
+     * 事务协调员对事务管理员所携带事务的处理态度
+     
      ![image-20230217115236161](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171152993.png)
-
+     
      ![image-20230217115402849](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171154816.png)
+     
+   * 事务超时属性：
 
-## Spring JDBC Template
+     * 指一个事务所允许执行的最长时间，如果超过该时间限制但事务还没有完成，则自动回滚事务。
+     * 在 `TransactionDefinition` 中以 int 的值来表示超时时间，其单位是秒，默认值为-1，这表示事务的超时时间取决于底层事务系统或者没有超时时间。
+
+   * 事务只读属性
+
+     * MySQL 默认对每一个新建立的连接都启用了autocommit模式。在该模式下，每一个发送到 MySQL 服务器的sql语句都会在一个单独的事务中进行处理，执行结束后会自动提交事务，并开启一个新的事务。单条查询SQL没必要开启事务支持。
+     * 对于需要保证多条查询语句数据读取一致性的场景，可以开启事务支持，保证数据一致性并让数据库尝试对其进行优化。
+
+   * 事务回滚规则：定义哪些异常会导致事务回滚，哪些不会。
+
+     * 默认情况下，事务在遇到运行期异常（`RuntimeException` 的子类）和`Error`时事务回滚，但是，在遇到检查型（Checked）异常时不会回滚。
+
+7. 注解`@Transactional`使用
+
+   * 使用范围
+
+     * 方法：推荐将注解使用于方法上，不过需要注意的是：该注解只能应用到 public 方法上，否则不生效。
+     * 类：如果这个注解使用在类上的话，表明该注解对该类中所有的 public 方法都生效。
+     * 接口：不推荐在接口上使用。
+
+   * 配置参数
+
+     ![image-20230217112303737](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171123496.png)
+
+   * 原理：基于AOP实现
+
+   * 使用注意
+
+     * 同一个类中调用 @Transactional 注解的方法，会导致事务失效
+     * @Transactional 注解只有作用到 public 方法上事务才生效
+
+## 数据访问
+
+### Spring JDBCTemplate
 
 1. 简介
 
@@ -1391,7 +1514,7 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
 
    ![image-20220318144920983](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220318144920983.png)
 
-## 组件解析（执行流程分析）
+## 整体流程处理
 
 参考视频：https://www.bilibili.com/video/BV1WZ4y1P7Bp?p=46&vd_source=fabefd3fabfadb9324761989b55c26ea
 
@@ -1759,7 +1882,7 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
 
     ![image-20230217212804306](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302172128512.png)
 
-## SpringMVC拦截器
+## 拦截器
 
 ### 拦截器概念
 
@@ -1908,6 +2031,12 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
    请求路径参数
 
    ![image-20220223213435601](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220223213435601.png)
+
+## DispatcherServlet
+
+### 初始化流程
+
+### 请求处理流程
 
 # Spring Boot
 
@@ -3061,4 +3190,16 @@ Spring Boot自动配置涉及到如下几个关键步骤：
 - `Mono`：代表的是0或1个元素的响应式序列。主要用于表示可能产生单个值、没有值或者错误的结果。典型的应用场景包括返回单一对象的服务调用、文件读取等。与Flux类似，Mono也支持一系列的操作符来进行流的处理。
 
 `Flux`和`Mono`共有500多个操作，这些操作都可以大致归类为，创建操作，组合操作，转换操作，逻辑操作。
+
+# Spring Data
+
+## Spring Data JPA
+
+# Spring Security
+
+官方文档：https://spring.io/projects/spring-security
+
+参考资料：
+
+* [Spring Security 最佳实践](https://www.bilibili.com/video/BV1Z1421C7DM?spm_id_from=333.1245.0.0)
 
