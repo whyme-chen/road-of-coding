@@ -65,7 +65,12 @@ JavaEE（Java Platform, Enterprise Edition）：**Java EE** 是 Java 平台的�
     同年，Oracle宣告JavaEE成为历史名词，JDBC、JMS、 Servlet赠 予Eclipse基金会。同年，JDK11发 布，LTS版本的JDK,发布革命性的ZGC,调整JDK授权许可
 17. 2019年，JDK12发 布，加入RedHat领导开发的Shenandoah GC
 
-## java特性
+## Java相关组织&规范
+
+1. Eclipse基金会
+2. JSR
+
+## Java特性
 
 1. 封装
 2. 继承
@@ -2419,6 +2424,8 @@ public class PropertiesDemo {
 ## 序列化与反序列化
 
 1. 定义
+   * 序列化：将对象（或数据结构）按照一定规则转换成二进制字节流（或Json、Xml等文本格式）
+   * 反序列化：将二进制字节流（或Json、Xml等文本格式）按照一定规则（通常为序列化）转换成对象（或数据结构）
 2. 应用场景
    * 网络传输
    * 文件存储
@@ -2429,8 +2436,13 @@ public class PropertiesDemo {
    * Kryo
    * Protobuf
    * ProtoStuff
-4. SerialVersionUID
+4. `SerialVersionUID`
+   * 在JDK序列化中用于版本控制，若序列化与反序列化时该值不一致会抛出异常`InvalidClassException`
+   * 可手动指定该值，若不显示指定则编译器会动态生成默认的 `serialVersionUID`值。
 5. `transient`关键字
+   * 用于指定对象中不需要被序列化的变量
+   * 该关键字只能修饰变量，不能修饰类和方法
+   * 使用`static`关键字修饰的字段无需使用该关键字修饰也不会被序列化
 
 ### Kryo
 
@@ -2447,11 +2459,15 @@ public class PropertiesDemo {
 文档地址：https://protobuf.dev/
 
 1. 简介
-   * Protobuf 包含序列化格式的定义、各种语言的库以及一个 IDL 编译器。正常情况下你需要定义 proto 文件，然后使用 IDL 编译器编译成你需要的语言
+   * Google的一个性能优秀且支持多种语言、跨平台的序列化协议
+   * Protobuf 包含序列化格式的定义、各种语言的库以及一个 IDL 编译器。
+   * 正常情况下你需要定义 proto 文件，然后使用 IDL 编译器编译成你需要的语言
 
 ### ProtoStuff
 
 项目地址：https://github.com/protostuff/protostuff
+
+### Thrift
 
 ### Hessian
 
@@ -8740,7 +8756,7 @@ $ git branch -dr [remote/branch]
 
 3. 常用操作
 
-   ~~~
+   ~~~shell
    # 添加轻标签
    git tag <tagname>
    git tag v1.0.0-light
@@ -8748,14 +8764,14 @@ $ git branch -dr [remote/branch]
    # 添加注解标签
    git tag -a <tagname> -m <tagmessage>
    git tag -a v1.0.0 -m "Release version 1.0.0"
-   
-# 为特定的提交打附注标签
+
+   # 为特定的提交打附注标签
    git tag -a v1.0.0-rc1 -m "Release candidate 1" a1b2c3d
    
    # 为特定的提交打轻量标签
    git tag v1.0.0-beta a1b2c3d
    
-# 列出所有标签
+   # 列出所有标签
    git tag
    
    # 按字母顺序列出标签（常用）
@@ -8770,7 +8786,6 @@ $ git branch -dr [remote/branch]
    # 查看附注标签的完整信息（包含作者、日期、消息）
    git show v1.0.0
    
-   
    # 删除标签
    git tag -d <tagname>
    ~~~
@@ -8779,9 +8794,9 @@ $ git branch -dr [remote/branch]
 
 可以通过 `.gitattributes` 文件来指定哪些文件不参与合并。`.gitattributes` 文件允许您为特定的文件或文件类型定义合并策略。
 
-~~~
+   ~~~
 path/to/file merge=ours // path/to/file 是要排除的文件的相对路径
-~~~
+   ~~~
 
 #### 代码冲突处理
 
@@ -8964,6 +8979,7 @@ MapStruct是一款非常实用Java工具，主要用于解决对象之间的拷�
            </plugins>
        </build>
    ~~~
+~~~
 
 2. 编写转换器（抽象类或接口均可）
 
@@ -8984,7 +9000,7 @@ MapStruct是一款非常实用Java工具，主要用于解决对象之间的拷�
 
      ~~~java
      @Mapping(source ="driverDTo",target ="drivervo") // 并写上对应的abstract方法
-     ~~~
+~~~
 
 4. **@AfterMapping，@MappingTarget**
 

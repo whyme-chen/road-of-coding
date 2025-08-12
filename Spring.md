@@ -796,6 +796,8 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
      ![image-20230212161055301](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121610894.png)
 
+   * @Primary：解决同一类型存在多个 Bean 实例的注入问题，表示该 Bean 是首选的注入对象
+
    * @Resource： 
 
      * `@Resource`是Java EE提供的注解，是JSR250规范的实现，也可以在Java SE中使用。
@@ -819,6 +821,8 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
      ![image-20230212161016594](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121610133.png)
 
+   * @ConfigurationProperties：绑定Bean和配置属性
+
    * @PropertySource：加载properties文件
 
      ![image-20230212161527968](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121615596.png)
@@ -827,7 +831,52 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
      ![image-20230212163828252](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302121638962.png)
 
-   * `@Import`
+   * `@Import`：导入配置类或普通Bean
+
+     * **导入配置类**
+       当需要将多个`@Configuration`标注的配置类组合在一起时，可以使用`@Import`直接导入，避免通过 XML 配置或组件扫描的方式。示例：
+
+       ```java
+       @Configuration
+       @Import({DataSourceConfig.class, MyBatisConfig.class})
+       public class AppConfig {
+           // 主配置类
+       }
+       ```
+
+       此时，`DataSourceConfig`和`MyBatisConfig`中定义的 Bean 会被 Spring 容器加载。
+
+     * **导入普通类作为 Bean**
+       对于未使用`@Component`、`@Service`等注解的普通类，可以通过`@Import`直接将其注册为 Spring Bean，无需额外注解。示例：
+
+       ```java
+       @Configuration
+       @Import(MyService.class) // 导入普通类作为Bean
+       public class AppConfig {
+       }
+       ```
+
+       此时`MyService`会被 Spring 容器管理，可通过`@Autowired`注入。
+
+     * **导入 ImportSelector 实现类**
+       通过实现`ImportSelector`接口，可以动态返回需要导入的类名数组，实现条件化或动态配置。示例：
+
+       ```java
+       public class MyImportSelector implements ImportSelector {
+           @Override
+           public String[] selectImports(AnnotationMetadata importingClassMetadata) {
+               return new String[]{"com.example.MyBean"}; // 动态指定导入的类
+           }
+       }
+       
+       @Configuration
+       @Import(MyImportSelector.class)
+       public class AppConfig {
+       }
+       ```
+
+     * **导入 ImportBeanDefinitionRegistrar 实现类**
+       通过实现`ImportBeanDefinitionRegistrar`接口，可以手动向 Spring 容器注册 BeanDefinition，提供更灵活的 Bean 定义方式（常用于框架底层）。
 
     * `@conditional`
 
@@ -1195,7 +1244,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
 1. 简介：
    * CGLIB(Code Generation Library)是一个开源项目。
-   * 是一个强大的，高性能，高质量的Code生成类库，它可以在运行期扩展Java类与实现Java接口。
+   * 一个强大的，高性能，高质量的Code生成类库，它可以在运行期扩展Java类与实现Java接口。
    * 性能比JDK动态代理要好。（底层有一个小而快的字节码处理框架ASM）
 2. 适用场景：**既可以代理接口，又可以代理类，底层是通过继承的方式实现的。**所以被代理的目标类不能使用final修饰。
 3. 重要类和接口
@@ -1300,7 +1349,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
    * 原理：基于AOP实现
 
-   * 使用注意
+   * 失效场景
 
      * 同一个类中调用 @Transactional 注解的方法，会导致事务失效
      * @Transactional 注解只有作用到 public 方法上事务才生效
@@ -1320,17 +1369,55 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
 3. 常用操作
 
+### JPA
+
 ## Spring Event
 
 Spring Event是Spring的事件通知机制，可以将相互耦合的代码解耦，从而方便功能的修改与添加。Spring Event是监听者模式的一个具体实现。
 
 监听者模式包含了监听者Listener、事件Event、事件发布者EventPublish，过程就是EventPublish发布一个事件，被监听者捕获到，然后执行事件相应的方法。
 
-## 定时任务
+## 定时&异步任务
 
 > 使用spring的定时任务需要使用@EnableScheduling注解开启该功能
 
-## Junit集成
+### `@Async`
+
+1. 作用
+
+2. 基本使用
+
+   ~~~java
+   @SpringBootApplication
+   @EnableAsync	// 开启异步任务
+   public class DemoApplication {
+       public static void main(String[] args) {
+           SpringApplication.run(DemoApplication.class, args);
+       }
+   }
+   
+   @Service
+   public class DemoService {
+       @Async
+       public void asyncMethod() {
+       }
+   }
+   ~~~
+
+3. 基本原理
+
+   ![Async原理总结](https://javaguide.cn/assets/async-Cl3b9chG.png)
+
+4. 失效场景
+
+   * 未开启全局异步开关`@EnableAsync`
+   * 异步方法所在类不被Spring容器管理
+   * `@Async`修饰的异步任务方法为静态方法
+   * 异步任务调用方法与异步任务方法在同一个类
+
+## 框架集成
+
+### Junit集成
 
 1. 原始Junit测试Spring时存在的问题
 
@@ -1373,7 +1460,7 @@ Spring Event是Spring的事件通知机制，可以将相互耦合的代码解�
    }
    ```
 
-## Web集成
+### Web集成
 
 1. ApplicationContext的获取：被获取多次
 
@@ -1385,7 +1472,7 @@ Spring Event是Spring的事件通知机制，可以将相互耦合的代码解�
 
    ![image-20220318103032314](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220318103032314.png)
 
-## Mybatis的集成
+### Mybatis的集成
 
 参考：http://www.mybatis.cn/archives/769.html
 
