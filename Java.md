@@ -1574,21 +1574,23 @@ public class MyException extends Exception{
 * [JavaSE强化教程泛型，由点到面的讲解了整个泛型体系](https://www.bilibili.com/video/BV1xJ411n77R/?spm_id_from=333.337.search-card.all.click&vd_source=fabefd3fabfadb9324761989b55c26ea)
 * [Java 基础 - 泛型机制详解](https://pdai.tech/md/java/basic/java-basic-x-generic.html)
 
-1. 泛型的引出
-   
-   泛型是JDK1.5之后开始使用的，其主要目的是**为了解决ClassCastException的问题**。java中向下转型始终都有可能存在安全隐患，因此希望通过泛型来慢慢解决此类问题。泛型提供了编译时类型安全监测机制，该机制允许我们在编译时检测到非法的类型数据结构。**泛型的本质是类型参数化**，也就是所操作的数据类型被指定为一个参数。
+1. 简介
 
-   泛型的优点：
-   
-   * 类型安全：编译时就可以发现类型的不一致性
-   * 消除了强制类型转换
-   
-2. 泛型的定义
+   * 泛型是JDK1.5之后开始使用的，其主要目的是**为了解决ClassCastException的问题**。java中向下转型始终都有可能存在安全隐患，因此希望通过泛型来慢慢解决此类问题。
+   * 泛型提供了**编译时类型安全监测机制**，该机制允许我们在编译时检测到非法的类型数据结构。所以Java的泛型是一种“伪泛型”，在编译时会进行所谓的“类型擦除（Type Erasure）”。
+   * **泛型的本质是类型参数化**，也就是所操作的数据类型被指定为一个参数。
+
+2. 泛型的优点：
+
+   - 类型安全：编译时就可以发现类型的不一致性
+   - 消除了强制类型转换
+
+3. 泛型的定义
 
    * 泛型中只允许使用引用类型，若要使用基本类型则必须进行包装
    * 泛型可以定义在类、接口和方法上
 
-3. 泛型通配符
+4. 泛型通配符
 
    * 通配符（？）
      
@@ -1636,7 +1638,7 @@ public class MyException extends Exception{
    }
    ```
 
-4. 泛型类
+5. 泛型类
 
    * 常用的泛型标识：T、E、K、V（这些字母没有什么具体含义，只是通常会用这些字母进行标识）
    * 从JDK1.7开始，泛型对象实例化可以简化。例如由`ArrayList<String> list = new ArrayList<String>()`简化为`ArrayList<String> list = new ArrayList<>()`，编译器可以通过变量类型来推断泛型实例对象的类型。
@@ -1675,7 +1677,7 @@ public class MyException extends Exception{
    }
    ```
 
-5. 泛型接口
+6. 泛型接口
 
    ```java
    package generics;
@@ -1686,7 +1688,7 @@ public class MyException extends Exception{
    }
    ```
 
-6. 泛型方法
+7. 泛型方法
 
    ```java
        /**
@@ -1712,11 +1714,11 @@ public class MyException extends Exception{
        }
    ```
 
-7. 类型擦除
+8. 类型擦除
 
-8. 泛型和数组
+9. 泛型和数组
 
-9. 泛型和反射
+10. 泛型和反射
 
 # 集合
 
@@ -7021,7 +7023,10 @@ Token的使用可以提高系统的安全性和灵活性，同时也减少了对
 
 # Jakarta EE
 
-参考：[jakarta ee 全套专业级视频攻略](https://www.bilibili.com/video/BV1fF4m1F7ow/?spm_id_from=333.999.0.0&vd_source=fabefd3fabfadb9324761989b55c26ea)
+参考：
+
+* [jakarta ee 全套专业级视频攻略](https://www.bilibili.com/video/BV1fF4m1F7ow/?spm_id_from=333.999.0.0&vd_source=fabefd3fabfadb9324761989b55c26ea)
+* [Jakarta EE（JAVA EE）规范概念、规则全梳理帮你捋清 JAVA EE 技术栈](https://www.bilibili.com/video/BV1fb4y1G7Jp/?spm_id_from=333.999.0.0)
 
 ## JSON Binding&Processing
 
@@ -9001,8 +9006,5 @@ Java图形验证码，支持gif、中文、算术等类型，可用于Java Web�
 3. [JavaGuide](https://javaguide.cn/)
 4. [TAI](http://javatai.cn/)
 5. [advanced-java](https://java.doocs.org)
-6. [慕课教程-编程入门快速学习手册 (imooc.com)](https://www.imooc.com/wiki/)
 7. [effective-resourses](https://github.com/wususu/effective-resourses)
-8. [Java各类技术栈 架构图汇总](https://mp.weixin.qq.com/s?__biz=MzAwOTE3NDY5OA==&mid=2647929690&idx=1&sn=b3f8dac73ce076e990fef898de73e214&chksm=8343389fb434b189934f58353be070d5c5e76809ad279ca05b687fd62f4149ffe83622ba9468&scene=27)
-9. [Jakarta EE（JAVA EE）规范概念、规则全梳理帮你捋清 JAVA EE 技术栈](https://www.bilibili.com/video/BV1fb4y1G7Jp/?spm_id_from=333.999.0.0)
 
