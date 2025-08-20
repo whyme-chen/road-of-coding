@@ -1,8 +1,9 @@
 # MySQL 
 
-学习视频：https://www.bilibili.com/video/BV1Kr4y1i7ru/?spm_id_from=333.999.0.0&vd_source=fabefd3fabfadb9324761989b55c26ea
+参考链接：
 
-参考链接：https://blog.csdn.net/fannyoona/article/details/105565198
+* https://blog.csdn.net/fannyoona/article/details/105565198
+* https://www.bilibili.com/video/BV1Kr4y1i7ru/?spm_id_from=333.999.0.0&vd_source=fabefd3fabfadb9324761989b55c26ea
 
 ## 概述
 
@@ -25,6 +26,12 @@
      * 主键值不能重复（如果某行从表中删除，它的主键不能赋给以后的新行）
 
 2. 目前主流的数据库管理系统
+
+   * Oracle
+   * MySQL
+   * SQL Server
+   * DB2
+   * MongDB
 
 3. mysql的安装及启动
 

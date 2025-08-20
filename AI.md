@@ -371,8 +371,9 @@ PyTorch以其易用性和灵活性而著称，特别适合于研究和开发，�
 
 官网：http://tensorflow.org/
 
-TensorFlow由Google开发，以其强大的扩展性和生产环境的支持而广泛应用于工业界。TensorFlow不仅支持深度学习，还支持广泛的机器学习算法。
-TensorFlow则在大规模部署和生产环境中更为流行，特别是当需要高效的模型服务和分布式训练时。
+1. 简介：TensorFlow由Google开发，以其强大的扩展性和生产环境的支持而广泛应用于工业界。
+   * TensorFlow不仅支持深度学习，还支持广泛的机器学习算法。
+   * TensorFlow适用需要高效的模型服务和分布式训练的生产环境大规模部署。
 
 ## 应用
 
@@ -383,6 +384,10 @@ TensorFlow则在大规模部署和生产环境中更为流行，特别是当需�
 ### 推荐系统
 
 # 自然语言处理（NLP）
+
+## transformers
+
+Github：https://github.com/huggingface/transformers
 
 # 大模型
 

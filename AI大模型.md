@@ -51,7 +51,7 @@
 
      * 指令模型
   * 推理模型
-   
+
 7. 主流大模型
 
    参考：https://blog.csdn.net/Python_cocola/article/details/143723223
@@ -341,6 +341,10 @@ Github：[langchain4j/langchain4j: Java version of LangChain](https://github.com
 
 ## Transformer
 
+参考：
+
+* 《Attention is All You Need》
+
 应用（基于 Transformer架构的模型）
 
 | 模型大类          | 代表模型             |
@@ -353,6 +357,12 @@ Github：[langchain4j/langchain4j: Java version of LangChain](https://github.com
 ## MoE
 
 # 模型训练与微调
+
+## 微调（Fine-tuning）
+
+### Transformers
+
+Github：https://github.com/huggingface/transformers
 
 # 工具
 

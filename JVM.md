@@ -422,6 +422,27 @@ Full GC
 
 ### 系统类加载器
 
+## SPI机制
+
+参考：
+
+* [Java SPI机制详解](https://javaguide.cn/java/basis/spi.html)
+
+1. 简介
+   * SPI（Service Provider Interface）：专门提供给服务提供者或者扩展框架功能的开发者去使用的一个接口。
+2. 优点
+3. 缺点
+   * 效率问题，需要遍历加载所有实现类
+   * 并发问题，多个ServiceLoader同时进行load
+4. `API` vs `SPI`
+   * 接口与实现由实现放提供
+   * 接口由调用放提供，具体实现由实现方实现。
+5. 常见场景
+   * SLF4J
+   * JDBC
+6. `ServiceLoader`
+   * JDK中`java.util`包下的一个**加载服务实现**的工具类
+
 # 执行引擎
 
 # JMM模型

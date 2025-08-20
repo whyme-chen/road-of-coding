@@ -770,6 +770,29 @@ Python 中的包实现了对模块分组管理的功能。从物理上看，包�
 
 ### pip
 
+#### wheel包（`*.whl`）
+
+1. 简介
+
+   * 一种用于**分发 Python 软件的标准格式**，旨在简化 Python 库的安装过程。
+   * 类似于其他编程语言中的 “安装包”，包含了预编译的代码、依赖信息和安装脚本，能让用户快速安装 Python 库，而无需手动处理编译或复杂的依赖关系。
+   * 示例：`numpy-1.26.0-cp311-cp311-win_amd64.whl`表示适用于 **Python 3.11**、**Windows 64 位** 系统的 `numpy` 库。
+
+2. 特点：
+
+   * 预编译格式
+   * 简化依赖管理：内置了对其他库的依赖信息（记录在 `METADATA` 文件中）
+   * 跨平台兼容性
+
+3. 使用
+
+   ~~~python
+   # 命令
+   pip install 文件名.whl
+   # 示例安装numpy
+   pip install numpy-1.26.0-cp311-cp311-win_amd64.whl
+   ~~~
+
 ## 异常处理
 
 1. 什么是异常
@@ -1753,7 +1776,43 @@ for link in links:
 
 ### conda环境
 
-conda环境是一个被隔离的“Python世界”，有着特定版本的Python和一些列安装好的包。Anaconda Prompt每行开头的base就是当前激活的conda环境的名称。conda环境是Anaconda的专业概念，但是虚拟环境是所有Python发行版的通用概念。相比之下conda环境更加强大，不仅可以管理多个版本的软件包，还可以管理不同版本间的Python解释器。
+conda环境是一个被隔离的“Python世界”，有着特定版本的Python和一些安装好的包。Anaconda Prompt每行开头的base就是当前激活的conda环境的名称。conda环境是Anaconda的专业概念，但是虚拟环境是所有Python发行版的通用概念。相比之下conda环境更加强大，不仅可以管理多个版本的软件包，还可以管理不同版本间的Python解释器。
+
+1. 常用命令
+
+   ~~~shell
+   # 创建虚拟环境
+   conda create --name 环境名称
+   # 创建指定版本环境
+   conda create --name 环境名称 python=版本号
+   # 激活环境
+   conda activate 环境名称
+   # 退出环境
+   conda deactivate
+   # 查看所有环境
+   conda env list
+   # 删除环境
+   conda remove --name 环境名称 --all
+   
+   # 查看当前环境已安装的所有包
+   conda list
+   # 查看指定环境已安装的所有包
+   conda list -n 环境名称
+   
+   # 安装指定版本包
+   conda install 包名=版本号
+   # 从特定渠道安装指定版本包
+   conda install -c 渠道名称 包名=版本号
+   # 未激活环境安装指定版本包
+   conda install -n 环境名称 包名=版本号
+   
+   # 安装jupyter内核
+   conda install ipykernel
+   jupyter kernelspec list  # 查看所有内核
+   jupyter kernelspec remove 你的环境名称  # 删除指定内核
+   ~~~
+
+   
 
 ## Jupyter
 

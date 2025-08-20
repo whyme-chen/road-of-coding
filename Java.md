@@ -250,19 +250,23 @@ Java关键字是**编程语言中预定义的具有特殊含义和用途的词�
 
 ### 基本数据类型&包装类
 
-1. `byte`
-2. `char`
-3. `short`
-4. `int`
-5. `long`
-6. `float`
-7. `double`
-8. `boolean`
+1. 基本数据类型
+   * `byte`
+   * `char`
+   * `short`
+   * `int`
+   * `long`
+   * `float`
+   * `double`
+   * `boolean`
+2. 包装类
+   * `Integer`
 
 ### 类型转换
 
 1. 强制类型转换
 2. 隐式类型转换
+3. 自动装箱与拆箱
 
 ## 运算符
 
@@ -731,6 +735,8 @@ public class Client{
    * 使用 clone() 方法来拷贝一个对象即复杂又有风险，它会抛出异常，并且还需要类型转换。Effective Java 书上讲到，最好不要去使用 clone()，可以使用拷贝构造函数或者拷贝工厂来拷贝一个对象。
 
 ### Scanner类
+
+### BigInteger&BigDecimal
 
 ### Math类
 
@@ -1672,7 +1678,7 @@ public class MyException extends Exception{
    }
    
    // 子类不是泛型类，父类要明确泛型数据类型
-   public MyChildrenList extends MyArrayList<String{
+   public MyChildrenList extends MyArrayList<String>{
        
    }
    ```
@@ -1716,9 +1722,35 @@ public class MyException extends Exception{
 
 8. 类型擦除
 
+   * 编译阶段会将所有泛型转换为具体的类型
+   * 根据类型参数的上下界推断并替换所有的类型参数为原生态类型：如果类型参数是无限制通配符或没有上下界限定则替换为Object，如果存在上下界限定则根据子类替换原则取类型参数的最左边限定类型（即父类）。
+   * 为了保证类型安全，必要时插入强制类型转换代码。
+
 9. 泛型和数组
 
 10. 泛型和反射
+
+    ~~~java
+    public class Test {
+    
+        public static void main(String[] args) throws Exception {
+    
+            ArrayList<Integer> list = new ArrayList<Integer>();
+    
+            list.add(1);  //这样调用 add 方法只能存储整形，因为泛型类型的实例为 Integer
+    
+            list.getClass().getMethod("add", Object.class).invoke(list, "asd");
+    
+            for (int i = 0; i < list.size(); i++) {
+                System.out.println(list.get(i));
+            }
+        }
+    
+    }
+    //------
+    //著作权归@pdai所有
+    //原文链接：https://pdai.tech/md/java/basic/java-basic-x-generic.html
+    ~~~
 
 # 集合
 
@@ -1748,6 +1780,20 @@ public class MyException extends Exception{
    * 二叉树、二叉查找树
    * 平衡二叉树（任意结点的左右子树高度差不超过1）
    * 红黑树
+   
+4. 常用类
+
+   * ArrayList
+   * LinkedList
+   * HashSet
+   * LinkedHashSet
+   * TreeSet
+   * PriorityQueue
+   * ArrayDeQue
+   * HashMap
+   * LinkedHashMap
+   * HashTable
+   * TreeMap
 
 ## Collection集合
 
@@ -1791,24 +1837,26 @@ public class MyException extends Exception{
    ![image-20220914211516448](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202209142115036.png)
 
 2. 底层实现原理
-   
-   > * 底层基于Object[]数组实现，根据索引定位元素快，但是增删元素时需要做移位操作
-   > 
-   > * 初始化时，若调用无参构造则初始容量为0，
-   > 
-   > * 扩容规则：
-   >   
-   >   * 调用add()方法添加元素时，默认初次扩容长度为10，第二次开始扩容为原来的1.5倍
-   >   * 调用addAll方法时，初次扩容元素长度若小于10则扩容后长度为10，若初次扩容长度大于10则为扩容元素的长度。（或者说是元素长度和10二者之间的较大值）
-   >   
-   >   ![image-20230218144311632](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181443509.png)
+
+   > 参考：https://javaguide.cn/java/collection/arraylist-source-code.html
+
+   * 底层基于Object[]数组实现，根据索引定位元素快，但是增删元素时需要做移位操作
+
+   * 初始化时，若调用无参构造则初始容量为0，
+
+   * 扩容规则：
+
+     * 调用add()方法添加元素时，默认初次扩容长度为10，第二次开始扩容为原来的1.5倍（右移操作不一定是正好的1.5倍，奇偶有不同）
+     * 调用addAll方法时，初次扩容元素长度若小于10则扩容后长度为10，若初次扩容长度大于10则为扩容元素的长度。（或者说是元素长度和10二者之间的较大值）
+
+     ![image-20230218144311632](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181443509.png)
 
 3. 遍历
-   
+
    ArrayList采用fail-fast机制，遍历是不允许修改，否则会抛出异常。
 
 4. ListIterator
-   
+
    ![image-20230218153725584](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181537846.png)
 
 ### LinkedList
@@ -2424,6 +2472,10 @@ public class PropertiesDemo {
 ```
 
 ## 序列化与反序列化
+
+参考：
+
+* https://cryin.github.io/blog/secure-development-java-deserialization-vulnerability/
 
 1. 定义
    * 序列化：将对象（或数据结构）按照一定规则转换成二进制字节流（或Json、Xml等文本格式）
@@ -3142,17 +3194,14 @@ private static类型的,用于关联线程和线程上下文。
 1. 简介：**反射是框架设计的灵魂。**
 
    * 框架：半成品软件。可以在框架的基础上进行软件开发，简化编码。
-
-     反射：将类的各个组成部分封装为其他对象，这就是反射机制。
-
+* 反射：将类的各个组成部分封装为其他对象，这就是反射机制。
+  
 2. 优缺点
 
    * 优点：代码更加灵活、为各种框架提供开箱即用的功能提供了便利。
-   * 缺点：主要为安全性问题，比如可以无视泛型参数的安全检查（泛型参数的安全检查发生在编译时）。
+   * 缺点：主要为安全性问题，比如可以无视泛型参数的安全检查（泛型参数的安全检查发生在编译时）。其次为性能问题，但这并不影响框架的使用。
 
 ## Class类
-
-![image-20210202115502782](https://cdn.jsdelivr.net/gh/whyme-chen/Image/imgimage-20210202115502782.png)
 
 ![image-20221201133204597](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202212011332544.png)
 
@@ -3517,12 +3566,6 @@ public class Test04 {
 
    需要注意的是，Annotation Processor是在编译期间执行的，它不会改变源代码的内容，而是在编译过程中生成额外的代码文件。生成的代码文件将会被编译成字节码，并与原始代码一起打包到最终的可执行文件中。
 
-# SPI机制
-
-参考：
-
-* [Java SPI机制详解](https://javaguide.cn/java/basis/spi.html)
-
 # 网络编程
 
 1. 网络编程：在网络通信协议下，实现网络互连的不同计算机上运行的程序可以进行数据交换。
@@ -3740,286 +3783,9 @@ public class TcpServer {
 
 ![image-20221104200959033](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211042010915.png)
 
-# MySQL数据库
+# MySQL
 
-## 概述及环境准备
-
-1. 常见的数据库软件
-   
-   * Oracle
-   * MySQL
-   * SQL Server
-   * DB2
-   * MongDB
-
-2. MySQL的安装
-
-3. 编码问题
-   
-   * 查看mysql数据库编码
-     
-     ```sql
-     show variables like 'char%';
-     ```
-
-## DDL语句（数据定义）
-
-1. 操作数据库（CRUD）
-   
-   ```sql
-   1. C（Create）：创建
-   * 创建数据库
-   create database 数据库名称;
-   
-   * 创建数据库并判断是否已存在
-   create database if not exists 数据库名称;
-   
-   * 创建数据库并设置字符集
-   create database character set 字符集;
-   
-   2. R（Retrieve）：查询
-   * 查询所有数据库的名称
-   show databases；
-   
-   * 查询某个数据库的字符集（实际查看某个数据库的创建语句）
-   show create database 数据库名称;
-   
-   3. U（Update）：修改
-   * 修改数据库字符集
-   alter database 数据库名称 character set 字符集名称;
-   
-   4. D（Delete）：删除
-   * 删除数据库
-   drop database 数据库名称
-   
-   * 删除数据库如果存在
-   drop database if exists 数据库名称;
-   
-   * 查询当前正在使用的数据库名称
-   select  database（）;
-   
-   * 使用数据库
-   use 数据库名称;;
-   ```
-
-2. 操作表
-   
-   ```sql
-   1. 创建
-   * 创建表
-   create table 表名(
-       列名1 数据类型1，
-       列名n 数据类型n
-   );
-   
-   * 复制表
-   create table 表名 like 表名;
-   
-   * 数据库数据类型：
-   int
-   double
-   date（只包含年月日）
-   datetime（包含年月日时分秒）
-   timestamp（时间戳类型）
-   varchar（字符串）
-   
-   2. 查询
-   * 查询某个数据库中的所有表名称
-   show tables;
-   
-   * 查询表结构
-   desc 表名
-   show create table 表名
-   
-   3. 修改
-   * 修改表名
-   alter table 表名 rename to  表名
-   
-   * 修改表的字符集
-   show create table 表名 character set 字符集
-   
-   * 添加列
-   alter table 表名 add 列名 数据类型;
-   
-   * 修改列名称  类型
-   alter table 表名 change  列名 新列名 新数据类型
-   alter table 表名 modify 列名 新数据类型
-   
-   * 删除列
-   alter table 表名 drop 列名;
-   
-   4. 删除
-   drop table if exists 表名 ;
-   ```
-
-## DQL语句（数据查询）
-
-1. 条件查询（where）
-   
-   ```sql
-   select 查询列表 from 表名 where 条件判断;
-   ```
-
-2. 模糊查询（like）
-   
-   ```sql
-   select 查询列表 from 表名 where 查询列 like 条件;
-   
-   注意：%表示任意个任意字符，——表示一个任意字符。
-   ```
-
-3. 排序查询（order by）
-
-4. 聚合函数
-   
-   ```sql
-   * count()
-   * sum()
-   * avg()
-   * max()
-   * min()
-   ```
-
-5. 分组查询（group by）
-
-6. 分页查询（limit）
-   
-   ```sql
-   select 查询列表 from 表名 limit 范围;
-   例：select * from student limit 0,2;
-   
-   分页公式：（当前页数-1）*每页记录数
-   ```
-
-## DML语句（数据操作）
-
-## DCL语句（数据控制）
-
-1. 管理用户
-   
-   ```sql
-   * 增加用户
-   create user 用户名@主机名 identified by 密码;
-   (注意：当主机名为%时，用户可以在任意IP地址上登录)
-   
-   * 删除用户
-   drop user 用户名@主机名
-   
-   * 查询用户
-   
-   * 修改秘密
-   update user set password=password('新密码','用户名');
-   set password for 'root'@'localhost'=password('新密码');
-   ```
-
-2. 权限管理
-   
-   ```sql
-   * 查询权限
-   show grants for 用户名@主机名
-   
-   * 授予权限
-   grant 权限 on 数据库名称.* to 用户名@主机名;
-   (注意：若权限为all，则表示给用户授予该数据库的所有权限)
-   
-   * 撤销授权
-   revoke 权限 on 数据库.* from 用户名@主机名;
-   ```
-
-## 约束
-
-1. 概念：对表中数据进行限定，保证数据的正确性，有效性和完整性。
-
-2. 分类
-   
-   * 主键约束（primary key）
-     
-     > 主键：非空且唯一，一张表中只能有一个字段为主键，主键就是表中记录的唯一标识
-     >    删除主键（alter table 表名 drop primary key;）
-     > 
-     > 自动增长：如果某一列是数值类型的，使用auto_ncreament可以完成值的自动增长
-   
-   * 非空约束
-   
-   * 唯一约束
-   
-   * 检查约束
-   
-   * 默认约束
-   
-   * 外键约束
-   
-   ![image-20221104202706822](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211042027411.png)
-   
-   > 注意：mysql不支持检查约束
-
-3. 添加约束
-
-## 数据库备份和恢复
-
-1. 数据库导出sql脚本
-   
-   ```sql
-   mysqldump
-   ```
-
-2. 执行sql脚本
-
-## 事务
-
-1. 概念：如果一个包含多个步骤的业务操作，被事务管理，那么这些操作要么同时成功，要么同时失败。
-
-2. 操作：
-   
-   1. 开启事务start transaction
-   2. 回滚rollback
-   3. 提交commit
-
-3. mysql数据库中事务默认自动提交。事务提交有两种方式（自动提交和手动提交，mysql就是自动提交），查询事务的默认提交方式可以使用 select @@atuocoommit; （1代表自动提交，0代表手动提交）。修改事务的默认提交方式可以使用set @@autocommit;
-
-4. 四大特征
-   
-   * **原子性**：不可分割的最小操作操作单位，要么同时成功，要门同时失败。
-   * **持久性**：当事务提交或回滚后，数据库会持久化的保存数据。
-   * **隔离性**：多个事务之间，相互独立。
-   * **一致性**：事务操作前后，数据总量不变。
-
-5. 隔离级别
-   
-   * 概念：多个事务间是隔离的，相互独立的，但是如果多个事务操作同一批数据，则会引发一些问题，设置不同的隔离级别就可以解决这些问题。
-   
-   * 存在问题：
-     
-     * 脏读：一个事务，读取到另一个事务中没有提交的数据
-     * 不可重复读（虚读）：在同一个事务中，两次读取到的数据不一样
-     * 幻读：一个事务操作数据表中所有记录，另一个事务添加了一条数据，则第一个事务查询不到自己的修改。
-   
-   * 隔离级别：
-     
-     * read uncommitted（可能产生脏读、不可重复读、幻读）
-     * read commited（可能产生不可重复读、幻读）
-     * repeatable read（可能产生幻读）
-     * serializable（可以解决所有问题）
-   
-   注意：隔离界别从小到大安全性越来越高当时效率越来越低。mysql数据库默认为repeatable read，oracle默认为read commited
-   
-   * 数据库查询隔离级别：select @@ tx_isolation;
-   
-   * 数据库设置隔离级别：set global transaction isolation level 级别字符串;
-
-## 数据库设计
-
-### 范式
-
-1. 概念：设计关系数据库时，遵从不同的规范要求，设计出合理的关系型数据库,这些不同的规范要求被称为不同的范式，各种范式**呈递次规范**,越高的范式数据库冗余越小。目前关系数据库有六种范式:第-范式(1NF) 、第二范式(2NF)、第三范式(3NF)、巴斯科德范式(BCNF) 、第四范式(4NF)和第五范式(5NF,又称完美范式)。
-2. 分类
-   * 第一范式（1NF）：每一列都是不可分割的原子数据项
-   * 第二范式（2NF）：在1NF的基础上，非码属性必须完全依赖于候选码
-     * 函数依赖：如果通过A属性(属性组)的值，可以确定唯- -B属性的值。则称B依赖于A
-     * 完全函数依赖
-     * 部分函数依赖
-     * 传递函数依赖
-   * 第三范式（3NF）：在2NF的基础上，任何非主属性不依赖于其他非主属性（消除传递依赖）
+> 具体参考：[MySQL](MySQL.md)
 
 # JDBC
 
@@ -7789,423 +7555,6 @@ knife4j是为Java MVC框架集成Swagger生成Api文档的增强解决方案,前
 
 > 具体参考：[IDE](./IDE.md)
 
-## Git&Github
-
-参考链接：
-
-* https://www.cnblogs.com/syp172654682/p/7689328.html
-* https://hx.dcloud.net.cn/Tutorial/SourceControl/Git/README
-* https://git-scm.com/book/zh/v2/Git-%E5%88%86%E6%94%AF-%E5%88%86%E6%94%AF%E7%AE%80%E4%BB%8B
-* https://zhuanlan.zhihu.com/p/648287897
-
-### 版本控制
-
-版本控制（Revision control）是一种在开发的过程中用于管理我们对文件、目录或工程等内容的修改历史，方便查看更改历史记录，备份以便恢复以前的版本的软件工程技术。
-
-#### 功能
-
-* 协同修改
-* 数据备份
-* 版本管理
-* 权限控制
-* 历史记录
-* 分支管理
-
-#### 常见的版本控制工具
-
-* GIt
-* SVN(Subversion)
-* CVS(Concurrent Version System)
-* VSS(Micorosoft Visual SourceSafe)
-* TFS(Team Fundation Server)
-* Visual Studio Online
-
-> **git和SVN的最主要区别**
->
-> SVN是集中式版本控制系统，版本库是集中放在中央服务器的，而工作的时候，用的都是自己的电脑，所以首先要从中央服务器得到最新的版本，然后工作，完成工作后，需要把自己做完的活推送到中央服务器。集中式版本控制系统是必须联网才能工作，对网络带宽要求较高。
->
-> Git是分布式版本控制系统，没有中央服务器，每个人的电脑就是一个完整的版本库，工作的时候不需要联网了，因为版本都在自己电脑上。协同的方法是这样的：比如说自己在电脑上改了文件A，其他人也在电脑上改了文件A，这时，你们两之间只需把各自的修改推送给对方，就可以互相看到对方的修改了。
-
-#### 版本控制分类
-
-* 本地版本控制
-* 集中版本控制
-* 分布式版本控制
-
-### git安装与配置
-
-官网：https://git-scm.com/
-
-源码：https://github.com/git/git/
-
-### 常用的Linux命令（bash基本操作命令）
-
-> 1. cd 进入一个目录
-> 2. cd.. 退出一个目录
-> 3. pwd 显示当前所在目录
-> 4. ls 列出当前目录下的所有文件
-> 5. touch 新建一个文件
-> 6. rm 删除一个文件    rm -r 删除一个文件夹
-> 7. mkdir 创建一个目录
-> 8. mv 移动文件
-> 9. reset 重新初始化终端/清屏
-> 10. clear 清屏
-> 11. history 查看命令历史
-> 12. help 帮助
-> 13. exit 退出
-> 14. \# 表示注释
-
-### 配置-git config
-
-1. 查看配置
-   
-   * git config -l：查看当前git环境详细配置
-   
-   * 查看不同级别的配置文件
-     
-     > * git config --system --list：查看系统配置
-     > * git config ---global --list：查看当前用户配置
-     > * git config --local --list：查看当前仓库配置
-
-2. git配置文件
-   
-   > 在Windows系统中，Git在$HOME目录中查找.gitconfig文件（一般位于C:\Documents and Settings\$USER下）
-   > 
-   > **Git相关的配置文件有三个：**
-   > 
-   > 1）、 /etc/gitconfig：包含了适用于系统所有用户和所有项目的值。(Win：C:\Program Files\Git\mingw64\etc\gitconfig) --system 系统级
-   > 
-   > ![img](https://images2017.cnblogs.com/blog/63651/201709/63651-20170905155620835-541203307.png)
-   > 
-   > 2）、~/.gitconfig：只适用于当前登录用户的配置。(Win：C:\Users\Administrator\.gitconfig)  --global 全局
-   > 
-   > ![img](https://images2017.cnblogs.com/blog/63651/201709/63651-20170905112611116-974195699.png)
-   > 
-   > 3）、位于git项目目录中的.git/config：适用于特定git项目的配置。(Win：C:\gitProject) --local当前项目
-   > 
-   > 注意：对于同一配置项，三个配置文件的优先级是1<2<3
-   > 
-   > 这里可以直接编辑配置文件，通过命令设置后会响应到这里。
-
-3. 配置用户名与邮箱
-   
-   > * 项目级别/仓库级别：仅在当前本地库范围有效
-   >   
-   >   * git config user.name 用户名
-   >   * git config user.email 邮箱名
-   > 
-   > * 系统用户级别：登录当前操作系统的用户范围
-   >   
-   >   * git config --global user.name 用户名
-   >   * git config --global user.email 邮箱名
-   > 
-   > * 注意：信息保存在.git/config中
-
-4. 添加或删除配置
-   
-   > * 添加配置项
-   >   
-   >   git config [--local|--global|--system]  section.key value
-   >   [--local|--global|--system]  #可选的，对应本地，全局，系统不同级别的设置
-   >   section.key #区域下的键
-   >   value #对应的值
-   > 
-   > * 删除配置项
-   >   
-   >   git config [--local|--global|--system] --unset section.key
-
-5. 其他配置
-   
-   > git config --global color.ui true   #打开所有的默认终端着色
-   > git config --global alias.ci commit   #别名 ci 是commit的别名
-   > [alias]  
-   > co = checkout  
-   > ci = commit  
-   > st = status  
-   > pl = pull  
-   > ps = push  
-   > dt = difftool  
-   > l = log --stat  
-   > cp = cherry-pick  
-   > ca = commit -a  
-   > b = branch 
-   > 
-   > user.name  #用户名
-   > user.email  #邮箱
-   > core.editor  #文本编辑器  
-   > merge.tool  #差异分析工具  
-   > core.paper "less -N"  #配置显示方式  
-   > color.diff true  #diff颜色配置  
-   > alias.co checkout  #设置别名
-   > git config user.name  #获得用户名
-   > git config core.filemode false  #忽略修改权限的文件
-
-6. 解决gitbash乱码问题
-   
-   > * git config --global core.quotepath false
-   > 
-   > * ${git_home}/etc/bash.bashrc文件最后两行加入
-   >   
-   >   export LANG=''zh_CN.UTF-8'
-   >   
-   >   export LC_ALL=''zh_CN.UTF-8'
-
-### git结构和基本原理
-
-![image-20211121161141743](https://cdn.jsdelivr.net/gh/whyme-chen/Image/imgimage-20211121161141743.png)
-
-git管理的文件有三种状态：已修改（modified）,已暂存（staged）,已提交(committed)
-
-![img](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/63651-20170905201033647-1915833066.png)
-
-![img](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/63651-20170909091456335-1787774607.jpg)
-
-![img](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/201751509379751.png)
-
-### 常用操作
-1. 本地库初始化
-   * git init：现有目录创建仓库 
-   * git clone 【url】;从远程库克隆
-2. 基本操作
-
-![image-20211121163820648](https://cdn.jsdelivr.net/gh/whyme-chen/Image/imgimage-20211121163820648.png)
-
-* 查看工作区、暂存区状态：git status（可以git status -s或git status --short用于查看简化后的信息）
-
-* 查看暂存区与工作区具体修改内容：git diff
-  
-  > #比较暂存区的文件与之前已经提交过的文件
-  > 
-  > git diff --cached
-  > 
-  > #比较repo与工作空间中的文件差异
-  > 
-  > git diff HEAD~n
-  > 
-  > ![img](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/63651-20170914095506203-2063795525.png)
-
-* 将工作区的新建/修改添加到暂存区：git add 【file name】或者使用git add .
-
-* git clean [options]：移除所有未跟踪文件，一般会加上参数-df，-d表示包含目录，-f表示强制清除
-
-* git mv <oldName> <newName>：给文件改名
-
-* git checkout
-  
-  > * 当执行 “git checkout .” 或者 “git checkout — <file>” 命令时，会用暂存区全部或指定的文件替换工作区的文件。这个操作很危险，会清除工作区中未添加到暂存区的改动。
-  > * 当执行 “git checkout HEAD .” 或者 “git checkout HEAD <file>” 命令时，会用 HEAD 指向的 master 分支中的全部或者部分文件替换暂存区和以及工作区中的文件。这个命令也是极具危险性的，因为不但会清除工作区中未提交的改动，也会清除暂存区中未提交的改 动。
-  > 
-  > $ git checkout branch
-  > #检出branch分支。要完成图中的三个步骤，更新HEAD以指向branch分支，以及用branch  指向的树更新暂存区和工作区。
-  > 
-  > $ git checkout
-  > #汇总显示工作区、暂存区与HEAD的差异。
-  > 
-  > $ git checkout HEAD
-  > #同上
-  > 
-  > $ git checkout -- filename
-  > #用暂存区中filename文件来覆盖工作区中的filename文件。相当于取消自上次执行git add filename以来（如果执行过）的本地修改。
-  > 
-  > $ git checkout branch -- filename
-  > #维持HEAD的指向不变。用branch所指向的提交中filename替换暂存区和工作区中相   应的文件。注意会将暂存区和工作区中的filename文件直接覆盖。
-  > 
-  > $ git checkout -- . 或写作 git checkout .
-  > #注意git checkout 命令后的参数为一个点（“.”）。这条命令最危险！会取消所有本地的  #修改（相对于暂存区）。相当于用暂存区的所有文件直接覆盖本地文件，不给用户任何确认的机会！
-  > 
-  > $ git checkout commit_id -- file_name
-  > #如果不加commit_id，那么git checkout -- file_name 表示恢复文件到本地版本库中最新的状态。
-
-* 提交操作
-  
-  * 提交到本地仓库：git commit -m "commit message " 【file name】
-  * 跳过git add步骤提交到本地仓库：git commit -a -m "commit message " 【file name】
-  * git commit --amend：将暂存区的文件提交，若上次提交后还未做任何修改，那么快照加将保持不变
-
-* 查看提交日志：git log [option]
-  
-  * options
-    * --all：显示所有分支
-    * --pretty=oneline：将提交信息显示为一行
-    * --abbrev-commit：使得输出的comitid更简短
-    * --graph：以图的形式显示
-    * --stat：显示每次提交的简略统计信息
-
-* 版本回退：git reset --hard commitID
-  
-  * 查看已删除的记录
-    * git reflog：查看已删除的提交记录
-
-* 忽略文件
-  
-  > 创建文件.gitignore，在文件中列出忽略文件的模式
-
-* 移除文件：git rm
-  
-  * 从仓库移除文件：git rm --cached
-
-* 移动文件
-  
-  > 对文件改名：git mv
-
-
-#### 分支
-
-1. 简介
-
-2. 常用命令
-
-   * 新建分支
-   * 删除分支
-   * 查看分支
-   * 切换分支
-   * 合并分支
-     * merage：保持修改内容的历史记录，但是历史记录会很复杂。
-     * rebase：历史记录简单，是在原有提交的基础上将差异内容反映进去。因此，可能导致原本的提交内容无法正常运行。
-~~~
-# 新建一个分支，但依然停留在当前分支
-$ git branch [branch-name]
-
-# 新建一个分支，并切换到该分支
-$ git checkout -b [branch]
-
-# 新建一个分支，指向指定commit
-$ git branch [branch] [commit]
-
-# 新建一个分支，与指定的远程分支建立追踪关系
-$ git branch --track [branch] [remote-branch]
-
-# 列出所有本地分支
-$ git branch
-
-# 列出所有远程分支
-$ git branch -r
-
-# 列出所有本地分支和远程分支
-$ git branch -a
-
-# 切换到指定分支，并更新工作区
-$ git checkout [branch-name]
-
-# 切换到上一个分支
-$ git checkout -
-
-# 建立追踪关系，在现有分支与指定的远程分支之间
-$ git branch --set-upstream [branch] [remote-branch]
-
-# 合并指定分支到当前分支
-$ git merge [branch]
-
-# 选择一个commit，合并进当前分支
-$ git cherry-pick [commit]
-
-# 删除分支
-$ git branch -d [branch-name]
-
-# 删除远程分支
-$ git push origin --delete [branch-name]
-$ git branch -dr [remote/branch]
-~~~
-
-#### 标签
-
-1. 简介：
-    * 标签是为了更方便地参考提交而给它标上易懂的名称。
-    
-    * 打上的标签是固定的，不能像分支那样可以移动位置。
-
-    * 主要用于标记重要的项目里程碑，比如发布版本（v1.0, v2.1.3 等）。
-    
-    * **创建标签是本地操作**。默认情况下，git push 不会推送标签到远程仓库，需要显式地推送。
-    
-      ~~~shell
-      # 推送单个标签到远程
-      git push origin v1.0.0
-      
-      # 推送所有本地标签到远程
-      git push origin --tags
-      ~~~
-    
-2. 类型
-
-   * 轻标签：轻量标签只是一个指向特定提交的指针，不包含任何其他信息。它更像是一个不会改变的分支引用。适用于临时或内部使用的标签。
-
-   * 注解（附注）标签：附注标签是完整的 Git 对象，包含标签名、标签版本、标签创建者、打标签时间、标签说明信息，并且可以被 GPG 签名。这是**最常用的标签类型，强烈推荐用于发布版本**。
-
-3. 常用操作
-
-   ~~~shell
-   # 添加轻标签
-   git tag <tagname>
-   git tag v1.0.0-light
-
-   # 添加注解标签
-   git tag -a <tagname> -m <tagmessage>
-   git tag -a v1.0.0 -m "Release version 1.0.0"
-
-   # 为特定的提交打附注标签
-   git tag -a v1.0.0-rc1 -m "Release candidate 1" a1b2c3d
-   
-   # 为特定的提交打轻量标签
-   git tag v1.0.0-beta a1b2c3d
-   
-   # 列出所有标签
-   git tag
-   
-   # 按字母顺序列出标签（常用）
-   git tag -l
-   
-   # 按版本号排序列出标签（v1.0.1, v1.0.10, v1.0.2 -> v1.0.1, v1.0.2, v1.0.10）
-   git tag -l --sort=-version:refname
-   
-   # 搜索标签（例如，查找所有 v1 开头的标签）
-   git tag -l "v1.*"
-   
-   # 查看附注标签的完整信息（包含作者、日期、消息）
-   git show v1.0.0
-   
-   # 删除标签
-   git tag -d <tagname>
-   ~~~
-
-#### 合并
-
-可以通过 `.gitattributes` 文件来指定哪些文件不参与合并。`.gitattributes` 文件允许您为特定的文件或文件类型定义合并策略。
-
-   ~~~
-path/to/file merge=ours // path/to/file 是要排除的文件的相对路径
-   ~~~
-
-#### 代码冲突处理
-
-### 远程仓库
-
-#### 常用的托管服务（远程仓库）
-
-* 局域网环境下
-  * GitLab
-* 外网环境下
-  * GitHub
-  * 码云(Gitee)
-
-#### 常用操作
-
-1. 查看远程仓库：git remote
-
-2. 添加远程仓库：git remote add <shortname> <url>
-
-3. 从远程仓库抓取与拉取
-   
-   >  git fetch [remote-name]：这个命令会访问远程仓库，从中拉取所有你还没有的数据。 执行完成后，你将会拥有那个远程仓库中所有分支 的引用，可以随时合并或查看。 必须注意 git fetch 命令会将数据拉取到你的本地仓库——它并不会自动合并或修改你当前的工作。 当准备好时你必须手动将其合并入你的工作。
-   > 
-   > 运行 git pull 通常会从最初克隆的服务器上抓取数据并自动尝试合并到当前所在的分支。
-
-4. 推送到远程仓库：git push [remote-name] [branch name]
-
-5. 查看某个远程仓库：git remote show [remote-name]
-
-> 注意：如果当前本地仓库不是从远程仓库克隆，而是本地创建的仓库，并且仓库中存在文件，此时再从远程仓库拉取文件的时候会报错(fatal: refusing to merge unrelated histories )解决此问题可以在git pull命令后加入参数--allow-unrelated-histories
-
 ## Postman
 
 ## Apifox
@@ -8228,758 +7577,7 @@ path/to/file merge=ours // path/to/file 是要排除的文件的相对路径
 
 > 注意：国际化仅是准备产品以适应不同地区和语言的过程，而本地化（Localization）则是指实际将产品翻译并适应特定地区的过程。国际化为本地化提供了技术和基础设施支持。
 
-# 实用开发
-
-## 模型转换POJO、DO、BO、DTO、VO
-
-参考链接：https://juejin.cn/post/7053264631262871583
-
-POJO的定义是无规则简单的对象，在日常的代码分层中pojo会被分为VO、BO、 PO、 DTO
-
-**VO （view object/value object）表示层对象**
-
-1、前端展示的数据，在接口数据返回给前端的时候需要转成VO
-
-2、个人理解使用场景，接口层服务中，将DTO转成VO,返回给前台
-
-**B0（bussines object）业务层对象**
-
-1、主要在服务内部使用的业务对象
-
-2、可以包含多个对象，可以用于对象的聚合操作
-
-3、个人理解使用场景，在服务层服务中，由DTO转成BO然后进行业务处理后，转成DTO返回到接口层
-
-**PO（persistent object）持久对象**
-
-1、出现位置为数据库数据，用来存储数据库提取的数据
-
-2、只存储数据，不包含数据操作
-
-3、个人理解使用场景，在数据库层中，获取的数据库数据存储到PO中，然后转为DTO返回到服务层中
-
-**DTO（Data Transfer Object）数据传输对象**
-
-1、在服务间的调用中，传输的数据对象
-
-2、个人理解，DTO是可以存在于各层服务中（接口、服务、数据库等等）服务间的交互使用DTO来解耦
-
-**DO（domain object）领域实体对象**
-
-DO 现在主要有两个版本：
-
-①阿里巴巴的开发手册中的定义，DO（ Data Object）这个等同于上面的PO
-
-②DDD（Domain-Driven Design）领域驱动设计中，DO（Domain Object）这个等同于上面的BO
-
-模型间的转换需要使用转换器，DTO、DO的转换器：xxxConverter  ，BO的转换器：xxxAssember
-
-> VO，DTO，DO等各个对象将的转换除了可以手动使用get，set方法外，还可以使用一些工具和框架，具体可参考下一小节[开源第三方工具包](#tools)
-
-## <a id= 'tools'>开源第三方工具包</a>
-
-参考：https://pdai.tech/md/develop/package/dev-package-x-overview.html
-
-### Apache Common包
-
-### Google Guava包
-
-参考：
-
-* [Guava：Java开发者的全方位工具库_guava java-CSDN博客](https://blog.csdn.net/Mrxiao_bo/article/details/134291893)
-* [Google Guava官方教程（中文版） | Google Guava 中文教程 (gitbooks.io)](https://wizardforcel.gitbooks.io/guava-tutorial/content/1.html)
-
-### Hutool包
-
-主页：https://www.hutool.cn/
-
-### Spring工具类
-
-参考：
-
-* [SpringBoot 内置工具类应有尽有，别再自己瞎造轮子了！](https://mp.weixin.qq.com/s/Is_H0eQ1paEWylE-VuuAeg)
-
-1. Assert
-2. ObjectUtils
-3. StringUtils
-4. CollectionUtils
-5. FileCopyUtils
-6. ResourceUtils
-7. StreamUtils
-8. ReflectionUtils
-9. AopUtils
-10. AopContext
-
-### MapStruct
-
-文档：https://mapstruct.org/documentation/stable/reference/pdf/mapstruct-reference-guide.pdf
-
-参考：
-
-* https://pdai.tech/md/develop/package/dev-package-x-overview.html
-
-MapStruct是一款非常实用Java工具，主要用于解决对象之间的拷贝问题，比如PO/DTO/VO/QueryParam之间的转换问题。区别于BeanUtils这种通过反射，它通过编译器编译生成常规方法，将可以很大程度上提升效率。
-
-1. 引入依赖
-
-   ~~~xml
-   	<properties>
-   <org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
-       </properties>
-   
-       <dependencies>
-           <dependency>
-               <groupId>org.mapstruct</groupId>
-               <artifactId>mapstruct</artifactId>
-               <version>${org.mapstruct.version}</version>
-           </dependency>
-       </dependencies>
-   
-   
-       <build>
-           <plugins>
-               <plugin>
-                   <groupId>org.apache.maven.plugins</groupId>
-                   <artifactId>maven-compiler-plugin</artifactId>
-                   <version>3.8.1</version>
-                   <configuration>
-                       <source>1.8</source>
-                       <target>1.8</target>
-                       <annotationProcessorPaths>
-                           <path>
-                               <groupId>org.mapstruct</groupId>
-                               <artifactId>mapstruct-processor</artifactId>
-                               <version>${org.mapstruct.version}</version>
-                           </path>
-                       </annotationProcessorPaths>
-                   </configuration>
-               </plugin>
-           </plugins>
-       </build>
-   ~~~
-~~~
-
-2. 编写转换器（抽象类或接口均可）
-
-3. **@Mapper，@Mappings， @Mapping**
-
-   * 默认映射规则
-     * 同类型且同名的属性，会自动映射
-     * 类型不同时，mapstruct会自动进行类型转换
-       * 8种基本类型和他们对应的包装类型之间
-       * 8种基本类型(包括他们的包装类型)和string之间
-       * 日期类型和string之间
-     
-   * 可以同过@Mapping指定属性的映射关系和格式化
-     * 日期格式化：dateFormat = "yyyy-MM-dd HH:mm:ss"
-     * 数字格式化：numberFormat = "#.00"
-
-   * 属性是引用类型时可以按照如下操做完成映射
-
-     ~~~java
-     @Mapping(source ="driverDTo",target ="drivervo") // 并写上对应的abstract方法
-~~~
-
-4. **@AfterMapping，@MappingTarget**
-
-   * `@AfterMapping` 注解用于标记一个方法，在对象映射之后执行特定的逻辑。
-
-5. **@BeanMapping**
-
-   * ignoreByDefault：忽略mapstruct的默认映射行为。避免不需要的赋值、避免属性覆盖
-
-6. **@InheritConfiguration**
-
-7. **@lnheritlnverseConfiguration**
-
-   * 反向映射，例如将DO->DTO，使用该注解后可以不需要写对应的方法而自动实现DTO->DO
-
-### Dozer
-
-Dozer是Java Bean到Java Bean映射器，它以递归方式将数据从一个对象复制到另一个对象。
-
-dozer的maven坐标：
-
-~~~xml
-<dependency>
-    <groupId>com.github.dozermapper</groupId>
-    <artifactId>dozer-core</artifactId>
-    <version>6.5.0</version>
-</dependency>
-~~~
-
-为了简化使用方式，dozer还提供了starter，其maven坐标为：
-
-~~~xml
-<dependency>
-    <groupId>com.github.dozermapper</groupId>
-    <artifactId>dozer-spring-boot-starter</artifactId>
-    <version>6.5.0</version>
-</dependency>
-~~~
-
-### Lombok
-
-参考：
-
-* [十分钟搞懂Lombok使用与原理 - 掘金](https://juejin.cn/post/6844903557016076302)
-* [java代码简洁之道 lombok不止lombok](https://www.bilibili.com/video/BV1T64y1Z7Xm/?spm_id_from=333.999.0.0&vd_source=fabefd3fabfadb9324761989b55c26ea)
-
-1. `@Builder`&`@SuperBuilder`：使用此注解后可以通过链式构造创建对象
-
-   > 参考：https://blog.csdn.net/qq_61267719/article/details/131182663
-
-   * `@Builder`： `@Builder` 注解可以用在类、构造方法或者方法上，它会自动生成一个内部静态类作为构造器，并在该构建器中提供链式调用的方式来设置属性值。通过使用 `@Builder` 注解，我们可以方便地创建一个具有多个属性的对象。`@Builder` 会为被注解的类生成 builder 模式的相关方法，如 `builder()`、`build()` 和链式的属性设置方法。
-* `@SuperBuilder`： `@SuperBuilder` 注解是 `@Builder` 的增强版本，它可以用于继承关系中。当一个子类使用 `@SuperBuilder` 注解时，Lombok 会为该子类生成一个包含父类属性的构建器，并保证构建器能够正确地设置父类和子类的属性值。使用 `@SuperBuilder` 后，我们可以在构建过程中同时设置父类和子类的属性。
-  
-2. `@Accessors`：用于生成属性的访问器（getter 和 setter 方法）
-
-### Fastjson
-
-1. 简介
-
-   * Fastjson是阿里巴巴开源的一个Java语言编写的高性能功能完善的JSON解析库，通常被用于将Java Bean和JSON 字符串之间进行转换。
-   * Fastjson接口简单易用，已经被广泛使用在缓存序列化、协议交互、Web输出、Android客户端等多种应用场景。
-
-2. 使用
-
-   ~~~xml
-   <dependency>
-       <groupId>com.alibaba</groupId>
-       <artifactId>fastjson</artifactId>
-       <version>1.2.79</version>
-   </dependency>
-   ~~~
-
-## 字符集
-
-参考：
-
-* [编码 隐匿在计算机软硬件背后的语言](https://www.bilibili.com/video/BV1RK41157yj/?spm_id_from=333.337.search-card.all.click&vd_source=fabefd3fabfadb9324761989b55c26ea)
-* https://www.bilibili.com/video/BV1xD4y1y7yc/?spm_id_from=333.337.search-card.all.click&vd_source=fabefd3fabfadb9324761989b55c26ea
-
-1. 字符集
-   * 字符是各种文字和符号的统称，包括各个国家文字、标点符号、表情、数字等等。 
-   * 字符集就是一系列字符的集合。
-2. 字符编码&字符解码
-   * 字符编码是一种将字符集中的字符与计算机中的二进制数据相互转换的方法。
-3. 常见字符集
-   * ASCII
-   * GBK
-   * GB2312
-   * Unicode
-     * UTF-32
-     * UTF-8
-
-## 链式调用
-
-参考：
-
-* [被问住了：如何实现链式调用？](https://mp.weixin.qq.com/s/7WeECOXuefBdB2HCeV_lCw)
-
-## 常用cmd命令
-
-### 网络命令
-
-## 常见网站安全问题
-
-### 跨站脚本攻击（SXX）
-
-XSS：跨站脚本攻击(Cross Site Scripting)，为不和 CSS混淆，故将跨站脚本攻击缩写为XSS。XSS是指恶意攻击者往Web页面里插入恶意Script代码，当用户浏览该页时，嵌入其中Web里面的Script代码会被执行，从而达到恶意攻击用户的目的。有点类似于sql注入。
-
-XSS攻击原理：
-
-HTML是一种超文本标记语言，通过将一些字符特殊地对待来区别文本和标记，例如，小于符号（<）被看作是HTML标签的开始，<title>与</title>之间的字符是页面的标题等等。当动态页面中插入的内容含有这些特殊字符时，用户浏览器会将其误认为是插入了HTML标签，当这些HTML标签引入了一段JavaScript脚本时，这些脚本程序就将会在用户浏览器中执行。所以，当这些特殊字符不能被动态页面检查或检查出现失误时，就将会产生XSS漏洞。
-
-#### AntiSamry
-
-AntiSamy是OWASP的一个开源项目，通过对用户输入的 HTML / CSS / JavaScript 等内容进行检验和清理，确保输入符合应用规范。AntiSamy被广泛应用于Web服务对存储型和反射型XSS的防御中。
-
-AntiSamy的maven坐标：
-
-~~~xml
-<dependency>
-  <groupId>org.owasp.antisamy</groupId>
-  <artifactId>antisamy</artifactId>
-  <version>1.5.7</version>
-</dependency>
-~~~
-
-### SQL注入攻击
-
-### OS命令注入攻击
-
-### HTTP首部注入攻击
-
-### 跨站点请求伪造（CSRF）
-
-## 浏览器安全策略
-
-参考：https://www.bilibili.com/video/BV1pT421k7yz/?spm_id_from=333.1007.top_right_bar_window_history.content.click
-
-### 同源策略
-
-1. 作用：用于限制一个源的文档或者它加载的脚本如何能与另一个源的资源进行交互。
-
-2. 定义：如果两个 URL 的协议、主机和端口都相同，我们就称这两个 URL 同源。
-
-3. 主要表现
-
-   - DOM 访问限制：同源策略限制了网页脚本（如 JavaScript）访问其他源的 DOM。这意味着通过脚本无法直接访问跨源页面的 DOM 元素、属性或方法。这是为了防止恶意网站从其他网站窃取敏感信息。
-   - Web 数据限制：同源策略也限制了从其他源加载的 Web 数据（例如 XMLHttpRequest 或 Fetch API,Cookie、LocalStorage和IndexDB的读写）。在同源策略下，XMLHttpRequest 或 Fetch 请求只能发送到与当前网页具有相同源的目标。这有助于防止跨站点请求伪造（CSRF）等攻击。
-   - 网络通信限制：同源策略还限制了跨源的网络通信。浏览器会阻止从一个源发出的请求获取来自其他源的响应。这样做是为了确保只有受信任的源能够与服务器进行通信，以避免恶意行为
-
-4. 举例
-
-   > 假设用户正在浏览一个银行网站，该网站的URL为`http://www.bank.com`。同时，用户在另一个标签页中打开了一个恶意网站，URL为`http://www.malicious.com`。
-   >
-   > 根据同源策略，由于这两个网站的协议、主机名和端口号不同，它们被认为是不同源的。因此，恶意网站无法通过JavaScript等方式直接访问或操纵银行网站的数据。
-
-需要注意的是虽然浏览器限制从脚本内发起的跨源 HTTP 请求，XMLHttpRequest 和 Fetch API，只能从加载应用程序的同一个域请求 HTTP 资源。但同源策略并不完全禁止跨域资源共享。在一些特定的场景下，可以使用CORS（跨域资源共享）来进行控制和配置，允许某些跨域资源的访问。
-
-### 跨域资源共享（CORS）
-
-跨源资源共享（Cross-Origin Resource Sharing，CORS）是一种机制，允许在受控的条件下，不同源的网页能够请求和共享资源。由于浏览器的同源策略限制了跨域请求，CORS 提供了一种方式来解决在 Web 应用中进行跨域数据交换的问题。
-
-CORS 的基本思想是，服务器在响应中提供一个标头（HTTP 头），指示哪些源被允许访问资源。浏览器在发起跨域请求时会先发送一个**预检请求**（OPTIONS 请求）到服务器，服务器通过设置适当的 CORS 标头来指定是否允许跨域请求，并指定允许的请求源、方法、标头等信息。
-
-对于满足以下条件的请求，浏览器将认为是**简单请求**，不会CORS预检请求：
-
-* HTTP 方法限制：只能使用 GET、HEAD、POST 这三种 HTTP 方法之一。如果请求使用了其他 HTTP 方法，就不再被视为简单请求。
-
-* 自定义标头限制：请求的 HTTP 标头只能是以下几种常见的标头：
-
-  * Accept
-  * Accept-Language
-  * Content-Language
-  * Last-Event-ID
-  * Content-Type（仅限于 application/x-www-form-urlencoded、multipart/form-data、text/plain）
-
-  HTML 头部 header field 字段：DPR、Download、Save-Data、Viewport-Width、WIdth。如果请求使用了其他标头，同样不再被视为简单请求。
-
-* 请求中没有使用 ReadableStream 对象。
-
-* 不使用自定义请求标头：请求不能包含用户自定义的标头。
-
-* 请求中的任意 XMLHttpRequestUpload 对象均没有注册任何事件监听器；XMLHttpRequestUpload 对象可以使用 XMLHttpRequest.upload 属性访问
-
-## 单例模式
-
-单例模式的常见的五种实现方式。
-
-1. 饿汉式
-   
-   * 可以使用反射、反序列化、Unsafe三种方式破坏单例
-   
-   ```java
-   public class SingletonDemo1 implements Serializable {
-   
-       private static final SingletonDemo1 INSTANCE = new SingletonDemo1();
-   
-       private SingletonDemo1(){
-           //防止反射破坏单例
-           if (INSTANCE!=null){
-               throw new RuntimeException("对象不能重复创建");
-           }
-           System.out.println("构造方法。。。。。。");
-       }
-   
-       public static SingletonDemo1 getInstance(){
-           return INSTANCE;
-       }
-   
-       public static void otherMethod(){
-           System.out.println("otherMethod......");
-       }
-   
-       /**
-        * 防止反序列化破坏单例
-        */
-       public Object readResolve(){
-           return INSTANCE;
-       }
-   }
-   ```
-
-2. 懒汉式
-   
-   ```java
-   public static synchronized SingletonDemo2 getInstance(){
-       if (INSTANCE==null){
-           INSTANCE = new SingletonDemo2();
-       }
-       return INSTANCE;
-   }
-   ```
-
-3. DCL懒汉式（双检索）
-   
-   ```java
-   private static volatile SingletonDemo3 INSTANCE = null;
-   
-   public static SingletonDemo3 getInstance(){
-       if (INSTANCE==null){
-           synchronized (SingletonDemo3.class){
-               if (INSTANCE == null){
-                   INSTANCE = new SingletonDemo3();
-               }
-           };
-       }
-       return INSTANCE;
-   }
-   ```
-
-4. 内部类懒汉式
-
-5. 枚举
-
-### jdk中单例模式的应用
-
-RunTime、System中的Console对象、Collections
-
-## 阿里巴巴Java开发手册
-
-## <a id= "base64"> Base64&Base64URL</a>
-
-### Base64
-
-参考：https://c.runoob.com/front-end/693/
-
-在线编码工具：https://c.runoob.com/front-end/693/
-
-### Base64URL
-
-Base64 存在以下问题：
-
-- 使用 `+` 作为第 62 个字符，使用 `=` 作为填充字符。这两个字符在 URL 中都有特殊含义，`+` 是空格，`=` 用于通过查询字符串作为 `键=值` 发送数据；
-- 使用 `/` 作为第 63 个字符，`/` 在 URL 和文件系统中都用作分隔符。
-
-为解决能够将编码结果用作文件名或 URL 地址的问题，Base64URL 对 Base64 标准进行了修改，在以下几个方面做了稍许调整：
-
-- 将 `+` 替换成了 `-`
-- 将 `/` 替换成了 `_`
-- 不再需要填充字符
-- 禁止行分隔符
-
-## 源码阅读
-
-整体规划：
-
-java基础（集合+泛型+注解+反射）+设计模式-->框架源码（mybatis+spring+springmvc-->springboo-->springcloud）
-
-![图片](https://mmbiz.qpic.cn/sz_mmbiz_png/6D5fS3V8mLyrtXtThcpib9nGxHJ1JxW9rtcmicPs1ibWVtZaMfjjoxJv47e16xrMuiaGMmF9cdG3M6MbPOg2ymxfxA/640?wx_fmt=png&wxfrom=5&wx_lazy=1&wx_co=1)
-
-计算机网络+操作系统 --> BIO + 多线程 --> NIO + 线程池 + 多路复用 -->  Netty --> Tomcat Redis Zk Dubbo —> 自定义协议RPC框架
-
-![图片](https://mmbiz.qpic.cn/sz_mmbiz_png/6D5fS3V8mLyrtXtThcpib9nGxHJ1JxW9rzrMtMbgDMuJZjUlwM5UiaRfiagUKtsNv3G17h24h6EtiaDAr0arYaI1Bw/640?wx_fmt=png&wxfrom=5&wx_lazy=1&wx_co=1)
-
-参考：
-
-* https://blog.csdn.net/ma_nong33/article/details/128923602
-* https://mp.weixin.qq.com/s/HZt0eT2e1T4hwNGdZMfxow
-
-## 版权（CopyRight）与开源协议（License）
-具体参考：[知识产权&法律法规](./知识产权&法律法规.md)
-
-## Api接口设计
-
-### 统一响应对象
-
-为了前后端协作效率的提高，后端通常会统一一个接口返回格式给前端。该返回对象格式通常如下：
-
-常见的 HTTP 请求返回状态码：
-
-| 状态码 | 含义                                   |
-| ------ | -------------------------------------- |
-| 200    | OK - 请求成功                          |
-| 201    | Created - 已创建                       |
-| 204    | No Content - 无内容返回                |
-| 301    | Moved Permanently - 永久重定向         |
-| 400    | Bad Request - 无效请求                 |
-| 401    | Unauthorized - 未授权                  |
-| 403    | Forbidden - 禁止访问                   |
-| 404    | Not Found - 未找到资源                 |
-| 405    | Method Not Allowed - 不允许的方法      |
-| 500    | Internal Server Error - 服务器内部错误 |
-
-~~~java
-package com.whymechen.cloud.common.enums;
-
-import java.util.Arrays;
-
-/**
- * @author whymechen
- * @version 1.0
- * @date 2024/3/8 22:31
- **/
-public enum ReturnCodeEnum {
-    SUCCESS("200", "SUCCESS"),
-    BAD_REQUEST("400", "Bad Request"),
-    UNAUTHORIZED("401", "Unauthorized"),
-    FORBIDDEN("403", "Forbidden"),
-    NOT_FOUND("404", "URI Not Found"),
-    METHOD_NOT_ALLOWED("405", "Method Not Allowed"),
-    NOT_ACCEPTABLE("406", "Not Acceptable"),
-    CONFLICT("409", "Resource Conflict"),
-    PAYLOAD_TOO_LARGE("413", "Payload Too Large"),
-    UNSUPPORTED_MEDIA_TYPE("415", "Unsupported Media Type"),
-    UNAVAILABLE_FOR_LEGAL_REASONS("451", "Unavailable For Legal Reasons"),
-    SERVER_ERROR("500", "Internal Server Error"),
-    SERVICE_UNAVAILABLE("503", "Service Unavailable"),
-
-    UNKNOWN_ERROR("9999", "Unknown Error");
-
-    private final String code;
-
-    private final String message;
-
-    ReturnCodeEnum(String code, String message) {
-        this.code = code;
-        this.message = message;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public static ReturnCodeEnum getReturnCodeEnum(String code) {
-        if (code == null || code.isEmpty()) {
-            return null;
-        }
-        return Arrays.stream(ReturnCodeEnum.values())
-                     .filter(e -> e.getCode()
-                                   .equalsIgnoreCase(code))
-                     .findFirst()
-                     .orElse(null);
-    }
-
-    // public static ReturnCodeEnum getReturnCodeEnum(String code) {
-    //     if (code == null || code.isEmpty()) {
-    //         return null;
-    //     }
-    //     for (ReturnCodeEnum returnCodeEnum : ReturnCodeEnum.values()) {
-    //         if (returnCodeEnum.getCode()
-    //                           .equals(code)) {
-    //             return returnCodeEnum;
-    //         }
-    //     }
-    //     return null;
-    // }
-}
-~~~
-
-~~~java
-package com.whymechen.cloud.common;
-
-import com.whymechen.cloud.common.enums.ReturnCodeEnum;
-import lombok.Data;
-import lombok.experimental.Accessors;
-
-import java.time.LocalDateTime;
-
-/**
- * @author whymechen
- * @version 1.0
- * @date 2024/3/8 22:33
- **/
-@Data
-@Accessors(chain = true)
-public class ApiResult<T> {
-
-    /**
-     * 返回码
-     */
-    private String code;
-
-    /**
-     * 返回说明
-     */
-    private String msg;
-
-    /**
-     * 返回数据
-     */
-    private T data;
-
-    private Long timestamp;
-
-    public ApiResult(String code, String msg, T data) {
-        this.code = code;
-        this.msg = msg;
-        this.data = data;
-        this.timestamp = System.currentTimeMillis();
-    }
-
-    public ApiResult(ReturnCodeEnum returnCodeEnum, T data) {
-        this(returnCodeEnum.getCode(), returnCodeEnum.getMessage(), data);
-    }
-
-    public ApiResult(ReturnCodeEnum returnCodeEnum) {
-        this(returnCodeEnum, null);
-    }
-
-    public static <T> ApiResult<T> success() {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), ReturnCodeEnum.SUCCESS.getMessage(), null);
-    }
-
-    public static <T> ApiResult<T> success(String msg) {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), msg, null);
-    }
-
-    public static <T> ApiResult<T> success(T data) {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), ReturnCodeEnum.SUCCESS.getMessage(), data);
-    }
-
-    public static <T> ApiResult<T> success(String msg, T data) {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), msg, data);
-    }
-
-    public static <T> ApiResult<T> error() {
-        return new ApiResult<T>(ReturnCodeEnum.UNKNOWN_ERROR.getCode(), ReturnCodeEnum.UNKNOWN_ERROR.getMessage(), null);
-    }
-
-    public static <T> ApiResult<T> error(String msg) {
-        return new ApiResult<T>(ReturnCodeEnum.UNKNOWN_ERROR.getCode(), msg, null);
-    }
-
-    public static <T> ApiResult<T> error(ReturnCodeEnum returnCodeEnum) {
-        return new ApiResult<T>(returnCodeEnum.getCode(), returnCodeEnum.getMessage(), null);
-    }
-
-    public static <T> ApiResult<T> error(ReturnCodeEnum returnCodeEnum, T data) {
-        return new ApiResult<T>(returnCodeEnum.getCode(), returnCodeEnum.getMessage(), data);
-    }
-}
-~~~
-
-
-
-### 时间格式统一
-
-对于后端返回的数据，如果涉及到时间应该尽量保持格式的统一返回给前端，例如：yyyy-MM-dd HH:mm:ss。
-
-实现方案通常有如下几种：
-
-1. 可以在相应的实体类的属性上使用 @JsonFormat 注解：
-
-   ~~~xml
-       /**
-        * 创建时间
-        */
-       @Column(name = "create_time")
-       @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-       @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-       private Date createTime;
-   
-       /**
-        * 更新时间
-        */
-       @Column(name = "update_time")
-       @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-       @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-       private Date updateTime;
-   ~~~
-
-2. 如果是 Spring Boot 项目，也可以在 application.yml 文件中指定：
-
-   ~~~xml
-   spring:
-     jackson:
-       date-format: yyyy-MM-dd HH:mm:ss
-       time-zone: GMT+8
-   ~~~
-
-## 异常处理器：统一异常处理
-
-1. 异常常见的位置
-   * 框架内部抛出的异常:因使用不合规导致
-   * 数据层抛出的异常:因外部服务器故障导致(例如:服务器访问超时)
-     业务层抛出的异常:因业务逻辑书写错误导致(例如:遍历业务书写操作，导致索引异常等)
-   * 表现层抛出的异常:因数据收集、校验等规则导致(例如:不匹配的数据类型间导致异常)
-   * 工具类抛出的异常:因工具类书写不严谨不够健壮导致(例如:必要释放的连接长期未释放等)
-2. 统一异常处理-aop思想
-3. 项目异常分类
-   * 业务异常（BusinessException）：数据不规范或规范产生的异常
-   * 系统异常（SystemException）：项目运行过程中可预计无法避免的异常
-   * 其他异常（Exception）：未预期的异常
-
-## 登录校验
-
-涉及技术：会话技术+令牌技术+过滤器/拦截器
-
-![image-20230807230500031](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202308072305116.png)
-
-基本思路（令牌技术）：
-
-* 登录成功后，生成JWT令牌，并返回给前端
-* 在请求到达服务器端后，对令牌进行统一拦截、校验
-
-## 加密解密&加签验签
-
-参考：
-
-* [程序员必备基础：加签验签-CSDN博客](https://blog.csdn.net/woniu211111/article/details/108114402)
-* [加解密、加签验签 - 知乎 (zhihu.com)](https://zhuanlan.zhihu.com/p/383170400)
-* [最详细的SpringBoot实现接口校验签名调用_springboot接口加签验签-CSDN博客](https://blog.csdn.net/qq_43290318/article/details/131516099?utm_medium=distribute.pc_relevant.none-task-blog-2~default~baidujs_baidulandingword~default-0-131516099-blog-108114402.235^v40^pc_relevant_rights_sort&spm=1001.2101.3001.4242.1&utm_relevant_index=3)
-
-> 公钥加密，私钥解密；私钥加签，公钥验签
-
-### 基本概念
-
-1. 明文（原文）：就是被隐藏的文字
-2. 密文（伪文）：指对原文按照加密法处理过后生成的可公开传递的文字
-3. 加密法：指隐藏原文的法则
-4. 密钥：是一种参数，它是在明文转换为密文或将密文转换为明文的算法中输入的参数。密钥分为对称密钥与非对称密钥。在加密法中起决定性的因素，可能是数字、词汇，也可能是一些字母，或者这些东西的组合。
-   * 对称密钥：在对称加密算法中，同一密钥被用于加密和解密过程。这意味着发送方和接收方必须共享这个密钥，并且必须确保密钥的安全，以防泄露给第三方。常见的对称加密算法有AES（高级加密标准）、DES（数据加密标准）等。
-   * 非对称密钥：非对称加密使用一对密钥，即公钥（Public Key）和私钥（Private Key）。公钥用于加密信息，可以公开分享；而私钥必须保密，用于解密信息。这种方式解决了密钥分发的安全问题，因为即使公钥被广泛传播，只要私钥安全，信息仍然是安全的。RSA、ECC（椭圆曲线密码学）是常见的非对称加密算法。
-5. 加密：将明文变为密文的过程
-6. 解密：将密文变为明文的过程
-
-### 加密解密算法
-
-1. 分类
-   * 是否使用对称密钥
-     * 对称加密算法
-       * 常见的对称加密算法
-         * AES
-         * DES
-         * 3DES
-         * TDEA
-         * Blowfish
-         * RC5
-         * RC6
-     * 非对称加密算法
-       * 常见的非对称加密算法
-         * RSA
-         * ELgamal
-         * DSA
-         * D-H
-         * ECC
-
-## 信息脱敏
-
-## IP直连问题处理
-
-1. 问题描述：对于数据库或者是服务使用IP直连会造成强耦合
-2. 解决方案：
-   * 部署内部DNS
-   * 使用注册中心
-
-## 常见性能指标
-
-1. QPS
-
-## cURL
-
-cURL全称是 Client URL，是一个利用 URL 语法在命令行或脚本中工作的工具。
-
-## API版本控制
-
-参考：[Spring 7.0 新特性真香，API 版本控制更丝滑了！](https://mp.weixin.qq.com/s?__biz=Mzg2OTA0Njk0OA==&mid=2247548937&idx=1&sn=335ba0fbd9475a9a9ddec026ef46acbf&chksm=cfdb87bbf4fa06ce6c5b5708fd03896b36ab26b1f15312776021165ce52b3e191b347c0c1014&scene=126&sessionid=1745392640#rd)
+https://mp.weixin.qq.com/s?__biz=Mzg2OTA0Njk0OA==&mid=2247548937&idx=1&sn=335ba0fbd9475a9a9ddec026ef46acbf&chksm=cfdb87bbf4fa06ce6c5b5708fd03896b36ab26b1f15312776021165ce52b3e191b347c0c1014&scene=126&sessionid=1745392640#rd)
 
 # 开源项目
 
