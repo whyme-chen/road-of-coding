@@ -4190,6 +4190,16 @@ Vue.js 低代码表单组件，基于 Element UI 二次开发而成。
 
 文档地址：http://lovelovewall.com/wti_form_demo/home.html#/Install
 
+# Chrome 插件
+
+# 油猴脚本
+
+官网：[首页 | Tampermonkey](https://www.tampermonkey.net/index.php)
+
+参考：
+
+* [Tampermonkey油猴脚本编写快速入门 - jack_Meng - 博客园](https://www.cnblogs.com/mq0036/p/17509937.html)
+
 # 资源&路线
 
 * [Fe-Docs (axzo.cn)](http://fe-doc.axzo.cn/)
