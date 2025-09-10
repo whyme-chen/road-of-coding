@@ -1758,18 +1758,20 @@ public class MyException extends Exception{
 
 # 集合
 
-## 集合概述
+## 概述
 
 1. 体系结构
-   
-   Collection体系（单列集合）
-   
+
+   Collection体系（单列集合）：单列集合的顶层接口、无法使用new关键字直接创建，需要使用多态的方式来实现
+
    ![Collection](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220109124008792.png)
-   
+
    Collection常用API
-   
+
    ![](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/image-20220110164632701.png)
-   
+
+   ![image-20230218152511044](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181525037.png)
+
    Map体系（双列集合）
 
 2. 使用场景
@@ -1799,16 +1801,6 @@ public class MyException extends Exception{
    * HashTable
    * TreeMap
 
-## Collection集合
-
-1. 简介：单列集合的顶层接口、无法使用new关键字直接创建，需要使用多态的方式来实现。
-
-2. 常用方法
-   
-   ![image-20230218152511044](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181525037.png)
-
-3. 遍历：使用迭代器进行遍历。
-
 ## 迭代器及遍历
 
 参考文档：https://docs.oracle.com/en/java/javase/16/docs/api/java.base/java/util/Iterator.html
@@ -1824,11 +1816,11 @@ public class MyException extends Exception{
 
 2. iterator的fail-fast和fail-safe机制
    
-   * fail-fast机制：且发现遍历的同时其它人来修改，则立刻抛异常
+   * fail-fast机制：在发现遍历的同时其它人来修改，则立刻抛异常
+     * ArrayList是fail-fast的典型代表，遍历的同时不能修改
    * fail-safe机制：发现遍历的同时其它人来修改，应当能有应对策略，例如牺牲一致性 来让整个遍历运行完成
+     * CopyOnWriteArrayList是fail-safe的典型代表，遍历的同时可以修改，原理是读写分离
    
-   > ArrayList是fail-fast的典型代表，遍历的同时不能修改
-   > CopyOnWriteArrayList是fail-safe的典型代表，遍历的同时可以修改，原理是读写分离
 
 ## List
 
@@ -1947,7 +1939,7 @@ public class LinkedListDemo {
      
      ![image-20230218154652172](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181546683.png)
 
-#### LinkedHashSet
+### LinkedHashSet
 
 > 注意：LinkedHashSet是有序、不重复、无索引
 
@@ -1979,7 +1971,29 @@ public class LinkedListDemo {
 
 ### PriorityQueue
 
+参考：https://pdai.tech/md/java/collection/java-collection-PriorityQueue.html
+
+1. 特点
+   * 保证每次取出的元素都是队列中权值最小的
+2. 底层
+   * `Object[]` 数组存储的完全二叉树实现的小顶堆
+
 ### DelayQueue
+
+参考：https://javaguide.cn/java/collection/delayqueue-source-code.html#delayqueue-%E7%AE%80%E4%BB%8B
+
+1. 简介
+   * `java.util.concurrent`提供的延时队列
+   * 内部元素必须实现`delayed`接口
+2. 特性
+   * 线程安全
+3. 常用场景
+   * 定时任务调度
+   *  缓存过期删除
+4. 底层
+   * 基于 `PriorityQueue` 实现的一个无界队列
+   * 使用可重入锁 `ReentrantLock`，确保单位时间内只有一个线程可以操作延迟队列，来保证线程安全
+   * 通过 `Condition` 的 `await` 和 `signal` 方法完成多线程之间的等待唤醒
 
 ### ArrayDeque
 
@@ -1996,36 +2010,81 @@ public class LinkedListDemo {
 
 1. 特点
 
+   * 存储键值对，key可以为null但不能重复，value可以重复也可以为null
+
 2. 底层原理
-   
-   * HashMap在jdk1.7中底层数据结构使用的是数组+链表。在jdk1.8中使用的是数组+链表或红黑树
+
+   * 在jdk1.7中底层数据结构使用的是数组+链表
+
+   * 在jdk1.8中使用的是数组+链表或红黑树，当链表长度大于等于阈值（默认8）时，若数组长度小于64时，则优先使用数组扩容的方式来解决哈希冲突问题，若数组长度大于等于64则将链表转化为红黑树。
+
+   * 默认大小为16，后续按照两倍扩容且哈希表总是2的幂次
+
+   * hash值的计算
+
+     将key 的 hashCode 经过扰动函数（一些可以减少碰撞的操作，即hash方法）处理过后得到 hash 值，然后通过 `(n - 1) & hash` 判断当前元素存放的位置（这里的 n 指的是数组的长度），如果当前位置存在元素的话，就判断该元素与要存入的元素的 hash 值以及 key 是否相同，如果相同的话，直接覆盖，不相同就通过拉链法解决冲突。
+
+         // JDK1.8
+         static final int hash(Object key) {
+           int h;
+           // key.hashCode()：返回散列值也就是hashcode
+           // ^：按位异或
+           // >>>:无符号右移，忽略符号位，空位都以0补齐
+           return (key == null) ? 0 : (h = key.hashCode()) ^ (h >>> 16);
+           }
+           
+         // JDK1.7
+         static int hash(int h) {
+             // This function ensures that hashCodes that differ only by
+             // constant multiples at each bit position have a bounded
+             // number of collisions (approximately 8 at default load factor).
+         
+             h ^= (h >>> 20) ^ (h >>> 12);
+             return h ^ (h >>> 7) ^ (h >>> 4);
+         }
+
+   * 负载因子
+
+     * 默认为0.75，值越大表示数组存储元素越多，值越小表表示存储元素越少
+
    * 链表过长解决方法：
+
      * 扩容
-     * 树化
-       * 只有当链表长度超过树化阈值8，且数组长度大于64才会尝试树化
+     * 树化：只有当链表长度超过树化阈值8，且数组长度大于64才会尝试树化
+
    * 树化后退化
      * 在扩容时如果拆分树时，树元素个数<= 6则会退化链表,
      * remove树节点时，若root、root.left、 root.right、 root.left.left 有一一个为null ,也会退化为链表
 
 3. 常见面试
-   
+
    ![image-20230219120133521](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302191201564.png)
-   
+
    ![image-20230219181151936](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302191811015.png)
-   
+
    ![image-20230219211521433](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302192115430.png)
 
 4. 常用方法
-   
+
    ![image-20230219105815926](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302191058116.png)
-   
+
    ![image-20230219105909038](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302191059258.png)
 
 #### LinkedHashMap
 
+1. 特点
+   * 在Hash Map的基础上可以保持插入顺序
+   * 可以用于LRU（最近最少使用）实现
+2. 底层原理
+   * 在HashMap的基础上添加双向链表用于记录元素拆入顺序
+
 ### TreeMap
 
 ### HashTable
+
+1. 特点
+   * 线程安全
+2. 底层原理
 
 # I/O操作
 
@@ -2572,7 +2631,7 @@ AIO 也就是 NIO 2。Java 7 中引入了 NIO 的改进版 NIO 2,它是异步 IO
 
 # 多线程
 
-多线程技术通常用于异步编程、并发编程。详情见：[并发编程](./并发编程.md)
+> 多线程技术通常用于异步编程、并发编程。具体参考：[并发编程](./并发编程.md)
 
 多线程技术可以用于实现并发执行任务，提高程序的运行效率。它可以用于实现以下几种场景：  
 
@@ -2589,18 +2648,6 @@ window的时代开启了多进程设计，在一个时间段可以同时运行�
 ## 线程
 
 线程是在进程基础上创建并且使用的，所以线程依赖于进程的支持，但是线程的启动速度要比进程快得多。
-
-> Java中与线程有关的包：
->
-> - `java.lang` 包：该包中包含与线程直接相关的类，如 `Thread`、`Runnable`、`ThreadGroup` 等。其中，`Thread` 类用于创建和操作线程；`Runnable` 接口定义了线程执行的任务；`ThreadGroup` 类用于管理线程组。
->   - `java.lang.Thread`：表示一个线程，可以通过继承 `Thread` 类或实现 `Runnable` 接口来创建线程。
->   - `java.lang.Runnable`：定义了线程要执行的任务，通常作为参数传递给 `Thread` 类的构造方法。
->   - `java.lang.ThreadGroup`：表示一组线程的集合，可以对这组线程进行统一地管理。
-> - `java.util.concurrent` 包：该包中提供了更高级别的线程管理工具和并发编程的支持类。其中，常用的类包括 `Executor`、`ExecutorService`、`ThreadPoolExecutor`、`Future` 等，它们提供了线程池、异步执行任务、并发控制等功能，简化了多线程编程的复杂性。
->   - `java.util.concurrent.Executor`：定义了执行任务的接口，可以将任务提交给执行器来异步执行。
->   - `java.util.concurrent.ExecutorService`：继承自 `Executor` 接口，提供了更多的任务执行控制方法，如提交任务、关闭执行器等。
->   - `java.util.concurrent.ThreadPoolExecutor`：实现了 `ExecutorService` 接口，是线程池的具体实现。
->   - `java.util.concurrent.Future`：表示一个可能还未完成的异步任务的结果。
 
 ### 多线程的定义
 
@@ -2945,7 +2992,7 @@ public class ThreadDemo{
 
 ### 线程池
 
-参考：[JavaSE基础强化，深入学习线程池](https://www.bilibili.com/video/BV18J41157DX?spm_id_from=333.1245.0.0)
+> 具体参考：[并发编程](./并发编程.md#线程池)
 
 #### 基础
 
@@ -3179,19 +3226,6 @@ public class ThreadDemo{
            },0,2, TimeUnit.SECONDS);
        }
    ```
-
-## ThreadLocal类
-
-从ava官方文档中的描述: ThreadLocal类用来提供线程内部的局部变量。这种变量在多线程环境下访问(通过get和set方法访问)时能保证各个线程的变量相对独立于其他线程内的变量。ThreadLocal实例通常来说都是
-private static类型的,用于关联线程和线程上下文。
-
-> * 线程并发:在多线程并发的场景下
-> * 传递数据:我们可以通过ThreadLocal在同一线程，不同组件中传递公共变量
-> * 线程隔离每个线程的变量都是独立的，不会互相影响
-
-### 常用方法
-
-## 锁
 
 # 反射（Reflect）
 
@@ -6860,6 +6894,10 @@ Java API 的规范 `JSR303` 定义了校验的标准 `validation-api` ，其中�
 # MybatisPlus
 
 > 具体参考：[Mybatis](Mybatis.md)
+
+# Quarkus
+
+> 具体参考：[Quarkus](Quarkus.md)
 
 # JPA
 
