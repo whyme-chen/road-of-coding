@@ -547,6 +547,52 @@ Full GC
 * `Memory Analyzer`：Eclipse提供的内存分析工具
   * 官网：https://eclipse.dev/mat/
 
+### Jstack
+
+参考：[给你的Java程序拍个片子吧：jstack命令解析 - Jay_huaxiao - 博客园](https://www.cnblogs.com/jay-huaxiao/p/12865552.html)
+
+1. 简介
+
+2. 基本使用
+
+   * 线程状态：RUNNABLE：正在执行（或可运行）。WAITING：等待唤醒（Object.wait() / LockSupport.park()）。BLOCKED：等待获取锁（竞争 synchronized）。TIMED_WAITING：带超时的等待（如 Thread.sleep()）。
+   * 锁信息：locked <xxx>：线程持有该锁。waiting on <xxx>：线程等待该锁（或调用 wait() 释放后等待唤醒）。
+   * 常见线程：
+     * Finalizer：对象终结线程（finalize()）。
+     * Reference Handler：处理弱引用、软引用等。
+     * main：主线程。
+     * GC 线程：如 GC task thread#0。
+
+3. 示例
+
+   ~~~
+   "Finalizer" #3 daemon prio=8 os_prio=1 tid=0x0000029e50f3c800 nid=0x21c0 in Object.wait() [0x000000a0701ff000]
+      java.lang.Thread.State: WAITING (on object monitor)
+       at java.lang.Object.wait(Native Method)
+       - waiting on <0x000000076c808f08> (a java.lang.ref.ReferenceQueue$Lock)
+       at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:150)
+       - locked <0x000000076c808f08> (a java.lang.ref.ReferenceQueue$Lock)
+       at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:171)
+       at java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:188)
+   ~~~
+
+   * 线程基本信息
+     * "Finalizer"：线程名称，表明这是一个负责执行 finalize() 方法的线程（对象终结线程）。
+     * \#3：线程 ID，由 JVM 分配。
+     * daemon：这是一个 守护线程（不会阻止 JVM 退出）。
+     * prio=8：Java 线程优先级（1-10，10 最高）。
+     * os_prio=1：操作系统级线程优先级（不同操作系统可能不同）。
+     * tid=0x...：线程的唯一 ID（native 线程 ID）。
+     * nid=0x21c0：操作系统线程 ID（16进制），可用于 top -H 或 ps -eLf 查看。
+     * in Object.wait()：线程当前状态（正在 Object.wait() 等待唤醒）。
+     * [0x000000a0701ff000]：线程栈的内存地址范围。
+   * 线程状态
+     * WAITING 表示线程处于 等待状态（调用了 Object.wait() 或 LockSupport.park()）。
+     * (on object monitor) 表示它在等待某个对象的监视器锁（即 synchronized 块的锁）。
+   * 调用栈
+     * 线程在执行 FinalizerThread.run()，负责处理对象的 finalize() 方法。
+     * 调用链： FinalizerThread.run() → 调用 ReferenceQueue.remove()（等待移除引用队列中的对象）。ReferenceQueue.remove() → 获取锁<0x000000076c808f08>（synchronized 代码块）。Object.wait() → 释放锁，并进入 WAITING 状态。线程会 等待被唤醒（通常是 JVM 内部唤醒，当有新的对象需要 finalize() 时）
+
 ## 常用VM参数
 
 ### **内存配置参数**

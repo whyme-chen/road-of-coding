@@ -1102,6 +1102,10 @@ java中一共定义由四种访问控制权限分别为：public、default（不
 
 参考文档：https://docs.oracle.com/en/java/javase/16/docs/specs/jar/jar.html
 
+### 打包可执行程序
+
+参考：[Jpackage-制作无需预装Java环境的Jar可执行程序 - 未读代码 - SegmentFault 思否](https://segmentfault.com/a/1190000044693072)
+
 # Lambda表达式与函数式编程
 
 参考：https://www.bilibili.com/video/BV1Gh41187uR/?spm_id_from=333.337.search-card.all.click
