@@ -1639,55 +1639,6 @@ Spark对Python语言的支持,重点体现在由Spark官方开发的Python语言
 
      图像层指Axes内通过plot、scatter、 bar、 histogram等函数根据数据绘制出的图像。
 
-## Numpy
-
-## pandas
-
-官网：https://pandas.pydata.org/
-
-### 简介
-
-1. pandas（pannel+data+analysis）
-   * 2008年 WesMcKinney开发的专门用于数据挖掘的开源 python库
-   * 以 Numpy 为基础，借力 Numpy 模块在计算方面性能高的优势
-   * 基于 matplotlib ,能够简便的画图
-   * 具有独特的数据结构
-2. 优势
-   * 便捷的数据处理能力
-   * 文件读取便捷
-   * 封装了numpy、matplotlib
-
-### 核心数据结构
-
-1. DataFrame
-   * 结构：既有行索引，又有列索引的二维数组（行index，列column）
-   * 常用属性
-     * shape：形状（行列大小）
-     * index：行索引
-     * column：列索引
-     * value：值
-     * T：转置
-2. MultiIndex
-3. ~~Pannel~~
-   * ~~可以理解为DataFrame的容器~~
-   * ~~在较新版本的pandas库中已被移除，推荐使用DataFrame的MultiIndex表示3D数据~~
-4. Series
-   * 带索引的一维数组
-
-### 基本操作
-
-1. 索引操作
-   * 直接索引：先列后行
-   * 按名字索引
-   * 按数字索引
-   * 组合索引
-
-### 运算
-
-### 作图
-
-### 文件读取与存储
-
 ## ta-lib
 
 TA-Lib（Technical Analysis Library）是一个用于技术分析的开源库，提供了一系列常用的技术指标和图表模式的计算方法。广泛应用于金融市场的技术分析领域，为金融分析师和交易员提供了各种常用的技术指标计算方法和图表模式识别工具，用于辅助金融市场的技术分析和交易决策。
