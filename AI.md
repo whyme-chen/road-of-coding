@@ -50,6 +50,10 @@
 
 # 机器学习
 
+参考：
+
+* https://www.bilibili.com/video/BV1BYe4z5E9z/?vd_source=fabefd3fabfadb9324761989b55c26ea
+
 ## 概述
 
 1. 机器学习

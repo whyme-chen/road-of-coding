@@ -1707,6 +1707,21 @@ for link in links:
 
 # 工具
 
+IDE或编辑器工具
+
+* VS Code
+* Pycharm
+* Jupyter
+
+项目管理
+
+参考：[从pip到uv：一口气梳理现代Python项目管理全流程！](https://www.bilibili.com/video/BV13WGHz8EEz?spm_id_from=333.788.videopod.sections&vd_source=fabefd3fabfadb9324761989b55c26ea)
+
+* Anaconda
+* Poetry
+* UV
+* PDM
+
 ## VS Code
 
 1. 语法高亮
@@ -1724,6 +1739,7 @@ for link in links:
 * [Getting started with conda — conda 24.11.1.dev23 documentation](https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html)
 * https://zhuanlan.zhihu.com/p/32925500
 * [最新Anaconda3的安装配置及使用教程（附图文）-CSDN博客](https://blog.csdn.net/qq_43674360/article/details/123396415)
+* [15分钟彻底搞懂！Anaconda Miniconda conda-forge miniforge Mamba](https://www.bilibili.com/video/BV1Fm4ZzDEeY?spm_id_from=333.788.videopod.sections&vd_source=fabefd3fabfadb9324761989b55c26ea)
 
 ### conda环境
 
@@ -1756,14 +1772,46 @@ conda环境是一个被隔离的“Python世界”，有着特定版本的Python
    conda install -c 渠道名称 包名=版本号
    # 未激活环境安装指定版本包
    conda install -n 环境名称 包名=版本号
+   # 通过requestments.txt文件安装包
+   conda install --file requirements.txt
    
    # 安装jupyter内核
    conda install ipykernel
    jupyter kernelspec list  # 查看所有内核
-   jupyter kernelspec remove 你的环境名称  # 删除指定内核
-   ~~~
-
+jupyter kernelspec remove 你的环境名称  # 删除指定内核
    
+   # 查看所有镜像源
+   conda config --show channels
+   
+   # 移除现有镜像源
+   conda config --remove channels https://mirrors.ustc.edu.cn/anaconda/cloud/conda-forge/
+   
+   # 添加清华镜像源
+   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
+   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+   
+   # 设置搜索时显示通道地址
+   conda config --set show_channel_urls yes
+   
+   # 恢复默认源
+   conda config --remove-key channels
+   
+   # 临时使用清华conda-forge源安装某个包
+   conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/ 包名
+   
+   # 也可以同时指定多个临时源（优先级从左到右）
+   conda install -c 源地址1 -c 源地址2 包名
+   ~~~
+   
+
+### channel
+
+## Poetry
+
+## UV
+
+## PDM
 
 ## Jupyter
 

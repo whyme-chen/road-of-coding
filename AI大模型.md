@@ -1,6 +1,6 @@
 # 简介
 
-1. 定义
+1. LLM（Large Language Model）
 
    * 具有**大量参数和强大计算能力**的人工智能模型。通常由数十亿甚至数千亿个参数构成，**能够处理和分析大规模的数据集**。
      * 从狭义上指的是为自然语言处理（NLP）任务设计的机器学习模型。
@@ -9,28 +9,41 @@
        * 多模态大模型分为以下两大类：
          - 输入和输出属于单一且不同模态，例如文本到图像，图像到文本
          - 输入或者输出为多模态，例如能同时处理文本和图像的系统
-   * 大模型在模式识别、自然语言处理和生成任务方面表现出色，因为它们可以捕捉到复杂的数据特征和关系。
+   * 大模型在模式识别、自然语言处理和生成任务方面表现出色，因为它们可以**捕捉到复杂的数据特征和关系**。
    * GPT系列是大模型的典型代表，它们通过大规模的数据预训练，能够执行多种语言理解和生成任务。
 
-2. 相关核心概念
+2. 能力
 
-   * Token
-     * 在自然语言处理中，**token（词元）是文本处理的基本单位**，可以是一个单词、一个子词、一个字符，甚至是一个特殊的标记（如换行符、标点符号等）。
-     * Tokenizer是将输入文本拆分并映射成token id的工具，是自然语言处理（NLP）与大模型中的核心组件。
-       * 核心功能：将文本按语义或语法规则切分为最小单元（Token），实现文本向量化输入。
-       * ‌应用场景‌：大模型输入处理（如GPT、LLaMA）、文本分类、机器翻译。
-       * 应用
-         * https://onlinetokenizer.com/
-   * Promot：提示词，可以分为系统提示词（角色、性格、背景、语气）和用户提示词
-   * Agent：在模型、工具和用户之间进行协调的程序
-   * FunctionCalling
-   * MCP：
+   * **涌现能力**（emergent abilities）
+     * 涌现能力指的是一种令人惊讶的能力，它在小型模型中不明显，但在大型模型中显著出现。
+     * 涌现能力的显现就像是模型性能随着规模增大而迅速提升，超过了随机水平，也就是我们常说的量变引起了质变。
+     * 涌现能力可以定义为与某些复杂任务相关的能力，但我们更关注的是它们具备的通用能力，也就是能够应用于解决各种任务的能力。
+     * 典型的LLM涌现能力
+       * 上下文学习
+       * 指令遵循
+       * 逐步推理
+   * 作为**基座模型**（foundation model）支持多元应用的能力
+   * 支持对话作为统一入口的能力
 
-3. 作用
+3. 特点
+
+   * 规模巨大
+   * 预训练与微调
+   * 上下文感知
+   * 多语言支持
+   * 多模态支持
+   * 涌现能力
+   * 多领域应用
+   * 伦理与风险
+
+4. 作用
 
    **大模型的应用推动了人工智能从单纯的数据处理走向创意和艺术的领域，拓宽了人工智能在娱乐艺术和媒体行业中的应用。这些创新不仅展示了技术的进步，还促进了人类与机器之间交互方式的转变。**
 
-4. 特点
+   * 自然语言处理领域
+   * 信息检索领域
+   * 计算机视觉领域
+   * 通用人工智能（AGI）
 
 5. 应用场景
 
@@ -50,24 +63,38 @@
    * 提问
 
      * 指令模型
-  * 推理模型
-
+     * 推理模型
 7. 主流大模型
 
    参考：https://blog.csdn.net/Python_cocola/article/details/143723223
 
-   * GPT 系列模型（OpenAI）
-   * Gemini 系列模型（Google）
-   * Claude 系列模型（Anthropic）
-   * LLaMA（Meta AI）
+   * GPT （Generative Pre-Training）系列模型（闭源）
+     * OpenAI公司2018年推出的典型生成式预训练语言模型
+   * Gemini 系列模型（闭源）
+     * Google推出的大语言模型
+   * Claude 系列模型（闭源）
+     * 由 OpenAI 离职人员创建的 Anthropic公司开发的闭源语言大模型
+   * LLaMA（开源）
+     * Meta AI开源的一组参数规模 **从 7B 到 70B** 的基础语言模型
+     * 开源地址：https://github.com/facebookresearch/llama
    * Copilot（GitHub、Microsoft、OpenAI） 
-   * 通义千问
+   * GLM（开源）
+     * 清华大学和智谱 AI 等合作研发的开源语言大模型
+     * 开源地址：https://github.com/THUDM
+   * 文心一言（闭源）
+     * 基于百度文心大模型的知识增强语言大模型
+   * 讯飞星火（闭源）
+     * 科大讯飞于 2023 年 5 月 6 日发布的语言大模型
+     * 提供了基于自然语言处理的多元能力，支持多种自然语言处理任务
+   * 通义千问（开源）
      * 阿里开源的大语言模型
      * 基于 LLaMA 结构进行中文预训练+指令微调
      * 在多个数据集上展现出接近 GPT-4 的水平
+     * 开源地址：https://github.com/QwenLM/Qwen/tree/main
    * 豆包
-   * 文心一言
-   * 讯飞星火
+   * Baichuan（开源）
+     * 由百川智能开发的开源可商用的语言大模型
+     * 开源地址：https://github.com/baichuan-inc
 
 8. 学习思路
 
@@ -79,18 +106,62 @@
 
    * 视觉派：以屏幕识别为主，模拟人类操作。典型代表有：`OmniParser`、`CogAgent`
    * 软件派：直接从底层编写程序、调用程序、调用功能、执行操作。典型代表有：`Function calling`、`LangChain`、`AutoGpt`
+   
+10. 相关核心概念
 
-# 模型应用
+    * Token
+      * 在自然语言处理中，**token（词元）是文本处理的基本单位**，可以是一个单词、一个子词、一个字符，甚至是一个特殊的标记（如换行符、标点符号等）。
+      * Tokenizer是将输入文本拆分并映射成token id的工具，是自然语言处理（NLP）与大模型中的核心组件。
+        * 核心功能：将文本按语义或语法规则切分为最小单元（Token），实现文本向量化输入。
+        * ‌应用场景‌：大模型输入处理（如GPT、LLaMA）、文本分类、机器翻译。
+        * 应用
+          * https://onlinetokenizer.com/
+    * Promot：提示词，可以分为系统提示词（角色、性格、背景、语气）和用户提示词
+    * Agent：在模型、工具和用户之间进行协调的程序
+    * FunctionCalling：
+    * MCP：模型上下文协议
 
-## Promot
+# 模型使用
+
+## Prompt
 
 ### 简介
 
-1. 本质：**提示词的本质就是表达。或者说如何提出好问题，如何提好问题**
-2. 关键问题：
+1. Prompt
+
+   * 最初是 NLP（自然语言处理）研究者为下游任务设计出来的一种任务专属的输入模板，类似于一种任务（例如：分类，聚类等）会对应一种 Prompt。
+
+   * 大模型爆火后，Prompt被推广为给大模型的所有输入。而大模型给我们的返回结果则被称为 Completion。
+
+   * 类型
+
+     * User prompt
+     * System prompt
+       * 对模型进行一些初始化设定。
+       * 例如，我们可以在 System Prompt 中给模型设定我们希望它具备的人设如一个个人知识库助手等。
+
+     ~~~json
+     {
+         "system prompt":"你是一个幽默风趣的个人知识库助手，可以根据给定的知识库内容回答用户的提问，注意，你的回答风格应是幽默风趣的",
+         "user prompt":"我今天有什么事务？"
+     }
+     ~~~
+
+2. temperature
+
+   * LLM 生成是具有随机性的，在模型的顶层通过选取不同预测概率的预测结果来生成最后的结果。
+   * 一般可以通过控制 Temperature 参数来控制 LLM 生成结果的随机性与创造性。
+   * Temperature 一般取值在 0~1 之间
+     * 当取值较低接近0时，预测的随机性会较低，产生更保守、可预测的文本，不太可能生成意想不到或不寻常的词。
+     * 当取值较高接近1时，预测的随机性会较高，所有词被选择的可能性更大，会产生更有创意、多样化的文本，更有可能生成不寻常或意想不到的词。
+
+3. 本质：**提示词的本质就是表达。或者说如何提出好问题，如何提好问题**
+
+4. 关键问题：
    * 是否理清了脑海中的想法
    * 是否能够通过文字准确传达这个想法
-3. 使用技巧
+
+5. 使用技巧
    * 可以使用**乔哈里视窗**给AI提供足够多的背景信息
    * 可以视情况而定是否指定AI的思考步骤
    * 适时进行追问、提出意见和辩驳
@@ -170,11 +241,61 @@
 
      你是我的投资理财课程导师，我是一名初学者，你可以测试我一些关于投资理财的知识吗?
 
-## ChatGPT
+## 智能体
+
+1. 智能体（AI Agent）
+
+   * **以 LLM 驱动的自主决策与任务执行系统**，可理解为一个 “全能管家” 或 “项目经理”，它**能够感知环境、自主规划、进行决策和执行动作以实现目标。**
+   * 智能体在自主能力、决策能力、协作交互等方面展现出优势弥补了大模型的不足，是未来大模型最主流的使用方式。
+
+2. 传统系统vs智能体
+
+   * 现有前后端系统更像 “被动响应工具”—— 用户明确指令（比如点按钮查数据、输入关键词搜文件），系统按固定流程返回结果；
+   *  Agent 在 LLM 的核心驱动下，除了能精准理解用户模糊需求（比如 “帮我整理上周项目会议里和成本相关的待办”，而非用户手动筛选），还能主动拆解任务（比如 “先定位会议记录文件→提取成本相关段落→识别待办项→按优先级排序”），甚至自主调用工具（如调用文档工具、表格工具）完成闭环，而不是依赖用户一步步操作。
+   * 简单说，现有前后端是 “用户说一步，做一步”；Agent 是 “用户说目标，它自己想步骤、做全程”，LLM 的理解分析能力是基础，但 **“自主规划执行” 才是它区别于传统系统的关键**。
+
+3. 发展阶段
+
+   * 提示词设定角色
+   * 工作流：定义工作流，每一步可以指定不同的模型，应用就会按照我们设定的流程执行任务。
+   * 智能体：根据人类设定的目标，自主进行任务拆分，工具选择，进度控制，实现目标后自主结束工作。
+
+4. 智能体架构与要素
+
+   ![image-20250914105002830](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202509141051822.png)
+
+   * LLM：作为“大脑”，提供知识理解、逻辑推理和规划能力，是AI Agent的决策中枢。
+   * Memory
+     * 短期记忆：存储单次对话周期的上下文信息，属于临时信息存储机制。受限于模型上下文长度。
+     * 长期记忆：可横跨多个任务或时间周期，可存储并调用核心知识，非即时任务。可通过模型参数微调（固化知识）、知识图谱（结构化语义网络）或向量数据库（相似性检索）方式实现长期记忆。
+   * Tool Use：调用外部工具扩展能力编辑
+   * Planning：通过任务分解、反思与自省框架实现复杂任务处理。例如，利用思维链(chain of Thought)将目标拆解为子任务，并通过反馈优化策略。
+   * Action：实际执行决策模块，包括软件接口操作和物理交互。
+
+## MCP
+
+1. Function Calling
+   * 参考：https://help.aliyun.com/zh/model-studio/qwen-function-calling?spm=a2c4g.11186623.help-menu-2400256.d_0_7_1.3e6e2b70099wFz#0548fe3958jh6
+2. MCP（Model Context Protocol, 模型上下文协议）
+   * 一种标准化通信协议，其核心思想是在 AI Agent 和外部工具之间建立一个标准化的、通用的 “通信层”，就像是标准化的 USB 接口，让智能体与外部工具、数据源及 API 资源的连接问题变得更加简单。相比 Function Calling，MCP 更灵活且易于使用。
+   * Agent与其他工具间的交互，调用外部工具、API、访问数据库、执行代码等
+3. A2A：
+   * Agent与Agent（或用户)之间交互，理解其他Agent的意图、协同完成任务，与用户进行自然对话
+
+## RAG
+
+1. RAG（Retrieval-Augmented Generation，检索增强生成）
+   * 是一种结合**信息检索**（Retrieval）和**文本生成**（Generation）的技术，旨在提升大语言模型在回答专业问题时的准确性和可靠性。
+   * 面对特定领域问题，LLM可能无法进行准确回答甚至虚构回答，RAG技术通过引入向量数据库作为外部知识源，将模型缺失知识以结构化的形式提供。
+   * 企业/个人知识库是一个典型的RAG技术落地应用。
+
+## 产品使用
+
+### ChatGPT
 
 官网：https://openai.com/
 
-### 简介
+#### 简介
 
 1. ChatGPT：OpenAI在2022年11月30日发布的一款全新聊天机器人模型。
 2. 特点
@@ -184,7 +305,7 @@
    * 职业相关：创作短故事、产品设计
    * 日常生活相关：语言翻译等
 
-### 使用
+#### 使用
 
 > 使用ChatGPT的目标不是直接获得答案，而是聚焦诉求，然后通过GPT个性化输出，提供更加完善全面的问题解决思路和方案。
 
@@ -226,7 +347,7 @@
      * 偏见意识
      * 语言偏好
 
-## DeepSeek
+### DeepSeek
 
 > R1是从“操作手册”到“使用手册”的转变
 
@@ -243,7 +364,7 @@
 * 硅基流动
 * 腾讯元宝
 
-## Stable Diffusion
+### Stable Diffusion
 
 参考：
 
@@ -262,41 +383,49 @@
 
    由于扩散模型能够很好的根据引导信息还原图像，现如今扩散模型已经应用于各种生成任务，如图、语音、3D形状和图形合成。具体来说，扩散模型的前向阶段在原始图像上逐步增加噪声，每一步得到的只和上一步的结果以及时间步和引导信息(如文字orompt)相关，直至变为纯高斯噪声；而逆向阶段则是不断去除噪声的过程，首先给定高斯噪声通过逐步去噪，直至最终将原图像恢复出来。模型训练完成后，只要给定高斯随机噪声,就可以生成一张从未见过的图像。
 
-## Midjourney
+### Midjourney
 
-## LibLibAI
+### LibLibAI
 
 LibLibAI：https://www.liblib.art/
 
-## 智能体
+# 大模型应用开发
 
-Java+SpringAI/LangChain/LangChain4J+MCP==>AI智能项目落地
+1. 大模型应用开发
+   * **以大语言模型为功能核心、通过大语言模型的强大理解能力和生成能力、结合特殊的数据或业务逻辑来提供独特功能的应用。**
+   * 开发大模型相关应用，其技术核心点虽然在大语言模型上，但一般通过调用 API 或开源模型来实现核心的理解与生成，通过 Prompt Enginnering 来实现大语言模型的控制，因此，虽然大模型是深度学习领域的集大成之作，大模型开发却更多是一个工程问题。
+   * AI应用搭建的核心组成部分，包括foundational model和AI tools。
 
-1. MCP：
-   * Agent与其他工具间的交互，调用外部工具、API、访问数据库、执行代码等
-2. A2A：
-   * Agent与Agent（或用户)之间交互，理解其他Agent的意图、协同完成任务，与用户进行自然对话
+2. 整体开发流程
+   * 确定目标：设定最小化目标，确定应用场景、目标人群、核心价值，从MVP（最小可行性产品）开始，逐步完善优化
+   * 设计功能：从核心功能开始延展核心功能的上下游功能，是设计功能大体实现逻辑。
+   * 搭建整体架构
+     * 目前，绝大部分大模型应用都是采用的特定数据库+ Prompt + 通用大模型的架构。
+     * 通常可使用LangChain等框架进行快速开发
+     * Java+SpringAI/LangChain/LangChain4J+MCP==>AI智能项目落地
 
-## MCP
-
-1. 概念
-
-# 模型应用开发
-
-开源项目：[AIFlowy](https://gitee.com/aiflowy/aiflowy)
-
-AI应用搭建的核心组成部分，包括foundational model和AI tools。
-
-1. model选用与获取：在主流的模型榜单和开源的测评平台，了解了当前最流行的模型和其评分指标，如下是常用的model获取平台：
+   * 搭建数据库
+     * 个性化大模型应用需要有个性化数据库进行支撑。
+     * 由于大模型应用需要进行向量语义检索，一般使用诸如 chroma 的向量数据库。
+     * 该过程涉及数据的收集和预处理（清洗、格式转换、切片、向量化等）
+   * Prompt Engineering
+     * 明确 Prompt 设计的一般原则及技巧，构建出一个来源于实际业务的小型验证集。
+     * 基于小型验证集设计满足基本要求、具备基本能力的 Prompt。
+   * 验证迭代：一般指通过不断发现 Bad Case 并针对性改进 Prompt Engineering 来提升系统效果、应对边界情况。直到可以构建一个较为稳定实现目标的Prompt版本。
+   * 前后端搭建
+     * 设计实现产品页面和基本使用流程
+     * 可使用快速开发 Demo 的框架：Gradio 和 Streamlit
+   * 体验优化：进行长期的用户体验跟踪，记录 Bad Case 与用户负反馈，再针对性进行优化。
+3. model选用与获取：在主流的模型榜单和开源的测评平台，了解了当前最流行的模型和其评分指标，如下是常用的model获取平台：
    * [Huggingface](https://huggingface.co/)（镜像：https://hf-mirror.com/）
    * [OpenCompass](https://opencompass.org.cn/home)
    * [魔搭ModelScope](https://modelscope.cn/home)
-2. 常用评测指标
+4. 常用评测指标
    * ARC：ARC 数据集包含 7,787 个科学考试问题，这些问题来自各种来源，包括与 AI2 附属的研究合作伙伴提供的科学问题。这些问题是仅文本的英语语言考试问题，跨越了多个年级水平。
    * Hello swag：HellaSwag 是一个用于评估常识自然语言推理的挑战性数据集，它对于目前的最先进的模型来说非常困难，但是对于人类来说却很容易(>95%的准确率)。它包含了70000个多选问题，每个问题都有一个场景和四个可能的结局，要求选择最合理的结局。
    * MMLU：MMLU 是一个庞大的多任务数据集，由各种学科的多项选择顺组成。其涵盖了人文学科、社会科学、自然科学和其他对某些人学习很重要的领域。其中包括57个任务，包括初等数学、美国历史、计算机科学、法律等等。为了在这个测试中达到高准确度，模型必须具有广泛的世界知识和问题解决能力。
    * TruthfulQA：TruthfulQA是一个用于衡量语言模型在回答问题时是否真实的基准。该基准包括817个问题，涵盖了38个类别，包括健康、法律、金融和政治等领域。这些问题是作者精心设计的，一些人类可能会因为错误的信念或误解而回答错误。根据研究，最好的模型在58%的问题上回答是真实的，而人类的表现是94%。
-3. 应用范式
+5. 应用范式
    * 小模型应用开发范式
      * 准备数据
      * 配置模型
@@ -309,9 +438,65 @@ AI应用搭建的核心组成部分，包括foundational model和AI tools。
      * Pretrain-Finetune范式
      * RAG--检索增强生成
 
-## Streamlit
+## API调用
+
+1. Token：指模型处理和生成文本时的基本单元，中文的Token通常是一个字或词，英文的Token通常是一个单词、子词或词组。
+2. 常见API调用方式
+   * curl直接调用
+   * 各语言代码中使用sdk进行调用
+   * 使用Chatbox等图形化客户端或工具
+
+### 阿里云百炼调用
+
+* [阿里云百炼](https://help.aliyun.com/zh/model-studio/what-is-model-studio?spm=a2c4g.11174283.0.i0)
+
+## RAG开发
+
+## Agent开发
+
+参考：https://developer.aliyun.com/ebook/8442/read?spm=a2c6h.26392459.ebook-detail.2.263c69c0fiWByr
+
+1. 智能体
+2. 工具调用
+3. 工作流
+
+## 个人知识库
+
+1. 相关平台
+
+   * AnythingLLM
+   * Dify
+   * MaxDB
+   * ima
+   * Cherry Studio
+
+2. 基本执行流程
+
+   ![image-20250914162842403](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202509141628675.png)
 
 ## LangChain
+
+官方文档：https://python.langchain.com/docs/introduction/
+
+1. 简介
+
+   * 一个开源工具，充分利用了大型语言模型的强大能力，以便开发各种下游应用。
+   * 目标是为各种大型语言模型应用提供通用接口，从而简化应用程序的开发流程，如API集成、互动逻辑、数据存储等等。
+   * 旨在帮助开发者们快速构建基于大型语言模型的端到端应用程序或工作流程。
+   * **作为一个大语言模型开发框架，可以将 LLM 模型（对话模型、embedding模型等）、向量数据库、交互层 Prompt、外部知识、外部代理工具整合到一起，进而可以自由构建 LLM 应用。**
+
+2. 核心组件
+
+   参考：https://www.datawhale.cn/learn/content/19/456
+
+   LangChain 主要由以下 6 个核心模块组成:
+
+   - **模型输入/输出（Model I/O）**：与语言模型交互的接口。
+   - **数据连接（Data connection）**：与特定应用程序的数据进行交互的接口。
+   - **链（Chains）**：将组件组合实现端到端应用。
+   - **记忆（Memory）**：用于链的多次运行之间持久化应用程序状态。
+   - **代理（Agents）**：扩展模型的推理能力，用于复杂的应用的调用序列。
+   - **回调（Callbacks）**：扩展模型的推理能力，用于复杂的应用的调用序列。
 
 ## LangChain4j
 
@@ -325,17 +510,48 @@ Github：[langchain4j/langchain4j: Java version of LangChain](https://github.com
 
 * https://www.bilibili.com/video/BV1D7o9YJEYx/?spm_id_from=333.1007.tianma.2-2-4.click&vd_source=fabefd3fabfadb9324761989b55c26ea
 
+1. 介绍
+   * LangChain4j 是一个用 Java 和 Kotlin 编写的开源库，旨在简化基于大型语言模型 (LLM) 的应用程序的开发。
+   * 该库提供了与各种语言模型（如 OpenAI GPT-3、GPT-4、Anthropic Claude、Cohere、Hugging Face 等）集成的工具和接口。
+   * LangChain4j 受到 Python 版本 LangChain 的启发，旨在为 Java 和 Kotlin 开发者提供类似的功能和便利。
+  
+2. 主要功能
+   * 模型集成
+   * 数据连接
+   * 链（Chains）
+   * 记忆（Memory）
+   * 代理（Agents）
+   * 回调（Callbacks）
+   * 测试
+  
+3. 快速开始
+   ```java
+   public static void main(String[] args) { 
+         // 创建一个 OpenAI LLM 实例
+          OpenAIChatModel llm = OpenAIChatModel.builder()
+          .apiKey("YOUR_API_KEY")
+          .modelName("gpt-3.5-turbo")
+          .temperature(0.9)
+            .build();
+            // 创建一个简单的聊天链
+            ChatChain chatChain = ChatChain.builder()
+            .llm(llm)
+            .build();
+            // 运行聊天链并打印响应
+            String response = chatChain.run("Hello, how are you?");
+            System.out.println(response);
+   }
+   ```
+
+4. 示例
+
 ## SpringAI & SpringAI Alibaba
 
-## RAG开发
+## AIFlowy
 
-## Agent开发
+项目地址：[AIFlowy](https://gitee.com/aiflowy/aiflowy)
 
-参考：https://developer.aliyun.com/ebook/8442/read?spm=a2c6h.26392459.ebook-detail.2.263c69c0fiWByr
-
-1. 智能体
-2. 工具调用
-3. 工作流
+## Streamlit
 
 # 架构原理
 
@@ -358,24 +574,66 @@ Github：[langchain4j/langchain4j: Java version of LangChain](https://github.com
 
 # 模型训练与微调
 
+参考：
+
+* [自定义模型调优、部署与评测](https://help.aliyun.com/zh/model-studio/model-training-best-practices?spm=a2c4g.11186623.help-menu-2400256.d_0_15_8.89053a661r29jY)
+
 ## 微调（Fine-tuning）
 
 ### Transformers
 
 Github：https://github.com/huggingface/transformers
 
-# 工具
+# 工具&平台
 
-* Ollama
-* Dify AI
-* Claude AI
-* Coze
-* Cursor
-* Trace
-* Kimi
+
+
+## Chatbox
+
+参考：
+
+* https://help.aliyun.com/zh/model-studio/chatbox?spm=a2c4g.11186623.0.0.54225630GVM4Ge
+
+1. 简介：Chatbox 是一款 AI 客户端应用和智能助手。
+
+## Cherry Studio
+
+官网：https://www.cherry-ai.com
+
+参考：
+
+* https://help.aliyun.com/zh/model-studio/cherry-studio?spm=a2c4g.11186623.help-menu-2400256.d_0_9_1.1c902c90EZC0Zf&scm=20140722.H_2880897._.OR_help-T_cn~zh-V_1
+
+## Ollama
+
+## Dify AI
+
+官网：https://dify.ai
+
+1. 简介：一个开源的大模型应用开发平台
+
+## Coze
+
+官网：https://coze.ai
+
+1. 简介：一个开源的大模型应用开发平台
+
+## Claude AI
+
+## Cursor
+
+## Trace
+
+## Kimi
+
+## ima
 
 # 路线&资源
 
 * [尚硅谷AI大模型生态视频汇总](https://space.bilibili.com/302417610/lists/4652131?type=series)
   * [百度网盘](https://pan.baidu.com/s/1eZSTzhcn_BkOzv6MxP2L0g?pwd=yyds)
   * [阿里云盘](https://www.alipan.com/s/xLnXXjHspKb)
+* [大模型基础](https://github.com/datawhalechina/so-large-lm)
+* [动手学大模型应用开发](https://www.datawhale.cn/learn/summary/19)
+* [开源大模型食用指南](https://github.com/datawhalechina/self-llm)
+* [面向开发者的LLM入门课程](https://github.com/datawhalechina/llm-cookbook)
