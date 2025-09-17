@@ -1,6 +1,14 @@
 # 实用开发
 
-## 模型转换POJO、DO、BO、DTO、VO
+## 代码规范
+
+### 命名
+
+参考：
+
+* [编码 5 分钟，命名 2 小时？史上最全的 Java 命名规范参考](https://mp.weixin.qq.com/s?__biz=Mzg2OTA0Njk0OA==&mid=2247486449&idx=1&sn=c3b502529ff991c7180281bcc22877af&chksm=cea2443af9d5cd2c1c87049ed15ccf6f88275419c7dbe542406166a703b27d0f3ecf2af901f8&token=999884676&lang=zh_CN#rd)
+
+### 模型转换POJO、DO、BO、DTO、VO
 
 参考链接：https://juejin.cn/post/7053264631262871583
 
@@ -45,6 +53,14 @@ DO 现在主要有两个版本：
 模型间的转换需要使用转换器，DTO、DO的转换器：xxxConverter  ，BO的转换器：xxxAssember
 
 > VO，DTO，DO等各个对象将的转换除了可以手动使用get，set方法外，还可以使用一些工具和框架，具体可参考下一小节[开源第三方工具包](#tools)
+
+### 重构
+
+1. 重构
+2. 目的（好处）
+3. 手段
+   * 使用设计模式
+   * 使用封装、继承、多态等特性，是代码尽量遵循软件设计原则
 
 ## <a id= 'tools'>开源第三方工具包</a>
 
@@ -455,6 +471,15 @@ java基础（集合+泛型+注解+反射）+设计模式-->框架源码（mybati
 
 ## Api接口设计
 
+### RESTful API
+
+1. api
+2. Rest风格
+   * Resource Representational State Transfer
+3. Restful Api 规范
+
+### API版本控制
+
 ### 统一响应对象
 
 为了前后端协作效率的提高，后端通常会统一一个接口返回格式给前端。该返回对象格式通常如下：
@@ -748,7 +773,3 @@ public class ApiResult<T> {
 ## cURL
 
 cURL全称是 Client URL，是一个利用 URL 语法在命令行或脚本中工作的工具。
-
-## API版本控制
-
-参考：[Spring 7.0 新特性真香，API 版本控制更丝滑了！](
