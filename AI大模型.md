@@ -391,6 +391,29 @@ LibLibAI：https://www.liblib.art/
 
 # 大模型应用开发
 
+> 大模型相关开发方向
+>
+> * 超级个体+智能体
+> * 行业垂直大模型
+> * 基础通用大模型
+>
+> 本章节所讨论主要是指前两个类别基于大模型+具体业务场景进行相关应用的开发。
+>
+> | 维度                 | 具体点     | 大模型开发                                                   | 大模型应用开发                                               |
+> | -------------------- | ---------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+> | 定义                 |            | 指的是从零开始或基于现有架构设计、训练、优化大型语言模型或生成式AI模型的过程。     包括：模型架构设计（如Transformer）、预训练、微调、分布式训练、推理优化等。     通常是科研机构、AI实验室或头部科技公司（如OpenAI、Google、Meta）的核心任务。 | 指的是将已经训练好的大模型（如GPT-4、通义千问、文心一言）应用于具体业务场景的开发过程。     包括：API调用、提示工程（Prompt Engineering）、RAG（检索增强生成）、Agent系统设计、前端/后端集成等。     更接近普通开发者、产品经理或企业用户的实际使用层面。 |
+> | 目标                 |            | 构建一个强大的基础模型，提升其能力（理解、生成、推理等）     | 利用现有大模型解决具体问题（客服、写作、代码生成等）         |
+> | 成果                 |            | 一个新的可发布的预训练模型（如Llama 3、Qwen  2）             | 一个可落地的产品或服务（如智能客服系统、AI助手）             |
+> | 技术栈与工作内容对比 | 模型设计   | 设计神经网络结构（比如改进注意力机制）                       | 不涉及，直接使用现成模型                                     |
+> |                      | 训练数据   | 构建海量语料库，清洗、去重、标注                             | 使用模型API，不直接处理训练数据                              |
+> |                      | 训练过程   | 分布式训练、梯度累积、混合精度训练                           | 无需训练，可能做少量微调（Fine-tuning）                      |
+> |                      | 硬件需求   | 需要数百张GPU/TPU集群，成本极高                              | 只需普通服务器或云API调用                                    |
+> |                      | 技术重点   | 深度学习、并行计算、优化算法                                 | 提示工程、系统集成、用户体验设计                             |
+> |                      | 工具链     | PyTorch、DeepSpeed、Megatron-LM                              | LangChain、LlamaIndex、HuggingFace  API、OpenAI SDK          |
+> | 典型应用场景         |            | 发布通用基础模型（如ChatGLM、Baichuan）     学术研究（提升模型效率、减少幻觉）     行业专用模型的底座（医疗、金融领域微调基础） | 智能客服机器人     自动生成报告、邮件、文案     教育领域的个性化辅导     企业内部知识问答系统（结合RAG）     AI编程助手（如GitHub Copilot） |
+> | 开发者               | 主要参与者 | AI研究员、ML工程师、NLP专家                                  | 应用开发者、全栈工程师、产品经理                             |
+> |                      | 所需技能   | 深度学习理论、CUDA编程、大规模训练经验                       | 编程基础、API使用、Prompt技巧、产品思维                      |
+
 1. 大模型应用开发
    * **以大语言模型为功能核心、通过大语言模型的强大理解能力和生成能力、结合特殊的数据或业务逻辑来提供独特功能的应用。**
    * 开发大模型相关应用，其技术核心点虽然在大语言模型上，但一般通过调用 API 或开源模型来实现核心的理解与生成，通过 Prompt Enginnering 来实现大语言模型的控制，因此，虽然大模型是深度学习领域的集大成之作，大模型开发却更多是一个工程问题。
@@ -404,6 +427,8 @@ LibLibAI：https://www.liblib.art/
      * 通常可使用LangChain等框架进行快速开发
      * Java+SpringAI/LangChain/LangChain4J+MCP==>AI智能项目落地
 
+     ![image-202509201124975](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202509201124975.png)
+     
    * 搭建数据库
      * 个性化大模型应用需要有个性化数据库进行支撑。
      * 由于大模型应用需要进行向量语义检索，一般使用诸如 chroma 的向量数据库。
@@ -416,16 +441,27 @@ LibLibAI：https://www.liblib.art/
      * 设计实现产品页面和基本使用流程
      * 可使用快速开发 Demo 的框架：Gradio 和 Streamlit
    * 体验优化：进行长期的用户体验跟踪，记录 Bad Case 与用户负反馈，再针对性进行优化。
+   
 3. model选用与获取：在主流的模型榜单和开源的测评平台，了解了当前最流行的模型和其评分指标，如下是常用的model获取平台：
    * [Huggingface](https://huggingface.co/)（镜像：https://hf-mirror.com/）
    * [OpenCompass](https://opencompass.org.cn/home)
    * [魔搭ModelScope](https://modelscope.cn/home)
+   
 4. 常用评测指标
    * ARC：ARC 数据集包含 7,787 个科学考试问题，这些问题来自各种来源，包括与 AI2 附属的研究合作伙伴提供的科学问题。这些问题是仅文本的英语语言考试问题，跨越了多个年级水平。
    * Hello swag：HellaSwag 是一个用于评估常识自然语言推理的挑战性数据集，它对于目前的最先进的模型来说非常困难，但是对于人类来说却很容易(>95%的准确率)。它包含了70000个多选问题，每个问题都有一个场景和四个可能的结局，要求选择最合理的结局。
    * MMLU：MMLU 是一个庞大的多任务数据集，由各种学科的多项选择顺组成。其涵盖了人文学科、社会科学、自然科学和其他对某些人学习很重要的领域。其中包括57个任务，包括初等数学、美国历史、计算机科学、法律等等。为了在这个测试中达到高准确度，模型必须具有广泛的世界知识和问题解决能力。
    * TruthfulQA：TruthfulQA是一个用于衡量语言模型在回答问题时是否真实的基准。该基准包括817个问题，涵盖了38个类别，包括健康、法律、金融和政治等领域。这些问题是作者精心设计的，一些人类可能会因为错误的信念或误解而回答错误。根据研究，最好的模型在58%的问题上回答是真实的，而人类的表现是94%。
-5. 应用范式
+   
+5. 常用技术架构
+
+   * 表现层
+   * 服务层
+   * 模型层
+   * 存储层
+
+6. 应用范式
+
    * 小模型应用开发范式
      * 准备数据
      * 配置模型
@@ -511,10 +547,8 @@ Github：[langchain4j/langchain4j: Java version of LangChain](https://github.com
 * https://www.bilibili.com/video/BV1D7o9YJEYx/?spm_id_from=333.1007.tianma.2-2-4.click&vd_source=fabefd3fabfadb9324761989b55c26ea
 
 1. 介绍
-   * LangChain4j 是一个用 Java 和 Kotlin 编写的开源库，旨在简化基于大型语言模型 (LLM) 的应用程序的开发。
+   * LangChain4j 是一个受到 Python 版本 LangChain 的启发，用 Java 和 Kotlin 编写的开源库，旨在简化基于大型语言模型 (LLM) 的应用程序的开发，为 Java 和 Kotlin 开发者提供类似的功能和便利。
    * 该库提供了与各种语言模型（如 OpenAI GPT-3、GPT-4、Anthropic Claude、Cohere、Hugging Face 等）集成的工具和接口。
-   * LangChain4j 受到 Python 版本 LangChain 的启发，旨在为 Java 和 Kotlin 开发者提供类似的功能和便利。
-  
 2. 主要功能
    * 模型集成
    * 数据连接
@@ -523,27 +557,70 @@ Github：[langchain4j/langchain4j: Java version of LangChain](https://github.com
    * 代理（Agents）
    * 回调（Callbacks）
    * 测试
-  
-3. 快速开始
-   ```java
-   public static void main(String[] args) { 
-         // 创建一个 OpenAI LLM 实例
-          OpenAIChatModel llm = OpenAIChatModel.builder()
-          .apiKey("YOUR_API_KEY")
-          .modelName("gpt-3.5-turbo")
-          .temperature(0.9)
-            .build();
-            // 创建一个简单的聊天链
-            ChatChain chatChain = ChatChain.builder()
-            .llm(llm)
-            .build();
-            // 运行聊天链并打印响应
-            String response = chatChain.run("Hello, how are you?");
-            System.out.println(response);
-   }
-   ```
+3. 模块结构
+   * `langchain4j-core`：定义核心抽象（例如 `ChatModel` 和 `EmbeddingStore`）及其 API
+   * `langchain4j`：提供文档加载器、聊天内存实现等有用工具以及 AI 服务等高级功能
+   * `langchain4j-{integration}`：提供与各种 LLM 提供商的集成
+4. 模型设计
+   * 底层抽象
+     *  [ChatModel](https://docs.langchain4j.dev/tutorials/chat-and-language-models),
+     *  `UserMessage`
+     *  `AiMessage`
+     * `EmbeddingStore`
+     * ``Embedding`
+   * 高层级抽象
+     *  [AI Services](https://docs.langchain4j.dev/tutorials/ai-services)
 
-4. 示例
+### 快速开始
+
+引入相关依赖：
+
+```
+<dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-bom</artifactId>
+                <version>${langchain4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j-open-ai</artifactId>
+</dependency>
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j</artifactId>
+</dependency>
+```
+
+```java
+public static void main(String[] args) { 
+      // 创建一个 OpenAI LLM 实例
+       OpenAIChatModel llm = OpenAIChatModel.builder()
+       .apiKey("YOUR_API_KEY")
+       .modelName("gpt-3.5-turbo")
+       .temperature(0.9)
+         .build();
+         // 创建一个简单的聊天链
+         ChatChain chatChain = ChatChain.builder()
+         .llm(llm)
+         .build();
+         // 运行聊天链并打印响应
+         String response = chatChain.run("Hello, how are you?");
+         System.out.println(response);
+}
+```
+
+### 集成SpringBoot
+
+详见：
+
+* https://docs.langchain4j.dev/integrations/frameworks/spring-boot/
+* https://github.com/langchain4j/langchain4j-spring
 
 ## SpringAI & SpringAI Alibaba
 
@@ -552,6 +629,8 @@ Github：[langchain4j/langchain4j: Java version of LangChain](https://github.com
 项目地址：[AIFlowy](https://gitee.com/aiflowy/aiflowy)
 
 ## Streamlit
+
+# 向量数据库
 
 # 架构原理
 
