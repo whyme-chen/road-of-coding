@@ -700,6 +700,75 @@ project
    ![image-20221120193408645](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211201934150.png)
 
    ![image-20221120193756025](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211201937486.png)
+   
+6. 版本管理
+
+   在 Maven 构建系统中，`xxx-bom`（例如 `spring-dependencies-bom` 或 `spring-boot-dependencies`）代表 **Bill of Materials**（材料清单），是一个特殊的 Maven 依赖文件，**用于统一管理和协调多个第三方库的版本依赖**。
+
+   BOM 的核心作用：
+
+   * 版本集中管理
+     * 避免多个依赖项因版本不一致导致的冲突。
+     * 例如，Spring Boot 提供的 `spring-boot-dependencies` BOM 包含了 Spring Boot、Spring 框架、数据库驱动等多个依赖的版本号。
+     * 通过引用 BOM，开发者无需为每个依赖单独指定版本，只需声明依赖名称即可。
+   * 依赖传递性
+     * BOM 会自动传递其管理的依赖项，减少手动配置。
+     * 例如，如果你需要使用 Spring Web 模块，只需声明 `spring-web` 依赖，而无需关心其底层依赖（如 Jackson、Tomcat 嵌入容器等）的版本。
+   * 统一技术栈版本
+     * 确保同一项目内所有模块（sub-module）使用一致的第三方库版本。
+     * 例如，多个微服务项目可通过共享同一 BOM 实现技术栈标准化。
+
+   以下是一个典型的 BOM 引用示例（以 Spring Boot 为例）：
+
+   ```xml
+   <dependencyManagement>
+   
+       <dependencies>
+           <!-- 引入 Spring Boot 的 BOM -->
+           <dependency>
+            <groupId>org.springframework.boot</groupId>
+   
+               <artifactId>spring-boot-dependencies</artifactId>
+   
+               <version>2.7.5</version>
+   
+               <type>pom</type>
+   
+               <scope>import</scope>
+   
+           </dependency>
+   
+       </dependencies>
+   
+   </dependencyManagement>
+   
+   <!-- 具体依赖不再需要指定版本 -->
+   
+   <dependencies>
+       <dependency>
+           <groupId>org.springframework.boot</groupId>
+           <artifactId>spring-boot-starter-web</artifactId>
+       </dependency>
+       <dependency>
+           <groupId>org.postgresql</groupId>
+           <artifactId>postgresql</artifactId>
+       </dependency>
+   </dependencies>
+   ```
+
+   常见的 BOM 示例有：
+
+   * **Spring Boot**: `org.springframework.boot:spring-boot-dependencies`
+   * **Spring Cloud**: `org.springframework.cloud:spring-cloud-dependencies`
+   * **Micronaut**: `io.micronaut:micronaut-bom`
+   * **AWS SDK**: `software.amazon.awssdk:aws-sdk-java-bom`
+   * **Google Cloud**: `com.google.cloud:libraries-bom`
+
+   注意事项：
+
+   - **不要直接将 BOM 作为依赖**：BOM 应该在 `<dependencyManagement>` 中导入，而非 `<dependencies>`。
+   - **避免混合使用不同 BOM**：多个 BOM 可能定义同一依赖的不同版本，需确保兼容性。
+   - **版本锁定策略**：企业级项目常用 BOM 确保所有子模块使用一致的技术栈版本。
 
 ### 聚合
 
