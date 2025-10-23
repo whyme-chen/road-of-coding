@@ -1262,6 +1262,8 @@ redis的java客户端很多，官方推荐有三种：
 
 #### Canal
 
+> 具体可参考：[数据库系统](./数据库系统.md)
+
 github：https://github.com/alibaba/canal
 
 ### 数据分析统计
