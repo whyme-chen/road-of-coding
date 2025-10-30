@@ -747,6 +747,10 @@ Github：https://github.com/huggingface/transformers
 
 ## ima
 
+## 豆包
+
+使用指南：[💫 豆包编程 2.0 使用指南 - 飞书云文档](https://bytedance.larkoffice.com/wiki/PJg2wZ0vEirF2LkXVbecXJ3pnmh)
+
 # 路线&资源
 
 * [尚硅谷AI大模型生态视频汇总](https://space.bilibili.com/302417610/lists/4652131?type=series)
