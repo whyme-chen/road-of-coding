@@ -48,6 +48,12 @@
 
 1. AI并不会抢走你的饭碗，时代只会淘汰不会使用AI的人。
 
+# 自然语言处理（NLP）
+
+## transformers
+
+Github：https://github.com/huggingface/transformers
+
 # 机器学习
 
 参考：
@@ -386,12 +392,6 @@ PyTorch以其易用性和灵活性而著称，特别适合于研究和开发，�
 ### 自然语言处理（NLP）
 
 ### 推荐系统
-
-# 自然语言处理（NLP）
-
-## transformers
-
-Github：https://github.com/huggingface/transformers
 
 # 大模型
 

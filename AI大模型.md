@@ -64,6 +64,7 @@
 
      * 指令模型
      * 推理模型
+   
 7. 主流大模型
 
    参考：https://blog.csdn.net/Python_cocola/article/details/143723223
@@ -120,6 +121,37 @@
     * Agent：在模型、工具和用户之间进行协调的程序
     * FunctionCalling：
     * MCP：模型上下文协议
+    
+11. 相关问题（风险）
+
+    * 虚假信息内容或社会偏见（可靠性与安全性）
+    * 法律（知识产权等）、隐私、伦理问题
+    * 监管体系建设
+    * 算力、电力资源问题
+
+## 语言模型
+
+参考：https://github.com/datawhalechina/so-large-lm/blob/main/docs/content/ch01.md
+
+1. 语言模型（LM）
+
+   * 期望基于给定的文本信息输入，给出对应的新的文本/符号输出（可以是文本翻译、文本分类、文本扩写）。
+
+   * 两个任务：
+
+     * 输入序列问题：由于这里输入的是文本信号，而计算机能进入神经网络处理和计算的是数值，所以我们需要讲字符通过一定方式转化为数值。
+     * 输出序列问题：由于所需要输出的部分也是文本，而神经网络的输出是数值类型的（分类问题：二分类问题对应01输出，多分类对应多个01输出；回归问题：对应数值类型输出），所以需要建立神经网络的数值类型输出和最终字符输出的映射关系。
+
+   * 经典定义：一种对词元序列(token)的概率分布。假设我们有一个词元集的词汇表 V 。语言模型p为每个词元序列 x1,...,xL ∈ V 分配一个概率（介于0和1之间的数字）：
+
+     p(x1,…,xL)
+
+   * 能力
+
+     * 标记任务
+     * 生成任务
+
+   * 迄2018年为止，语言模型主要作为较大系统的组成部分使用（例如语音识别或机器翻译），但如今语言模型越来越具备作为独立系统的能力，这在过去是难以想象的。
 
 # 模型使用
 
@@ -701,6 +733,14 @@ Github：https://github.com/huggingface/transformers
 
 ## Cursor
 
+官网：https://cursor.com/
+
+参考：
+
+* https://cursor.com/cn/learn
+
+* https://www.bilibili.com/video/BV1aDMezREUj/?spm_id_from=333.1007.top_right_bar_window_history.content.click&vd_source=fabefd3fabfadb9324761989b55c26ea
+
 ## Trace
 
 ## Kimi
@@ -716,7 +756,12 @@ Github：https://github.com/huggingface/transformers
 * [尚硅谷AI大模型生态视频汇总](https://space.bilibili.com/302417610/lists/4652131?type=series)
   * [百度网盘](https://pan.baidu.com/s/1eZSTzhcn_BkOzv6MxP2L0g?pwd=yyds)
   * [阿里云盘](https://www.alipan.com/s/xLnXXjHspKb)
+
+Github开源项目：
+
 * [大模型基础](https://github.com/datawhalechina/so-large-lm)
-* [动手学大模型应用开发](https://www.datawhale.cn/learn/summary/19)
+  * 变迁-》训练-》部署-》使用-》研究
 * [开源大模型食用指南](https://github.com/datawhalechina/self-llm)
+* [动手学大模型应用开发](https://www.datawhale.cn/learn/summary/19)
 * [面向开发者的LLM入门课程](https://github.com/datawhalechina/llm-cookbook)
+* [《动手学大模型》系列编程实践教程](https://github.com/Lordog/dive-into-llms)

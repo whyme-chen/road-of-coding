@@ -425,7 +425,9 @@
 
 ## 索引
 
-参考：[MySQL数据库索引的类型、命名规范、建立原则以及索引失效的情况](https://blog.csdn.net/u013068184/article/details/107298993/)
+参考：
+
+* [MySQL数据库索引的类型、命名规范、建立原则以及索引失效的情况](https://blog.csdn.net/u013068184/article/details/107298993/)
 
 ### 概述
 
@@ -509,16 +511,31 @@
    
 5. 数据存储计算逻辑（树高度 ≤ 4 层即可存亿级数据？）
 
+   参考：https://juejin.cn/post/7165689453124517896
+
    InnoDB 使用“页”作为磁盘与内存交换的基本单位，这个值几乎不变（可调但不推荐），是我们计算的基础。其大小默认为：
 
    >  `innodb_page_size = 16KB`（即 16 × 1024 = 16,384 字节）
 
    我们的估算基于两类节点，
-
-   * **非叶子节点（Internal Node）**：只存索引键值 + 指向下一级页面的指针
+   
+* **非叶子节点（Internal Node）**：只存索引键值 + 指向下一级页面的指针
    * **叶子节点（Leaf Node）**：存完整的索引条目（如主键、索引列）以及指向数据或主键的指针
-
+   
    我们将分别计算每层的最大扇出（fan-out），然后相乘得到总容量。
+   
+   以下面表结构和【主键聚簇索引】为例进行模拟计算：
+   
+   ~~~sql
+   CREATE TABLE user (
+       id BIGINT PRIMARY KEY,
+       name VARCHAR(50),
+       age INT,
+       create_time DATETIME
+   ) ENGINE=InnoDB;
+   ~~~
+   
+   
 
 ### 索引分类
 
@@ -2576,6 +2593,7 @@ UPDATE my_table SET json_column = JSON_REMOVE(json_column, "$.key") WHERE id = 1
 * 《高性能MySQL》
 * 《SQL必知必会》
 * 《MySQL技术内幕  InnoDB存储引擎》
+* 《MySQL是怎样运行的：从根上理解MySQL》
 
 网站：
 
