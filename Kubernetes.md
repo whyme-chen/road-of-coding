@@ -2,10 +2,10 @@
 
 1. kubernetes
    * 一款现代化的容器编排平台，不仅能够实现容器的自动化部署、扩展和管理，还能提供强大的负载均衡功能。
-
-2. kubernetes 架构
-
-3. kubernetes 组件
+2. 作用（解决的问题）
+* 
+3. kubernetes 架构
+4. kubernetes 组件
    * kube-apiserver: kubernetes 的核心组件，提供 RESTful API，负责集群的配置管理、资源调度、集群状态维护。
    * kube-controller-manager: kubernetes 的核心组件，负责集群的运行维护，比如节点管理、服务发现、自动扩展、滚动升级等。
    * kube-scheduler: kubernetes 的核心组件，负责资源调度，将用户提交的 Pod 分配到节点上运行。

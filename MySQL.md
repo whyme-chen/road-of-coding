@@ -515,14 +515,14 @@
    >  `innodb_page_size = 16KB`（即 16 × 1024 = 16,384 字节）
 
    我们的估算基于两类节点，
-   
-* **非叶子节点（Internal Node）**：只存索引键值 + 指向下一级页面的指针
+
+   * **非叶子节点（Internal Node）**：只存索引键值 + 指向下一级页面的指针
    * **叶子节点（Leaf Node）**：存完整的索引条目（如主键、索引列）以及指向数据或主键的指针
-   
+
    我们将分别计算每层的最大扇出（fan-out），然后相乘得到总容量。
-   
+
    以下面表结构和【主键聚簇索引】为例进行模拟计算：
-   
+
    ~~~sql
    CREATE TABLE user (
        id BIGINT PRIMARY KEY,
@@ -531,8 +531,6 @@
        create_time DATETIME
    ) ENGINE=InnoDB;
    ~~~
-   
-   
 
 ### 索引分类
 
@@ -848,6 +846,35 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
    ![image-20230411175243898](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111752394.png)
 
    ![image-20230411175326993](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111753962.png)
+
+#### 行记录存储结构
+
+> 以InnoDB存储引擎进行探讨
+
+通过以下SQL语句获取MySQL数据存储位置。
+
+~~~sql
+SHOW VARIABLES LIKE %datadir%
+~~~
+
+进入到具体数据库目录下，通常包含以下几个文件：
+
+* `.opt`：存储当前数据库的默认字符集和字符校验规则
+* `.idb`：存储表的数据信息。（可通过参数`innodb_file_per_table`控制表数据是存放在共享表空间文件`idbdata1`中还是每个表独立建立存储文件，自MySQL5.6.6后默认值为1，即将数据、索引等信息单独存放一个独占表空间）
+* `.frm`：存储表的元数据信息，主要为表结构定义。（MySQL8中以合并到`.idb`文件中）
+
+表空间由段（segment），区（extent），页（page），行（row）组成，数据表中记录按照行进行存放，每行记录根据不同行格式，有不同存储结构，但InnoDB从磁盘读取数据时以页为单位，默认每页大小为16KB。
+
+InnoDB提供四种行格式，分别为：Redundant，Compact，Dynamic，Compressed。
+
+* Redundant：MySQL5.0以前的行存储格式，目前基本没有使用。
+* Compact：自MySQL5.1后行存储默认格式。主要分为两部分
+  * 记录额外信息：变长字段列表、NULL值列表、记录头信息
+    * 变长字段的真实数据占用字节数按照列顺序逆序存放
+    * NULL值列表用于记录允许职位NULL的列的值是否为NULL，且同样按照列顺序逆序存放，必须使用整数个字节进行进行记录，若位数不够则使用高位补零的方式凑齐
+    * 记录头信息包含`delete_mask`， `next_record`，`record_type`等
+  * 记录真实数据：row_id、trx_id、roll_ptr、具体列值（列1-列n）
+* Dynamic和Compressed均为紧凑的行格式，自MySQL5.7后，为默认行存储格式。
 
 ## <a id= "lock">锁</a>
 
