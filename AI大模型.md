@@ -155,6 +155,8 @@
 
 # 模型使用
 
+> 具体大模型相关产品使用参见[工具&平台](#工具&平台)，本章节主要介绍一些核心的使用相关知识点以提升使用过程中的体验。
+
 ## Prompt
 
 ### 简介
@@ -320,106 +322,6 @@
    * 是一种结合**信息检索**（Retrieval）和**文本生成**（Generation）的技术，旨在提升大语言模型在回答专业问题时的准确性和可靠性。
    * 面对特定领域问题，LLM可能无法进行准确回答甚至虚构回答，RAG技术通过引入向量数据库作为外部知识源，将模型缺失知识以结构化的形式提供。
    * 企业/个人知识库是一个典型的RAG技术落地应用。
-
-## 产品使用
-
-### ChatGPT
-
-官网：https://openai.com/
-
-#### 简介
-
-1. ChatGPT：OpenAI在2022年11月30日发布的一款全新聊天机器人模型。
-2. 特点
-   * 对话方式进行交互
-3. 应用场景
-   * 代码相关：代码优化，程序解释，代码生成
-   * 职业相关：创作短故事、产品设计
-   * 日常生活相关：语言翻译等
-
-#### 使用
-
-> 使用ChatGPT的目标不是直接获得答案，而是聚焦诉求，然后通过GPT个性化输出，提供更加完善全面的问题解决思路和方案。
-
-参考：[ChatGPT从入门到进阶教程合集](https://www.bilibili.com/video/BV158411r73U?spm_id_from=333.1245.0.0)
-
-提问格式：
-
-> 指令词（instruction）+背景（context）+输入（input）+输出要求（output indicators）
-
-1. 指令词：精准任务或命令
-   * 例如:“简述”、“解解”、“翻译”、“总结或“润色”等
-2. 背景：补充信息
-   * 例如:简述一篇讲解世界名画的文章，是写给小学生还是艺术系的大学生?
-   * 角度：
-     * 职业/角色
-     * 具体兴趣
-     * 价值观/原则
-     * 学习风格
-     * 个人背景
-     * 目标
-     * 偏好
-     * 主要语言
-     * 专业知识
-     * 沟通风格
-3. 输入：输入数据或具体内容
-   * 例如:将所有的评论内容，提炼出30个关键词
-4. 输出
-   * 例如:“用50字以内简述”或“请按以下格式回答:步骤一、步骤二。..”
-   * 角度：
-     * 回复格式：列表、表格、markdown
-     * 语气
-     * 详细程度
-     * 建议类型
-     * 问题类型
-     * 资源参考核查
-     * 批判性思维
-     * 创意水平
-     * 解决问题方法
-     * 偏见意识
-     * 语言偏好
-
-### DeepSeek
-
-> R1是从“操作手册”到“使用手册”的转变
-
-官网：https://www.deepseek.com/
-
-参考：
-
-* https://alidocs.dingtalk.com/i/nodes/NkDwLng8ZQ6mY37xSYq72wyXJKMEvZBY?utm_scene=team_space
-* https://www.bilibili.com/video/BV1uqKGeZEy1?spm_id_from=333.1245.0.0
-
-推荐三方服务平台：
-
-* 秘塔搜索
-* 硅基流动
-* 腾讯元宝
-
-### Stable Diffusion
-
-参考：
-
-* https://www.bilibili.com/video/BV1iM4y1y7oA
-* [万字保姆级教程！Stable Diffusion完整入门指南](https://baijiahao.baidu.com/s?id=1765945330332903494&wfr=spider&for=pc)
-
-1. 简介
-
-   Stable Difusion(稳定扩散)是一款于2022年发布的基于 difusion技术的**文本到图像生成深度学习模型**，主要由 StabilityAI 公司开发并开源。该模型主要用于根据文本描述生成详细的图像，同时也可应用于其他任务，如修复图像、扩展图像以及生成图像到图像的转换。
-
-   Stable Difusion是当下最为流行的扩散模型，代码和模型权重已经开源，并且可以在大多数配备至少4GBVRAM的消费级硬件上运行。当前围绕着stable Difusi0n已,经形成了一套流行而成大的图像生成社区，涌现出许多优秀的第三方模型。Stable Difusi0n共有多个版本，其中最流行的是 SD1.5模型，目前模型编号已经更新到Srable Diffusi0nⅪ，它拥有更高的质量和生成分辩率。
-
-2. 扩散模型
-
-   Difusion Model(扩散模型)是一类生成式模型，和 VAE(变分自编码器),GAN(生成对抗网络)等生成网络不同的是，扩散模型在前向阶段对图做逐步施加噪声，直至图像被破坏变成完全的高斯噪声(训练时)，然后在逆向阶段学习从高斯噪声还原为原始图像(推理时)。
-
-   由于扩散模型能够很好的根据引导信息还原图像，现如今扩散模型已经应用于各种生成任务，如图、语音、3D形状和图形合成。具体来说，扩散模型的前向阶段在原始图像上逐步增加噪声，每一步得到的只和上一步的结果以及时间步和引导信息(如文字orompt)相关，直至变为纯高斯噪声；而逆向阶段则是不断去除噪声的过程，首先给定高斯噪声通过逐步去噪，直至最终将原图像恢复出来。模型训练完成后，只要给定高斯随机噪声,就可以生成一张从未见过的图像。
-
-### Midjourney
-
-### LibLibAI
-
-LibLibAI：https://www.liblib.art/
 
 # 大模型应用开发
 
@@ -697,7 +599,103 @@ Github：https://github.com/huggingface/transformers
 
 # 工具&平台
 
+## ChatGPT
 
+官网：https://openai.com/
+
+### 简介
+
+1. ChatGPT：OpenAI在2022年11月30日发布的一款全新聊天机器人模型。
+2. 特点
+   * 对话方式进行交互
+3. 应用场景
+   * 代码相关：代码优化，程序解释，代码生成
+   * 职业相关：创作短故事、产品设计
+   * 日常生活相关：语言翻译等
+
+### 使用
+
+> 使用ChatGPT的目标不是直接获得答案，而是聚焦诉求，然后通过GPT个性化输出，提供更加完善全面的问题解决思路和方案。
+
+参考：[ChatGPT从入门到进阶教程合集](https://www.bilibili.com/video/BV158411r73U?spm_id_from=333.1245.0.0)
+
+提问格式：
+
+> 指令词（instruction）+背景（context）+输入（input）+输出要求（output indicators）
+
+1. 指令词：精准任务或命令
+   * 例如:“简述”、“解解”、“翻译”、“总结或“润色”等
+2. 背景：补充信息
+   * 例如:简述一篇讲解世界名画的文章，是写给小学生还是艺术系的大学生?
+   * 角度：
+     * 职业/角色
+     * 具体兴趣
+     * 价值观/原则
+     * 学习风格
+     * 个人背景
+     * 目标
+     * 偏好
+     * 主要语言
+     * 专业知识
+     * 沟通风格
+3. 输入：输入数据或具体内容
+   * 例如:将所有的评论内容，提炼出30个关键词
+4. 输出
+   * 例如:“用50字以内简述”或“请按以下格式回答:步骤一、步骤二。..”
+   * 角度：
+     * 回复格式：列表、表格、markdown
+     * 语气
+     * 详细程度
+     * 建议类型
+     * 问题类型
+     * 资源参考核查
+     * 批判性思维
+     * 创意水平
+     * 解决问题方法
+     * 偏见意识
+     * 语言偏好
+
+## DeepSeek
+
+> R1是从“操作手册”到“使用手册”的转变
+
+官网：https://www.deepseek.com/
+
+参考：
+
+* https://alidocs.dingtalk.com/i/nodes/NkDwLng8ZQ6mY37xSYq72wyXJKMEvZBY?utm_scene=team_space
+* https://www.bilibili.com/video/BV1uqKGeZEy1?spm_id_from=333.1245.0.0
+
+推荐三方服务平台：
+
+* 秘塔搜索
+* 硅基流动
+* 腾讯元宝
+
+## Stable Diffusion
+
+参考：
+
+* https://www.bilibili.com/video/BV1iM4y1y7oA
+* [万字保姆级教程！Stable Diffusion完整入门指南](https://baijiahao.baidu.com/s?id=1765945330332903494&wfr=spider&for=pc)
+
+1. 简介
+
+   Stable Difusion(稳定扩散)是一款于2022年发布的基于 difusion技术的**文本到图像生成深度学习模型**，主要由 StabilityAI 公司开发并开源。该模型主要用于根据文本描述生成详细的图像，同时也可应用于其他任务，如修复图像、扩展图像以及生成图像到图像的转换。
+
+   Stable Difusion是当下最为流行的扩散模型，代码和模型权重已经开源，并且可以在大多数配备至少4GBVRAM的消费级硬件上运行。当前围绕着stable Difusi0n已,经形成了一套流行而成大的图像生成社区，涌现出许多优秀的第三方模型。Stable Difusi0n共有多个版本，其中最流行的是 SD1.5模型，目前模型编号已经更新到Srable Diffusi0nⅪ，它拥有更高的质量和生成分辩率。
+
+2. 扩散模型
+
+   Difusion Model(扩散模型)是一类生成式模型，和 VAE(变分自编码器),GAN(生成对抗网络)等生成网络不同的是，扩散模型在前向阶段对图做逐步施加噪声，直至图像被破坏变成完全的高斯噪声(训练时)，然后在逆向阶段学习从高斯噪声还原为原始图像(推理时)。
+
+   由于扩散模型能够很好的根据引导信息还原图像，现如今扩散模型已经应用于各种生成任务，如图、语音、3D形状和图形合成。具体来说，扩散模型的前向阶段在原始图像上逐步增加噪声，每一步得到的只和上一步的结果以及时间步和引导信息(如文字orompt)相关，直至变为纯高斯噪声；而逆向阶段则是不断去除噪声的过程，首先给定高斯噪声通过逐步去噪，直至最终将原图像恢复出来。模型训练完成后，只要给定高斯随机噪声,就可以生成一张从未见过的图像。
+
+## Midjourney
+
+## LibLibAI
+
+LibLibAI：https://www.liblib.art/
 
 ## Chatbox
 
@@ -706,6 +704,7 @@ Github：https://github.com/huggingface/transformers
 * https://help.aliyun.com/zh/model-studio/chatbox?spm=a2c4g.11186623.0.0.54225630GVM4Ge
 
 1. 简介：Chatbox 是一款 AI 客户端应用和智能助手。
+   * 多平台兼容的 LLM 桌面客户端，支持 Windows、Mac、Linux 及移动端。可无缝连接 GPT-4 等前沿 AI 模型，本地加密存储对话记录，支持智能文件解析，具备代码生成调试等功能，还可通过开放 API 接入第三方服务。
 
 ## Cherry Studio
 
@@ -715,21 +714,32 @@ Github：https://github.com/huggingface/transformers
 
 * https://help.aliyun.com/zh/model-studio/cherry-studio?spm=a2c4g.11186623.help-menu-2400256.d_0_9_1.1c902c90EZC0Zf&scm=20140722.H_2880897._.OR_help-T_cn~zh-V_1
 
+1. 简介
+   * 多服务商集成的 AI 对话客户端，采用 Electron+React 技术框架，支持 Windows、macOS、Linux 三端数据同步。可接入超 20 家主流 AI 服务商 API，集成 Ollama 框架，提供代码开发、学术研究、创意设计等全工作流程的 AI 工具集，数据安全有保障。
+
 ## Ollama
+
+1. 简介
+   * 用于本地部署大型语言模型的工具，支持 Llama、Mistral 等 30 多种前沿模型，通过一键运行简化部署过程，提供 REST API 与 Python/JavaScript SDK，可跨平台运行，利用 4-bit 量化技术降低显存需求，社区活跃，有多种插件。
 
 ## Dify AI
 
 官网：https://dify.ai
 
 1. 简介：一个开源的大模型应用开发平台
+   * 开源的生成式 AI 应用开发平台，可对接本地 Ollama 及云端 OpenAI 等多源模型，通过拖拽式节点编排工作流，能将 AI 能力封装为 API、网页应用等，支持数据集标注和模型微调，助力企业级 AI 应用落地。
 
 ## Coze
 
 官网：https://coze.ai
 
 1. 简介：一个开源的大模型应用开发平台
+   * 字节跳动的扣子 AI 大模型智能体平台，拥有超 1 万 + 插件，提供知识库功能和长期记忆能力，支持多模态模型，可通过零代码或低代码方式快速搭建 AI 项目，工作流设计灵活，能满足各种业务场景需求。
 
 ## Claude AI
+
+1. 简介
+   * 由 Anthropic 开发的 AI 助手，专注于安全性和诚实性，基于 Constitutional AI 训练。可处理长对话，支持多种语言，能用于代码编写、文档总结等任务，提供免费版和付费版，开发者可通过 API 接入。
 
 ## Cursor
 
@@ -738,18 +748,26 @@ Github：https://github.com/huggingface/transformers
 参考：
 
 * https://cursor.com/cn/learn
-
 * https://www.bilibili.com/video/BV1aDMezREUj/?spm_id_from=333.1007.top_right_bar_window_history.content.click&vd_source=fabefd3fabfadb9324761989b55c26ea
+
+1. 简介
+   * 一款专注于代码相关功能的 AI 工具，通常具备代码生成、代码解释、代码调试等功能，能帮助开发者提高编码效率，支持多种编程语言，以简洁高效的代码交互界面为特色，为开发者提供便捷的代码编写与优化辅助。
 
 ## Trace
 
 ## Kimi
+
+1. 简介
+   * 智能助手，具有强大的长文本处理能力，可处理高达 200 万字的上下文输入，能上传多种格式文件并提炼要点，在金融分析、法律咨询、学术科研等专业领域有深度解读能力，还具备联网搜索功能。
 
 ## ima
 
 ## 豆包
 
 使用指南：[💫 豆包编程 2.0 使用指南 - 飞书云文档](https://bytedance.larkoffice.com/wiki/PJg2wZ0vEirF2LkXVbecXJ3pnmh)
+
+1. 简介
+   * 由字节跳动开发的人工智能，可提供各类知识问答、文本生成、代码编写、数据分析等服务，能理解和处理自然语言，根据用户需求生成相应内容，广泛应用于学习、工作、生活等多个场景，帮助用户解决问题、获取信息。
 
 # 路线&资源
 
