@@ -111,7 +111,8 @@ Spring程序开发步骤：
 4. BeanFactory和FactoryBean
 
    * **BeanFactory**定义了IOC容器的最基本形式，并提供了IOC容器应遵守的的最基本的接口，也就是Spring IOC所遵守的最底层和最基本的编程规范。在Spring代码中，BeanFactory只是个接口，并不是IOC容器的具体实现，但是Spring容器给出了很多种实现，如 DefaultListableBeanFactory、XmlBeanFactory、ApplicationContext等，都是附加了某种功能的实现。
-   * **FactoryBean** 一般情况下，Spring通过反射机制利用<bean>的class属性指定实现类实例化Bean，在某些情况下，实例化Bean过程比较复杂，如果按照传统的方式，则需要在<bean>中提供大量的配置信息。配置方式的灵活性是受限的，这时采用编码的方式可能会得到一个简单的方案。Spring为此提供了一个org.springframework.bean.factory.FactoryBean的工厂类接口，用户可以通过实现该接口定制实例化Bean的逻辑。 FactoryBean接口对于Spring框架来说占用重要的地位，Spring自身就提供了70多个FactoryBean的实现。它们隐藏了实例化一些复杂Bean的细节，给上层应用带来了便利。从Spring3.0开始，FactoryBean开始支持泛型，即接口声明改为FactoryBean<T>的形式
+   * **FactoryBean** 一般情况下，Spring通过反射机制利用`<bean>`的class属性指定实现类实例化Bean，在某些情况下，实例化Bean过程比较复杂，如果按照传统的方式，则需要在`<bean>`中提供大量的配置信息。配置方式的灵活性是受限的，这时采用编码的方式可能会得到一个简单的方案。Spring为此提供了一个org.springframework.bean.factory.FactoryBean的工厂类接口，用户可以通过实现该接口定制实例化Bean的逻辑。 FactoryBean接口对于Spring框架来说占用重要的地位，Spring自身就提供了70多个FactoryBean的实现。它们隐藏了实例化一些复杂Bean的细节，给上层应用带来了便利。从Spring3.0开始，FactoryBean开始支持泛型，即接口声明改为`FactoryBean<T>`的形式
+
 
 ### Bean及其配置
 
@@ -134,7 +135,7 @@ Spring程序开发步骤：
 3. Bean标签的范围配置
 
    scope：指定对象的作用范围，取值如下：
-
+   
    | 取值范围   | 说明                                                         |
    | ---------- | ------------------------------------------------------------ |
    | singleton  | 默认值，单例的                                               |
@@ -171,64 +172,63 @@ Spring程序开发步骤：
 
    * 工厂静态方法实例化（factory-method属性指定类中实例化方法）
 
-     > ```java
-     > public class UserDaoFactory {
-     >  public static UserDao getUserDao(){
-     >      return new UserDaoImpl();
-     >  }
-     > }
-     > ===============================
-     > <bean id="userDao2" class="factory.UserDaoFactory" factory-method="getUserDao"></bean>
-     > ```
+     ~~~java
+     public class UserDaoFactory {
+     public static UserDao getUserDao(){
+       return new UserDaoImpl();
+     }
+     }
+     ===============================
+     <bean id="userDao2" class="factory.UserDaoFactory" factory-method="getUserDao"></bean>
+     ~~~
 
    * 工厂实例方法实例化（factory-bean和factory-method属性指定实例化方法）
 
-     > ```java
-     > public class UserDaoFactory {
-     >  public UserDao getUserDao2(){
-     >      return new UserDaoImpl();
-     >  }
-     > }
-     > ==============================
-     > <bean id="userDaoFactory" class="factory.UserDaoFactory"/>
-     > <bean id="userDao2" factory-bean="userDaoFactory" factory-method="getUserDao2"/>
-     > ```
+     ~~~java
+     public class UserDaoFactory {
+     public UserDao getUserDao2(){
+       return new UserDaoImpl();
+     }
+     }
+     ==============================
+     <bean id="userDaoFactory" class="factory.UserDaoFactory"/>
+     <bean id="userDao2" factory-bean="userDaoFactory" factory-method="getUserDao2"/>
+     ~~~
 
    * 方式三的改进：
 
-     > ```java
-     > public class UserDaoFactoryBean implements FactoryBean<UserDao> {
-     >  /**
-     >      * 代替原始实例工厂中的创建实例的对象
-     >      * @return
-     >      * @throws Exception
-     >      */
-     >     @Override
-     >     public UserDao getObject() throws Exception {
-     >         return new UserDaoImpl();
-     >     }
-     > 
-     >     /**
-     >      *
-     >      * @return
-     >      */
-     >     @Override
-     >     public Class<?> getObjectType() {
-     >         return UserDao.class;
-     >     }
-     > 
-     >     /**
-     >      * 是否单列对象
-     >      * @return
-     >      */
-     >     @Override
-     >     public boolean isSingleton() {
-     >         return true;
-     >     }
-     > }
-     > ==================================
-     >     <bean id="userDao" class="factory.UserDaoFactoryBean"/>
-     > ```
+     ~~~java
+     /**
+          * 代替原始实例工厂中的创建实例的对象
+          * @return
+          * @throws Exception
+          */
+         @Override
+         public UserDao getObject() throws Exception {
+             return new UserDaoImpl();
+         }
+     
+         /**
+          *
+          * @return
+          */
+         @Override
+         public Class<?> getObjectType() {
+             return UserDao.class;
+         }
+     
+         /**
+          * 是否单列对象
+          * @return
+          */
+         @Override
+         public boolean isSingleton() {
+             return true;
+         }
+     }
+     ==================================
+         <bean id="userDao" class="factory.UserDaoFactoryBean"/>
+     ~~~
 
 ### 依赖注入
 
@@ -318,20 +318,19 @@ Spring程序开发步骤：
    
 5. 总结
 
-   * <bean>标签：
-
-     * id属性：容器中Bean实例的唯一标识，不允许重复
+   * `<bean>`标签：
+* id属性：容器中Bean实例的唯一标识，不允许重复
      * class属性：要实例化的Bean的全限定名
      * scope属性：Bean的作用范围
-     * <property>标签：属性注入
+     * `<property>`标签：属性注入
        * name属性：属性名称
        * value属性：注入的普通属性名称
        * ref属性：注入的对象引用值
-       * <list>标签
+       * `<list>`标签
        * \<map>标签
-       * <properties>标签
-     * <constructor-arg>标签 
-   * <import>标签：导入其他的spring的分文件
+       * `<properties>`标签
+     * `<constructor-arg>`标签 
+   * `<import>`标签：导入其他的spring的分文件
 
 ### 案例：配置数据源（连接池）
 
@@ -1414,6 +1413,24 @@ Spring Event是Spring的事件通知机制，可以将相互耦合的代码解�
    * 异步方法所在类不被Spring容器管理
    * `@Async`修饰的异步任务方法为静态方法
    * 异步任务调用方法与异步任务方法在同一个类
+
+## Web应用开发
+
+Spring 提供 **Web on Servlet Stack** 和 **Web on Reactive Stack** 两套 Web 技术栈。可以从**底层模型、处理方式、适用场景**这几个维度理解二者之间的区别。
+
+* Web on Servlet Stack依赖于传统的 **Servlet 规范**，采用**阻塞式 I/O 模型**。可以想象成一条**单向单车道**：一个请求来了，就占着一个线程处理，处理完才能处理下一个。如果遇到 IO 操作（比如数据库查询、调用外部接口），线程会 “干等着”，直到 IO 完成才能继续，很容易出现线程资源被耗尽的情况。
+
+| 对比维度     | Web on Servlet Stack（基于 Spring MVC/Servlet）         | Web on Reactive Stack（基于 Spring WebFlux / 响应式）        |
+| ------------ | ------------------------------------------------------- | ------------------------------------------------------------ |
+| 底层模型     | 阻塞式 I/O 模型                                         | 非阻塞式 I/O 模型                                            |
+| 核心框架     | Spring MVC                                              | Spring WebFlux                                               |
+| 编程模型     | 命令式编程（传统 MVC 风格，基于注解 / POJO）            | 响应式编程 + 函数式编程（支持注解风格兼容）                  |
+| 线程模型     | 一个请求对应一个线程（线程阻塞时资源浪费）              | 少量线程处理大量请求（线程非阻塞，资源利用率高）             |
+| 并发能力     | 一般（依赖线程池，高并发下易瓶颈）                      | 强（非阻塞模型，支持海量并发）                               |
+| 适用场景     | 普通业务系统、CPU 密集型任务、开发团队熟悉传统 MVC 模式 | 高并发场景（如秒杀、实时推送）、IO 密集型任务（如多外部接口调用）、需要极致性能的场景 |
+| 技术生态     | 成熟完善，第三方库大多基于 Servlet 兼容                 | 较新，部分生态仍在完善（但主流框架已支持响应式）             |
+| 学习成本     | 低（传统 Java Web 开发模式，易上手）                    | 中（需理解响应式编程、函数式编程概念）                       |
+| 典型组件依赖 | 依赖 Servlet 容器（如 Tomcat、Jetty）                   | 可运行在 Servlet 容器（需支持 Servlet 3.1+）或非 Servlet 容器（如 Netty） |
 
 ## 框架集成
 
@@ -2923,10 +2940,7 @@ Spring Boot 选用 SLF4J + Logback 的组合来搭建日志系统。
 
 2. 业务层——快速开发
 
-   > 使用MyBatisPlus提供有业务层通用接口 (ISerivce<T>) 与业务层通用实现类 (ServiceImpl<M,T>)
-   >
-   > 在通用类基础上做功能重载或功能追加
-   > 注意重载时不要覆盖原始操作，避免原始提供的功能丢失
+	使用MyBatisPlus提供有业务层通用接口 (`ISerivce<T>`) 与业务层通用实现类 (`ServiceImpl<M,T>`)，在通用类基础上做功能重载或功能追加，注意重载时不要覆盖原始操作，避免原始提供的功能丢失
 
 #### 整合Druid
 
@@ -3181,6 +3195,8 @@ Spring Boot 选用 SLF4J + Logback 的组合来搭建日志系统。
 
 #### 整合RocketMQ
 
+Github：[GitHub - apache/rocketmq-spring: Apache RocketMQ Spring Integration](https://github.com/apache/rocketmq-spring)
+
 #### 整合Kafka
 
 ## 原理分析
@@ -3269,6 +3285,46 @@ Spring Boot自动配置涉及到如下几个关键步骤：
 * 变化传播（Propagation of Change）：当流中的一个元素发生改变时，这种改变会自动传播给所有依赖它的对象。
 * 异步非阻塞：允许更高效地利用资源，特别是在I/O操作频繁的应用场景下。
 
+响应式编程本质是一种 “**以结果为导向、应对变化的编程思维**”，核心目标是高效处理 “等待”（比如 IO 操作、数据传输），避免资源浪费。
+
+### 常见误区
+
+**响应式的 “线程少”，不是指 “线程总数更少”，而是指 “避免线程空等浪费”，让每个线程都在 “真正干活”（而非阻塞等待 IO），每个线程的有效工作时间占比更高。最终用 “同样多的线程处理更多请求”，或 “更少的线程处理同样多的请求”**。
+
+响应式编程中**没有固定的 “主线程” 概念**（至少不是传统命令式中 “从头到尾干所有事” 的主线程），而是基于 “**线程池分工 + 事件驱动**” 的模型 —— 不同步骤可能由不同线程处理，但核心是 “每个线程只干 “非等待” 的活，干完就走，不原地阻塞”。以下为具体场景拆解线程流转逻辑（以 Spring WebFlux 为例，基于 Netty 或支持 Servlet 3.1 + 的 Tomcat）：
+
+场景：查询用户（IO 操作）→ 查询订单（IO 操作）→ 组合结果
+
+| 步骤                 | 命令式（阻塞）的线程逻辑                                     | 响应式（非阻塞）的线程逻辑                                   |
+| -------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| 1. 接收请求          | 线程 A 接收请求，开始执行后续所有步骤                        | 线程 X（来自 “事件循环线程池”）接收请求，发起 “查询用户” 的 IO 调用后，立刻释放（线程 X 去处理其他新请求） |
+| 2. 执行 IO（查用户） | 线程 A 发起数据库查询，**原地阻塞等待**（期间线程 A 啥也干不了） | “查询用户” 的 IO 由数据库驱动 / 框架异步处理（无需线程阻塞）；等数据库返回结果后，框架从 “工作线程池” 分配线程 Y 处理后续逻辑 |
+| 3. 执行 IO（查订单） | 线程 A 拿到用户结果后，发起订单查询，**再次原地阻塞**        | 线程 Y 用用户 ID 发起 “查询订单” 的 IO 调用，然后立刻释放（线程 Y 去处理其他任务）；等订单结果返回后，框架分配线程 Z 处理 |
+| 4. 组合结果          | 线程 A 拿到订单结果，组合后返回响应（线程 A 全程 “干等 + 少量干活”） | 线程 Z 拿到订单结果，与用户结果组合，返回响应（线程 X/Y/Z 全程只 “干活”，不 “等”） |
+
+我们用 “1 个线程处理 10 个请求” 的极端案例，直观对比两者的效率差异：
+
+| 维度                          | 命令式（阻塞）                                               | 响应式（非阻塞）                                             | 结论                                            |
+| ----------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------- |
+| 单个请求耗时                  | 总耗时 = 100ms（IO 等待）+ 10ms（实际计算）= 110ms           | 总耗时 = 100ms（IO 异步等待）+ 10ms（实际计算）= 110ms       | 单个请求耗时相同（IO 耗时是客观的，无法消除）   |
+| 1 个线程 1 分钟能处理的请求数 | 1 分钟 = 60000ms → 60000ms / 110ms ≈ 545 个（线程大部分时间在等 IO） | 1 个线程的 “有效干活时间” 是 60000ms → 60000ms / 10ms = 6000 个（IO 等待时线程在处理其他请求） | 响应式用 1 个线程，处理效率是命令式的 10 倍以上 |
+
+“响应式步骤用不同线程，线程切换不会消耗资源吗？”
+
+* **响应式的线程切换，是 “轻量级事件驱动切换”，而非 “重量级阻塞切换”**命令式的 “阻塞” 会导致线程进入操作系统的 “阻塞态”，此时操作系统需要调度其他线程，切换成本极高（涉及内核态 / 用户态切换、上下文保存）；响应式的线程始终处于 “就绪态 / 运行态”，切换由框架（如 Spring WebFlux）通过 “事件循环” 触发，不涉及内核态切换，成本极低（类似 “接力赛”，接棒者早已准备好，无需等待）。
+* **IO 密集场景下，“切换成本” 远小于 “阻塞浪费”**响应式的核心应用场景是 “IO 密集型”（如查数据库、调外部接口）—— 这类场景中，IO 等待时间（比如 100ms）远大于线程切换时间（比如 0.1ms）。即使有线程切换，节省的 “阻塞时间” 也足以覆盖切换成本，整体效率仍远高于命令式。
+
+响应式 “线程高效” 的本质。
+
+| 核心认知               | 命令式（阻塞）                                               | 响应式（非阻塞）                                             |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| 线程角色               | “全程包办”：从接收请求到返回响应，全程占用线程，但大部分时间在等 IO | “接力干活”：每个线程只处理 “非等待” 的步骤，干完就释放，不占着线程等 IO |
+| 线程利用率             | 低（大量时间空等）                                           | 高（全程只干有效活）                                         |
+| 相同线程数下的并发能力 | 低（1 个线程只能处理 1 个阻塞请求）                          | 高（1 个线程能处理上百个非阻塞请求）                         |
+| 线程总数               | 为了应对高并发，需要创建大量线程（比如上千个）               | 少量线程（比如几十到几百个）即可应对高并发                   |
+
+简单说：**响应式不是 “不创建线程”，而是 “不让线程空着”** —— 它用 “线程接力” 替代 “线程阻塞”，把原本浪费在 “等 IO” 的时间，用来处理更多请求，最终实现 “用更少的线程，扛更高的并发”。
+
 ## Reactor
 
 **Reactor是基于Java的响应式编程库**，它提供了两个主要的发布者类来帮助实现响应式编程模式：`Flux`和`Mono`。
@@ -3277,6 +3333,19 @@ Spring Boot自动配置涉及到如下几个关键步骤：
 - `Mono`：代表的是0或1个元素的响应式序列。主要用于表示可能产生单个值、没有值或者错误的结果。典型的应用场景包括返回单一对象的服务调用、文件读取等。与Flux类似，Mono也支持一系列的操作符来进行流的处理。
 
 `Flux`和`Mono`共有500多个操作，这些操作都可以大致归类为，创建操作，组合操作，转换操作，逻辑操作。
+
+~~~java
+// 1. 查用户信息：不阻塞，返回“未来结果”（类似“煮咖啡的提醒”）
+Mono<User> userMono = userDao.findByIdReactive(1L); 
+
+// 2. 查订单：依赖用户ID，但不用等用户结果，而是“注册回调”
+Flux<Order> orderFlux = userMono
+    .flatMapMany(user -> orderDao.findByUserIdReactive(user.getId())); 
+
+// 3. 组合结果：等用户和订单都就绪后，再处理（全程线程不阻塞，可处理其他请求）
+return Mono.zip(userMono, orderFlux.collectList())
+    .map(tuple -> new UserWithOrders(tuple.getT1(), tuple.getT2()));
+~~~
 
 # Spring Data
 

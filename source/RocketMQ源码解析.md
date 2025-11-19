@@ -23,4 +23,21 @@ RocketMQ 架构主要包含四个核心组件：
 * NameServer：路由注册中心，管理 Broker 信息和路由配置 
 * Broker：消息服务器，负责消息的存储、投递和查询
 ![](./assets/RocketMQ.assets/rocketmq_architecture_3.png)
+
+# 核心流程分析
+
+## 组件启动流程
+
+## 消息发送流程
+
+## 消息消费流程
+
+# 核心特性分析
+
+## 消息持久化机制
+
+## 路由动态维护机制
+
+## 负载均衡机制
+
 # 相关资源
