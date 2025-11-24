@@ -183,16 +183,8 @@ git管理的文件有三种状态：已修改（modified）,已暂存（staged�
 * 查看工作区、暂存区状态：git status（可以git status -s或git status --short用于查看简化后的信息）
 
 * 查看暂存区与工作区具体修改内容：git diff
-
-  > #比较暂存区的文件与之前已经提交过的文件
-  >
-  > git diff --cached
-  >
-  > #比较repo与工作空间中的文件差异
-  >
-  > git diff HEAD~n
-  >
-  > ![img](https://cdn.jsdelivr.net/gh/whyme-chen/Image/img/63651-20170914095506203-2063795525.png)
+	* 比较暂存区的文件与之前已经提交过的文件：git diff --cached
+	* 比较repo与工作空间中的文件差异：git diff HEAD~n
 
 * 将工作区的新建/修改添加到暂存区：git add 【file name】或者使用git add .
 
