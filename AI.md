@@ -448,17 +448,6 @@ graph TD
     E --> H[领域模型微调]
 ~~~
 
-
-
-## 社区
-
-* [Huggingface](https://huggingface.co/)：Hugging Face作为一个开源社区，为机器学习领域的专家和爱好者提供了一个共享、探索和合作的平台，推动着机器学习技术的发展和进步。在HuggingFace开源社区上我们可以找到模型各个指标的榜单排名。
-  * [镜像](https://hf-mirror.com/)
-  * [使用教程](https://www.bilibili.com/video/BV1KTQcYUEeT/?t=9&spm_id_from=333.1007.tianma.1-2-2.click&vd_source=fabefd3fabfadb9324761989b55c26ea)
-* [OpenCompass](https://opencompass.org.cn/home)：Opencompass 是一款开源、高效、全面的评测大模型体系及开放平台。提供完整开源可复现的评测框架，支持站式评测。
-* [魔搭ModelScope](https://modelscope.cn/home)
-* [Datawhale](https://www.datawhale.cn/)
-
 ## 路线
 
 * https://developer.aliyun.com/learning/roadmap/ai
