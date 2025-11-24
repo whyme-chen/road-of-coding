@@ -575,6 +575,10 @@ print(name_inter)
    * 内置方法（魔术方法）：
 
      除了上述的`__init__()`方法外，python中还有`__str__()`,`__lt__()`,`__le__()`,`__eq__()`等几个常用的内置方法
+     
+   * 类方法（`@classmethod`）
+
+   * 静态方法（`@staticmethod`）
 
 2. 对象
 
@@ -620,7 +624,7 @@ print(name_inter)
      * 语法：`变量:类型`或在注释中，#type：类型
      
    * 函数的类型注解
-   
+
      ~~~python
      # 形参注解
      def func_name(形参1：类型，形参2：类型):
@@ -630,17 +634,77 @@ print(name_inter)
      def func_name(形参1：类型，形参2：类型)-> 返回值类型:
          pass
      ~~~
-   
+
    * Union类型
-   
+
      * 使用`union[类型1，类型2]`定义联合类型注解
-   
+
      ~~~python
      from typing import Union
      my_list:list[Union[Str,int]] = ["whymechen",50]
      ~~~
-   
+
    > 类型注解只是提示性的，并非决定性的。数据类型和注解类型无法对应也不会导致错误。
+
+## 闭包与装饰器
+
+### 闭包
+
+1. 概念：在函数嵌套的前提下，内部函数使用了外部函数的变量，并且外部函数返回了内部函数。我们把这个**使用外部函数变量的内部函数**称为闭包。
+
+   * 闭包可以保存函数内的变量，而不会随函数调用完毕而销毁
+
+   * 需要使用`nonlocal`关键字修饰外部函数的变量才可在内部函数中修改它。
+
+2. 构成条件：有嵌套，有引用，有返回
+
+3. 优缺点：
+
+   * 优点：无需定义全局变量即可实现通过函数持续的访问、修改某个值闭包使用的变量的所用于在函数内,难以被错误的调用修改。
+   * 缺点：由于内部函数持续引用外部函数的值，所以会导致这-部分内存空间不被释放，一直占用内存。
+
+4. 应用：
+
+   * 装饰器
+
+### 装饰器
+
+1. 概念：不改变原有函数的基础上，给原有函数增加功能，本质是一个闭包函数。
+
+2. 传统语法格式
+
+   ~~~python
+   def comment():
+       print("comment...")
+   
+   def check_login(fn):
+       def wrapper(*args, **kwargs):
+           print("check login...")
+           fn(*args, **kwargs)
+       return wrapper
+   
+   def check_login_2():
+       print("check login...")
+       comment()
+   
+   check_login(comment)()
+   ~~~
+
+3. 语法糖格式
+
+   ~~~python
+   def check_login(fn):
+       def wrapper(*args, **kwargs):
+           print("check login...")
+           fn(*args, **kwargs)
+       return wrapper
+   
+   @check_login
+   def comment():
+       print("comment...")
+   
+   comment()
+   ~~~
 
 ## 模块和包
 
@@ -752,21 +816,6 @@ Python 中的包实现了对模块分组管理的功能。从物理上看，包�
      # 指定临时下载包地址
      pip install 包名 -i https://mirrors.aliyun.com/pypi/simple/
      ~~~
-
-### 闭包
-
-1. 概念：在函数嵌套的前提下，内部函数使用了外部函数的变量,并且外部函数返回了内部函数,我们把这个使用外部函数变量的内部函数称为闭包。
-
-   需要使用nonlocal关键字修饰外部函数的变量才可在内部函数中修改它。
-
-2. 优缺点：
-
-   * 优点：无需定义全局变量即可实现通过函数,持续的访问、修改某个值闭包使用的变量的所用于在函数内,难以被错误的调用修改。
-   * 缺点：由于内部函数持续引用外部函数的值，所以会导致这-部分内存空间不被释放，一直占用内存。
-
-3. 应用：
-
-   * 装饰器
 
 ### pip
 
@@ -896,29 +945,70 @@ Python 中的包实现了对模块分组管理的功能。从物理上看，包�
 
 ### with语法
 
-在Python中，`with`语句是一种用于简化资源管理的语法。它确保在代码块执行完毕后，资源能够正确地清理或释放，常用于处理文件操作、网络连接等需要显式释放的资源。`with`语句结合了上下文管理器（context manager），可以让你不需要显式地调用资源的清理方法（如关闭文件）。
+在Python中，`with`语句是一种用于简化资源管理的语法，核心作用是封装 `try...except...finally` 的常见用法。它确保在代码块执行完毕后，资源能够正确地清理或释放，常用于处理文件操作、网络连接等需要显式释放的资源。`with`语句结合了上下文管理器（context manager），可以让你不需要显式地调用资源的清理方法（如关闭文件）。
 
 1. 基本语法
 
    ~~~python
+   # 官方语法格式
+   with_stmt ::=  "with" with_item ("," with_item)* ":" suite
+   with_item ::=  expression ["as" target]
+   
    with expression as variable:
        # 使用 variable 进行操作
        pass
    # 在这里，variable 会被自动清理或关闭
+   
+   # 多上下文
+   with 上下文1 as var1, 上下文2 as var2:
+       代码块
+   # 等价于嵌套with
+   with 上下文1 as var1:
+       with 上下文2 as var2:
+           代码块
    ~~~
 
-2. 文件操作
+2. 执行流程
+
+   以单上下文管理器为例，`with` 语句的执行步骤严格遵循以下逻辑：
+
+   * **计算上下文表达式**：执行 `with_item` 中的表达式（如 `open("file.txt")`），得到一个上下文管理器对象。
+   * **预加载 `__exit__` 方法**：提前获取上下文管理器的 `__exit__()` 方法（确保后续即使报错也能调用）。
+   * **调用 `__enter__` 方法**：执行上下文管理器的 `__enter__()`。
+   * **绑定返回值（可选）**：若有 `as target`，则将 `__enter__()` 的返回值赋值给 `target`（若赋值过程报错，仍会执行后续 `__exit__()`）。
+   * **执行代码块（suite）**：运行 `with` 缩进内的业务逻辑。
+   * 调用 `__exit__` 方法：无论代码块正常结束还是因异常退出，都会执行`__exit__()`：
+     - 无异常：`__exit__(None, None, None)`。
+     - 有异常：`__exit__(异常类型, 异常值, 异常追踪信息)`。
+   * 异常处理逻辑：
+     - 若 `__exit__()` 返回 `True`：抑制异常，继续执行 `with` 之后的代码。
+     - 若 `__exit__()` 返回 `False`（默认）：重新抛出异常，由外层代码处理。
+   * **非异常退出**：若代码块通过 `return`/`break` 等退出，`__exit__()` 的返回值会被忽略，正常执行后续逻辑。
+
+3. 文件操作
 
    `with`语句在操作完成后自动关闭文件，避免手动调用`file.close()`：
 
    ~~~python
+   # 经典写法
+   file = None
+   try:
+       file = open("test.txt", "r", encoding="utf-8")
+       content = file.read()
+       print(content)
+   finally:
+       if file:
+           file.close()  # 必须手动关闭文件
+   
+   
+   # with写法
    with open('example.txt', 'r') as file:
        content = file.read()
        print(content)
    # 文件在这里自动关闭
    ~~~
 
-3. 数据库连接
+4. 数据库连接
 
    `with`语句也可以用于数据库连接，确保在使用完毕后连接被自动关闭：
 
@@ -934,7 +1024,24 @@ Python 中的包实现了对模块分组管理的功能。从物理上看，包�
    # 连接在这里自动关闭
    ~~~
 
-4. 自定义上下文管理器
+5. 锁机制（线程安全）
+
+   使用 `threading.Lock` 时，`with` 自动获取和释放锁：
+
+   ~~~python
+   import threading
+   
+   lock = threading.Lock()
+   
+   def task():
+       with lock:  # 自动调用 lock.acquire()
+           print("线程安全的操作")
+       # 自动调用 lock.release()（即使代码块报错）
+   
+   threading.Thread(target=task).start()
+   ~~~
+
+6. 自定义上下文管理器
 
    要自定义一个上下文管理器，你需要定义一个类并实现`__enter__`和`__exit__`方法：
 
@@ -973,6 +1080,8 @@ Python 中的包实现了对模块分组管理的功能。从物理上看，包�
    with my_context_manager():
        print('Inside the context')
    ~~~
+
+   基本原理：装饰器将生成器拆分为两部分：`yield` 前的代码对应 `__enter__`，`yield` 后的代码对应 `__exit__`；`yield` 的返回值会被 `as` 绑定。
 
 ### pandas读写文件
 
@@ -1705,6 +1814,90 @@ for link in links:
 
 1. 简介：一个开源的Python库，专门用于编写电子游戏。它基于SDL（Simple DirectMedia Layer）开发，提供了丰富的功能和工具，用于处理多媒体资源（如图像、声音）、处理输入（如键盘、鼠标）、以及在屏幕上绘制图形。
 
+## Streamlit
+
+官网：[Streamlit • A faster way to build and share data apps](https://streamlit.io/)
+
+1. 简介：
+
+   * 核心目标是 **“用最少的代码快速构建交互式 Web 应用”**，无需前端知识（HTML/CSS/JS），专注于数据科学、机器学习场景的原型开发与成果展示。
+   * 比较
+     * 与 Flask/Django：后两者是通用 Web 框架，需手动写路由、模板（前端代码），适合复杂 Web 应用；Streamlit 是专用数据应用框架，无需配置，专注快速原型；
+     * 与 Dash（Plotly 旗下）：Dash 也能做数据应用，但语法更繁琐，Streamlit 代码更简洁，上手成本更低；
+     * 与 Gradio：Gradio 更侧重机器学习模型的快速部署（比如生成模型 Demo），Streamlit 更侧重数据可视化和完整数据应用的搭建。
+
+2. 典型场景
+
+   * 快速搭建数据可视化仪表盘（比如展示销售数据、用户行为分析图表）；
+   * 机器学习模型的交互式演示（比如上传图片让模型预测分类、调整模型参数看效果）；
+   * 数据清洗 / 分析工具（比如让同事上传 CSV 文件，自动生成清洗后的结果和报告）；
+   * 学术成果 / 项目原型展示（快速把实验代码变成可交互的 Demo，方便分享）。
+
+3. 快速入门
+
+   > 也可以执行`streamlit hello`获取快速示例demo。
+
+   安装 Streamlit
+
+   命令行执行（需提前安装 Python 和 pip/conda）：
+
+   ```bash
+   pip install streamlit  # pip 安装
+   # 或 conda install -c conda-forge streamlit  # conda 安装
+   ```
+
+   写一个简单的 Web 应用
+
+   新建文件 `app.py`，复制以下代码（功能：展示数据表格 + 交互式滑块筛选数据）：
+
+   ```python
+   import streamlit as st
+   import pandas as pd
+   
+   # 1. 页面标题
+   st.title("Streamlit 快速演示")
+   
+   # 2. 交互式组件：滑块（让用户选择数值）
+   num_rows = st.slider("选择展示的数据行数", min_value=5, max_value=50, value=10)
+   
+   # 3. 数据处理（用 Pandas 生成示例数据）
+   data = pd.DataFrame({
+       "姓名": ["张三", "李四", "王五"] * 20,
+       "年龄": [25, 32, 28] * 20,
+       "分数": [85, 92, 78] * 20
+   })
+   
+   # 4. 展示数据（自动渲染为表格）
+   st.subheader(f"展示前 {num_rows} 行数据")
+   st.dataframe(data.head(num_rows))
+   
+   # 5. 数据可视化（自动生成图表）
+   st.subheader("分数分布直方图")
+   st.bar_chart(data["分数"].value_counts())
+   ```
+
+   运行应用
+
+   命令行进入 `app.py` 所在目录，执行：
+
+   ```bash
+   streamlit run app.py
+   ```
+
+   执行后会自动打开浏览器，显示一个交互式 Web 页面：可以拖动滑块调整展示行数，页面实时更新表格和图表，全程没有写任何前端代码！
+
+4. 核心API
+
+   | 功能               | 代码示例                                                     |
+   | ------------------ | ------------------------------------------------------------ |
+   | 页面标题 / 副标题  | `st.title("主标题")`、`st.subheader("副标题")`               |
+   | 文本 / Markdown    | `st.text("普通文本")`、`st.markdown("**加粗文本**")`         |
+   | 交互式组件         | 滑块：`st.slider("标题", min=1, max=100)`下拉框：`st.selectbox("选择", ["A", "B"])`文件上传：`uploaded_file = st.file_uploader("上传CSV")` |
+   | 数据展示           | 表格：`st.dataframe(df)`（可交互）、`st.table(df)`（静态）   |
+   | 可视化             | 折线图：`st.line_chart(df)`柱状图：`st.bar_chart(df)`Matplotlib 图表：`st.pyplot(plt)` |
+   | 模型交互           | 输入框：`user_input = st.text_input("输入内容")`按钮：`if st.button("预测"): 执行模型预测` |
+   | 侧边栏（收纳组件） | `with st.sidebar: st.slider("侧边栏滑块")`                   |
+
 # 工具
 
 IDE或编辑器工具
@@ -1760,12 +1953,18 @@ conda环境是一个被隔离的“Python世界”，有着特定版本的Python
    conda env list
    # 删除环境
    conda remove --name 环境名称 --all
+   # 导出当前环境的依赖到yaml文件（别人可直接导入）
+   conda env export > environment.yaml
+   # 从yaml文件创建环境（复现依赖）
+   conda env create -f environment.yaml
+   
    
    # 查看当前环境已安装的所有包
    conda list
    # 查看指定环境已安装的所有包
    conda list -n 环境名称
-   
+   # 搜索conda仓库中可用的numpy版本
+   conda search numpy
    # 安装指定版本包
    conda install 包名=版本号
    # 从特定渠道安装指定版本包
@@ -1773,39 +1972,60 @@ conda环境是一个被隔离的“Python世界”，有着特定版本的Python
    # 未激活环境安装指定版本包
    conda install -n 环境名称 包名=版本号
    # 通过requestments.txt文件安装包
-   conda install --file requirements.txt
    
-   # 安装jupyter内核
-   conda install ipykernel
-   jupyter kernelspec list  # 查看所有内核
-jupyter kernelspec remove 你的环境名称  # 删除指定内核
+      conda install --file requirements.txt
    
-   # 查看所有镜像源
-   conda config --show channels
+      # 安装jupyter内核
    
-   # 移除现有镜像源
-   conda config --remove channels https://mirrors.ustc.edu.cn/anaconda/cloud/conda-forge/
+      conda install ipykernel
+      jupyter kernelspec list  # 查看所有内核
+      jupyter kernelspec remove 你的环境名称  # 删除指定内核
    
-   # 添加清华镜像源
-   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
-   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
-   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+      # 卸载当前环境的numpy
    
-   # 设置搜索时显示通道地址
-   conda config --set show_channel_urls yes
+      conda remove numpy
    
-   # 恢复默认源
-   conda config --remove-key channels
+      # 卸载时同时删除依赖它的包（谨慎）
    
-   # 临时使用清华conda-forge源安装某个包
-   conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/ 包名
+      conda remove numpy --force
    
-   # 也可以同时指定多个临时源（优先级从左到右）
-   conda install -c 源地址1 -c 源地址2 包名
+      # 清理缓存
+   
+      conda clean -p  # 清理未使用的包（推荐）
+      conda clean -t  # 清理.tar.bz2格式的包缓存
+      conda clean -all  # 清理所有缓存（包括包和索引）
+   
+   
+      # 查看所有镜像源
+   
+      conda config --show channels
+   
+      # 移除现有镜像源
+   
+      conda config --remove channels https://mirrors.ustc.edu.cn/anaconda/cloud/conda-forge/
+   
+      # 添加清华镜像源
+   
+      conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
+      conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+      conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+   
+      # 设置搜索时显示通道地址
+   
+      conda config --set show_channel_urls yes
+   
+      # 恢复默认源
+   
+      conda config --remove-key channels
+   
+      # 临时使用清华conda-forge源安装某个包
+   
+      conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/ 包名
+   
+      # 也可以同时指定多个临时源（优先级从左到右）
+   
+      conda install -c 源地址1 -c 源地址2 包名
    ~~~
-   
-
-### channel
 
 ## Poetry
 
