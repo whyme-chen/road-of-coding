@@ -3,9 +3,14 @@
 1. kubernetes
    * 一款现代化的容器编排平台，不仅能够实现容器的自动化部署、扩展和管理，还能提供强大的负载均衡功能。
 2. 作用（解决的问题）
-* 
-3. kubernetes 架构
-4. kubernetes 组件
+3. 核心概念
+   * Pod
+   * Controller
+   * Service
+   * Ingress
+   * Helm
+4. kubernetes 架构
+5. kubernetes 组件
    * kube-apiserver: kubernetes 的核心组件，提供 RESTful API，负责集群的配置管理、资源调度、集群状态维护。
    * kube-controller-manager: kubernetes 的核心组件，负责集群的运行维护，比如节点管理、服务发现、自动扩展、滚动升级等。
    * kube-scheduler: kubernetes 的核心组件，负责资源调度，将用户提交的 Pod 分配到节点上运行。
@@ -31,3 +36,11 @@
    * 源地址哈希（Source IP Hash）：根据请求的源 IP 地址进行负载均衡。
    * 一致性哈希（Consistent Hash）：根据请求的哈希值进行负载均衡。
    * 随机（Random）：随机将请求分配给后端服务。
+
+# 相关资源
+
+1. 前置知识：Linux，Dokcer
+2. 核心概念
+3. 搭建k8s集群
+4. 搭建集权监控平台系统
+5. 集群环境下项目部署
