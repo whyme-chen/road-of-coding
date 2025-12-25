@@ -3205,7 +3205,7 @@ Github：[GitHub - apache/rocketmq-spring: Apache RocketMQ Spring Integration](h
 
 Spring Boot大大简化了项目初始搭建以及开发过程，而这些都是通过Spring Boot提供的starter来完成的。
 
-spring boot 在配置上相比spring要简单许多, 其核心在于spring-boot-starter, 在使用spring boot来搭建一个项目时, 只需要引入官方提供的starter, 就可以直接使用, 免去了各种配置。starter简单来讲就是引入了一些相关依赖和一些初始化的配置。starter坐标本身通常没有任何代码内容，其目的是在中央仓库维护环境依赖。
+spring boot 在配置上相比spring要简单许多, 其核心在于spring-boot-starter, 在使用spring boot来搭建一个项目时, 只需要引入官方提供的starter, 就可以直接使用, 免去了各种配置。starter简单来讲就是引入了一些相关依赖和一些初始化的配置。**starter坐标本身通常没有任何代码内容，其目的是在中央仓库维护环境依赖。**
 
 Spring官方提供了很多starter，第三方也可以定义starter。为了加以区分，starter从名称上进行了如下规范：
 
