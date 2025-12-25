@@ -1972,59 +1972,46 @@ conda环境是一个被隔离的“Python世界”，有着特定版本的Python
    # 未激活环境安装指定版本包
    conda install -n 环境名称 包名=版本号
    # 通过requestments.txt文件安装包
+   conda install --file requirements.txt
    
-      conda install --file requirements.txt
+   # 安装jupyter内核
+   conda install ipykernel
+   jupyter kernelspec list  # 查看所有内核
+   jupyter kernelspec remove 你的环境名称  # 删除指定内核
    
-      # 安装jupyter内核
+   # 卸载当前环境的numpy
+   conda remove numpy
    
-      conda install ipykernel
-      jupyter kernelspec list  # 查看所有内核
-      jupyter kernelspec remove 你的环境名称  # 删除指定内核
+   # 卸载时同时删除依赖它的包（谨慎）
+   conda remove numpy --force
    
-      # 卸载当前环境的numpy
+   # 清理缓存
+   conda clean -p  # 清理未使用的包（推荐）
+   conda clean -t  # 清理.tar.bz2格式的包缓存
+   conda clean -all  # 清理所有缓存（包括包和索引）
    
-      conda remove numpy
+   # 查看所有镜像源
+   conda config --show channels
    
-      # 卸载时同时删除依赖它的包（谨慎）
+   # 移除现有镜像源
+   conda config --remove channels https://mirrors.ustc.edu.cn/anaconda/cloud/conda-forge/
    
-      conda remove numpy --force
+   # 添加清华镜像源
+   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
+   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+   conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
    
-      # 清理缓存
+   # 设置搜索时显示通道地址
+   conda config --set show_channel_urls yes
    
-      conda clean -p  # 清理未使用的包（推荐）
-      conda clean -t  # 清理.tar.bz2格式的包缓存
-      conda clean -all  # 清理所有缓存（包括包和索引）
+   # 恢复默认源
+   conda config --remove-key channels
+      
+   # 临时使用清华conda-forge源安装某个包
+   conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/ 包名
    
-   
-      # 查看所有镜像源
-   
-      conda config --show channels
-   
-      # 移除现有镜像源
-   
-      conda config --remove channels https://mirrors.ustc.edu.cn/anaconda/cloud/conda-forge/
-   
-      # 添加清华镜像源
-   
-      conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
-      conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
-      conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
-   
-      # 设置搜索时显示通道地址
-   
-      conda config --set show_channel_urls yes
-   
-      # 恢复默认源
-   
-      conda config --remove-key channels
-   
-      # 临时使用清华conda-forge源安装某个包
-   
-      conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/ 包名
-   
-      # 也可以同时指定多个临时源（优先级从左到右）
-   
-      conda install -c 源地址1 -c 源地址2 包名
+   # 也可以同时指定多个临时源（优先级从左到右）
+   conda install -c 源地址1 -c 源地址2 包名
    ~~~
 
 ## Poetry

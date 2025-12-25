@@ -3,6 +3,12 @@
 ## 基本概念
 
 1. 定义：AI，即人工智能，是一种模拟人类智能过程的技术。它包括学习（获取信息并规则以使用信息）、推理（使用规则来达到近似或确定的结论）和自我修正。
+   * 让计算机模拟人脑，使计算机可以像人类一样理性的思考和行动。
+   * 人工智能之父：约翰·麦卡锡
+   * AI发展三要素：数据、算法、算力三要素相互作用
+     * CPU：主要适合I\0密集型的任务
+     * GPU：主要适合计算密集型任务
+     * TPU：专门针对大型网络训练而设计的一款处理器
 2. 应用领域
    * 专家系统
    * 自然语言处理
@@ -15,8 +21,10 @@
 
 1. 四次浪潮
    * 符号主义：以符号处理为基础，旨在模拟人类的思维过程
-   * 机器学习与神经网络：
+   * 机器学习与神经网络
+     * 1997年，BM 深蓝战胜卡斯帕罗夫(人工智能第二次浪潮)
    * 深度学习：可以处理非结构化复杂数据
+     * 2016年，Google AlphaGO 战胜李世石(人工智能第三次浪潮)
    * GPT&大型预训练模型
 2. 机器学习
    * 机器学习是人工智能领域的一个核心分支，通过从数据中学习模式和规律，使计算机能够进行预测和决策。
@@ -31,6 +39,8 @@
    * 大模型是指具有大量参数和强大计算能力的人工智能模型，能够处理和分析大规模数据集。
    * 大模型技术中出现的技术突破包括attention机制和transformer框架，提高了模型的学习效率和能力。
    * 大模型在生成式AI中的应用场景包括文本生成、图像生成和视频制作等，推动了人工智能在娱乐艺术和媒体行业中的应用。
+
+**机器学习是实现人工智能的一种途径，深度学习是机器学习的一种方法。**
 
 ## 数学基础
 
@@ -56,309 +66,7 @@ Github：https://github.com/huggingface/transformers
 
 # 机器学习
 
-参考：
-
-* https://www.bilibili.com/video/BV1BYe4z5E9z/?vd_source=fabefd3fabfadb9324761989b55c26ea
-
-## 概述
-
-1. 机器学习
-
-   * 从数据中自动分析获取模型，并利用模型对未知数据进行预测。
-   * 数据集构成
-     * 特征值+目标值
-     * 每一组数据称为一组样本
-     * 有些数据集可以没有目标值
-
-   ![](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202501042059353.png)
-
-2. 算法分类
-
-   * 监督（supervised learning）学习（预测）： 输入数据**有特征有标签**，即有标准答案
-     * 分类问题（目标值为类别）：k-近邻算法、贝叶斯分类、决策树与随机森林、逻辑回归
-     * 回归问题（目标值为连续性数据）： 线性回归、岭回归
-   * 无监督（unsupervised learning）学习）：输入数据**有特征无标签**，即无标准答案
-     * 聚类：k-means
-
-3. 开发流程
-
-   * 获取数据
-   * 数据处理
-   * 特征工程
-   * 机器学习算法训练 -> 得到模型
-   * 模型评估
-   * 应用
-
-4. 常用库&框架
-
-   * scikit-learn
-   * pytorch
-   * tensorflow
-   * caff2
-   * chainer
-
-## 数据集
-
-1. 数据集划分
-   * **训练数据集**： 用于训练，构建模型
-   * **测试数据集**：用于评估模型模型
-2. 常用数据集
-   * kaggle：https://www.kaggle.com/datasets
-   * UCI数据集：https://archive.ics.uci.edu/
-   * scikit-learn
-
-## 特征工程
-
-1. 简介：**使用专业背景知识和技巧处理数据**，使特征能在机器学习算法上发挥更好的作用。
-2. 特征抽取：**将任意数据（如文本、图像）转换为可用于机器学习的数字特征**
-   * 特征值化是为了计算机更好理解数据
-   * 字典特征提取（特征离散化）
-   * 文本特征提取
-   * 图像特征提取
-3. 特征预处理：通过一些转换函数将特征数据转换成更加适合算法模型的特征数据过程。
-   * 归一化、标准化
-   * 归一化和统一化的意义在于量纲统一
-4. 特征降维
-   * 特征选择：数据中包含冗余或相关变量，旨在从原有特征中找出主要特征。
-     * 过滤式（Filter）：主要探究特征本身特点、特征与特征和目标值之间关联
-       * 方差选择法：低方差特征过滤
-       * 相关系数
-     * 嵌入式（Embedded）：算法自动选择特征
-       * 决策树：信息熵、信息增益
-       * 正则化：L1、L2
-       * 深度学习：卷积
-
-## 工具&库
-
-### Scikit-learn
-
-#### 简介
-
-* 一个用于 Python 编程语言的开源机器学习库
-* 提供了一套高效的工具，用于数据挖掘、数据分析和机器学习应用的开发
-* 主要通过简单易用的接口，封装了各种常见的机器学习算法，方便用户进行模型训练和预测
-* 提供了大量的经典机器学习算法，包括但不限于：
-  - 分类算法：如支持向量机 (SVM)、k 最近邻 (k-NN)、决策树、随机森林、逻辑回归等。
-  - 回归算法：如线性回归、岭回归、Lasso回归等。
-  - 聚类算法：如 K-means、DBSCAN、层次聚类等。
-  - 降维算法：如主成分分析 (PCA)、线性判别分析 (LDA) 等。
-  - 模型选择：如交叉验证、网格搜索等。
-
-#### 数据集获取与使用
-
-`sklearn.datasets` 提供了多种数据集加载方法，包括经典数据集、生成的假数据集和在线数据集等。通过 `sklearn.datasets` 模块可以直接加载这些数据集，返回的是一个 `Bunch` 对象，类似于一个字典，包含了特征、目标标签等数据。
-
-常用内置数据集：
-
-- `load_iris()`：鸢尾花数据集（常用于分类）
-- `load_digits()`：手写数字数据集（常用于分类）
-- `load_boston()`：波士顿房价数据集（常用于回归）
-- `load_wine()`：红酒数据集（常用于分类）
-- `load_breast_cancer()`：乳腺癌数据集（常用于分类）
-
-常用生成数据集：
-
-- `make_classification()`：生成分类数据集
-- `make_regression()`：生成回归数据集
-- `make_blobs()`：生成聚类数据集
-- `make_moons()`：生成月亮形状的分类数据集
-- `make_circles()`：生成圆形的分类数据集
-
-常用在线数据集：
-
-- `fetch_20newsgroups()`：20个新闻组数据集（文本分类）
-- `fetch_openml()`：从 OpenML 加载任意数据集（支持各种数据集）
-
-~~~python
-"""
-加载内置数据集
-"""
-from sklearn.datasets import load_iris, load_digits, load_boston
-
-# 加载Iris数据集
-iris = load_iris()
-print(iris.keys())  # 查看数据集包含的字段
-print(iris['data'].shape)  # 特征数据的形状
-print(iris['target'].shape)  # 标签数据的形状
-
-# 加载Digits数据集
-digits = load_digits()
-print(digits['data'].shape)  # 特征数据的形状
-print(digits['target'].shape)  # 标签数据的形状
-
-# 加载Boston房价数据集
-boston = load_boston()
-print(boston['data'].shape)  # 特征数据的形状
-print(boston['target'].shape)  # 标签数据的形状
-~~~
-
-#### 特征提取&预处理
-
-特征提取是将原始数据转换为适用于机器学习算法的格式的过程。常见的特征提取技术包括从文本、图像等非结构化数据中提取特征。Scikit-learn 提供了多种工具来进行特征提取，特征提取的方法可以根据数据的类型选择：
-
-- 对于**文本数据**，常用的特征提取方法包括 `CountVectorizer` 和 `TfidfVectorizer`。
-- 对于**图像数据**，可以使用 `extract_patches_2d` 提取图像块作为特征。
-- 对于**数值数据**，可以使用标准化（`StandardScaler`）或归一化（`MinMaxScaler`）等方法来处理数据。
-
-##### 字典特征提取
-
-`sklearn` 中的 `DictVectorizer` 类专门用于将字典数据转换为稀疏矩阵格式。每个字典的键值对将被转化为特征的列，而字典的值则是该特征的值。该方法适用于处理每个样本包含不同键的情况，常见于处理类别数据。
-
-~~~python
-from sklearn.feature_extraction import DictVectorizer
-
-# 示例字典数据
-data = [
-    {'color': 'red', 'price': 100},
-    {'color': 'blue', 'price': 150},
-    {'color': 'green', 'price': 200}
-]
-
-# 初始化 DictVectorizer
-vectorizer = DictVectorizer(sparse=False)
-
-# 将字典数据转换为特征矩阵
-X = vectorizer.fit_transform(data)
-
-print(X)
-print(vectorizer.get_feature_names_out())
-
-~~~
-
-##### 文本特征提取
-
-在文本处理中，通常我们需要将文本数据转换为数值特征，常见的做法是使用 `CountVectorizer` 和 `TfidfVectorizer`。这两种方法是最常用的文本特征提取方法。
-
-`CountVectorizer`（词频向量化）将文本数据转换为词频矩阵（Term Frequency Matrix），每一行代表一个文档，每一列代表一个词（单词），每个单元格的值是该词在该文档中的出现频率。
-
-```python
-from sklearn.feature_extraction.text import CountVectorizer
-
-# 示例文本数据
-documents = [
-    "I love programming in Python",
-    "Python is a great programming language",
-    "I love data science and machine learning"
-]
-
-# 创建 CountVectorizer 对象
-vectorizer = CountVectorizer()
-
-# 转换文本为词频矩阵，拟合模型，然后将文本数据转换为词频矩阵
-X = vectorizer.fit_transform(documents)
-
-# 查看词汇表（特征名），获取词汇表中包含的所有词汇
-print("Feature names:", vectorizer.get_feature_names_out())
-
-# 输出转换后的词频矩阵
-print("Feature matrix:\n", X.toarray())
-```
-
-`TfidfVectorizer`（TF-IDF 向量化） 使用 TF-IDF（Term Frequency-Inverse Document Frequency）方法来表示文本数据。与词频矩阵不同，TF-IDF 考虑了单词在文档集中的重要性，通过降低常见词汇的权重来提高稀有但有意义的词的权重，**适合用于分类**。`TfidfVectorizer` 会自动计算每个单词的 TF-IDF 值，**用来衡量每个单词在文档中的重要性**。
-
-词频（TF）：某一个给定词语在该文件中出现的频率。
-
-逆向文档频率（IDF）：常见的计算 IDF 的公式是
-$$
-IDF = log\frac{N}{DF} 
-$$
-，其中`N`是文档的总数，`DF`是包含特定词汇的文档的数量。
-
-```python
-from sklearn.feature_extraction.text import TfidfVectorizer
-
-# 创建 TfidfVectorizer 对象
-tfidf_vectorizer = TfidfVectorizer()
-
-# 转换文本为TF-IDF矩阵
-X_tfidf = tfidf_vectorizer.fit_transform(documents)
-
-# 查看词汇表（特征名）
-print("Feature names:", tfidf_vectorizer.get_feature_names_out())
-
-# 输出转换后的TF-IDF矩阵
-print("TF-IDF matrix:\n", X_tfidf.toarray())
-```
-
-`TfidfTransformer` 是另一种文本特征提取工具，它将词频矩阵（如通过 `CountVectorizer` 获得的矩阵）转换为 TF-IDF 矩阵。
-
-```python
-from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
-
-# 创建 CountVectorizer 和 TfidfTransformer 对象
-count_vectorizer = CountVectorizer()
-tfidf_transformer = TfidfTransformer()
-
-# 转换文本数据为词频矩阵
-count_matrix = count_vectorizer.fit_transform(documents)
-
-# 将词频矩阵转换为 TF-IDF 矩阵
-tfidf_matrix = tfidf_transformer.fit_transform(count_matrix)
-
-# 查看转换后的 TF-IDF 矩阵
-print("TF-IDF matrix:\n", tfidf_matrix.toarray())
-```
-
-##### 图像特征提取
-
-Scikit-learn 提供了 `sklearn.feature_extraction.image` 模块来从图像中提取特征。常见的任务是将图像转换为固定大小的特征矩阵，用于机器学习模型。
-
-`extract_patches_2d` 可以从图像中提取固定大小的图像块。
-
-```python
-from sklearn.feature_extraction.image import extract_patches_2d
-from skimage import data
-
-# 加载示例图像（可以是灰度图像）
-image = data.astronaut()
-
-# 提取 5x5 的图像块
-patches = extract_patches_2d(image, patch_size=(5, 5))
-
-# 查看提取到的图像块的形状
-print("Number of patches:", patches.shape[0])
-print("Shape of each patch:", patches.shape[1:])
-```
-
-##### 数值特征提取
-
-对于传统的结构化数据，通常我们会使用一些方法对数值特征进行标准化、归一化、缩放等处理，以便更好地适应机器学习模型。Scikit-learn 提供了多种预处理工具来进行特征提取。
-
-`StandardScaler`（特征缩放） 是一种常用的特征缩放方法，会根据训练集的均值和标准差对数据进行标准化处理，使得每个特征的均值为 0，方差为 1。它通过去除均值并缩放到单位方差来标准化特征。
-
-```python
-from sklearn.preprocessing import StandardScaler
-import numpy as np
-
-# 示例数据
-X = np.array([[1, 2], [3, 4], [5, 6]])
-
-# 创建 StandardScaler 对象
-scaler = StandardScaler()
-
-# 拟合并转换数据
-X_scaled = scaler.fit_transform(X)
-
-# 查看标准化后的数据
-print("Scaled features:\n", X_scaled)
-```
-
-`MinMaxScaler`（特征归一化） 将特征缩放到指定的最小值和最大值（通常是 [0, 1] 之间），适用于需要特征按比例缩放的情况。
-
-```python
-from sklearn.preprocessing import MinMaxScaler
-
-# 创建 MinMaxScaler 对象
-scaler = MinMaxScaler()
-
-# 拟合并转换数据
-X_normalized = scaler.fit_transform(X)
-
-# 查看归一化后的数据
-print("Normalized features:\n", X_normalized)
-```
-
-#### 特征选择
+> 具体见：[机器学习](./机器学习.md)
 
 # 深度学习
 
@@ -448,10 +156,15 @@ graph TD
     E --> H[领域模型微调]
 ~~~
 
+## 站点|社区
+
+* [Datawhale-学用AI，从此开始](https://www.datawhale.cn/)
+
 ## 路线
 
 * https://developer.aliyun.com/learning/roadmap/ai
 * https://www.bilibili.com/opus/367926006888018872?from=articleDetail
+* [2025黑马程序员AI大模型学习路线图 - 哔哩哔哩](https://www.bilibili.com/opus/1129722427782201345/?from=readlist)
 
 三大阶段：
 
