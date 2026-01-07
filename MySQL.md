@@ -43,6 +43,10 @@
 4. 数据模型
 
    * 二维表
+   
+5. 启动项与系统变量
+
+6. 字符集与排序规则
 
 ## SQL语句
 
@@ -878,6 +882,23 @@ InnoDB提供四种行格式，分别为：Redundant，Compact，Dynamic，Compre
     * 记录头信息包含`delete_mask`， `next_record`，`record_type`等
   * 记录真实数据：row_id、trx_id、roll_ptr、具体列值（列1-列n）
 * Dynamic和Compressed均为紧凑的行格式，自MySQL5.7后，为默认行存储格式。
+
+#### 页（Page）
+
+1. 页类型
+2. 索引页
+   * 基本组成部分
+     * 文件头
+     * 页面头
+     * infinum+supernum（页最小最大记录）
+     * 用户记录
+       * 被划分为若干分组，每个分组最大记录在页中的偏移值，记录在页目录中被称为槽
+     * 空闲空间
+     * 页目录
+     * 文件尾部
+   * 页内按主键查找记录流程
+     * 通过二分法确定记录所在分组对应的槽，并找到该槽所在分组中主键值最小记录
+     * 通过记录的记录头中的next_record属性遍历该槽所在组中的各个记录。
 
 ## <a id= "lock">锁</a>
 
@@ -2613,6 +2634,8 @@ UPDATE my_table SET json_column = JSON_REMOVE(json_column, "$.key") WHERE id = 1
 	| TRUNCATE TABLE | 快   | 否     | 是       | 差       | 少     | 彻底清空表数据，追求性能优先  |
 	| DELETE FROM    | 慢   | 是     | 否       | 好       | 多     | 需要事务、触发器或记录 binlog |
 	| DROP + CREATE  | 中等 | 否     | 是       | 差       | 多     | 需重建表结构（含清空数据）    |
+	
+5. 如何为大表新增字段？
 ## 参考资料
 
 书籍：
