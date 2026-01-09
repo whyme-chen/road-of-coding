@@ -419,7 +419,9 @@ graph TD
 
 * [Datawhale-学用AI，从此开始](https://www.datawhale.cn/)
 * [Hugging Face – The AI community building the future.](https://huggingface.co/)
-  * [Gradio Spaces](https://huggingface.co/docs/hub/en/spaces-sdks-gradio)
+  * [Hugging Face - 文档 - Hugging Face 文档](https://hugging-face.cn/docs)
+  * [Hub 上的 Git 操作不再支持使用密码验证](https://huggingface.co/blog/zh/password-git-deprecation)
+* [机器之心SOTA！模型](https://sota.jiqizhixin.com/)
 
 ## 路线
 
