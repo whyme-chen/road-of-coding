@@ -421,6 +421,7 @@ graph TD
 * [Hugging Face – The AI community building the future.](https://huggingface.co/)
   * [Hugging Face - 文档 - Hugging Face 文档](https://hugging-face.cn/docs)
   * [Hub 上的 Git 操作不再支持使用密码验证](https://huggingface.co/blog/zh/password-git-deprecation)
+  * 镜像：https://hf-mirror.com
 * [机器之心SOTA！模型](https://sota.jiqizhixin.com/)
 
 ## 路线
