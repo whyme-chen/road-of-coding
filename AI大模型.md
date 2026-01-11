@@ -768,40 +768,49 @@ Github：https://github.com/huggingface/transformers
      - 页面快速搭建：可使用Streamlit和[Gradio Spaces](https://huggingface.co/docs/hub/en/spaces-sdks-gradio)
    - 本地部署：适合隐私敏感、高并发场景，需硬件支持
      - 工具：个人私有化部署可使用[ollama](#Ollama)（简单易用，支持 Windows/Mac/Linux）和[LM Studio](#LM Studio)（UI 友好）。
-     
      - 硬件要求（参考 Qwen2）：7B 模型推理需 16.7GB 显存，72B 模型需 143GB 显存
-     
-     - 模型格式转换
-     
-       - llama.cpp工具
-       - 在线转换
-         - **Hugging Face Spaces**: 搜索 "GGUF converter"
-         - **LocalAI Converter**: 网页版转换工具
-     
-       ~~~bash
-       # 1. 克隆 llama.cpp 仓库
-       git clone https://github.com/ggerganov/llama.cpp
-       cd llama.cpp
-       
-       # 2. 编译
-       make
-       
-       # 3. 转换模型（以PyTorch格式为例）
-       python convert.py --outfile ./models/output.gguf --outtype q4_0 ./huggingface-model/
-       
-       # 常用量化参数：
-       # q4_0 - 4位量化，体积最小，质量稍低
-       # q4_K_M - 4位量化，质量更好
-       # q5_K_M - 5位量化，平衡体积和质量
-       # q8_0 - 8位量化，接近原版质量
-       ~~~
+
+2. 格式转化
+
+   - [llama.cpp]([ggml-org/llama.cpp: LLM inference in C/C++](https://github.com/ggml-org/llama.cpp))工具
+   - 在线转换
+     - **Hugging Face Spaces**: 搜索 "GGUF converter"
+     - **LocalAI Converter**: 网页版转换工具
+
+   ~~~bash
+   # 1. 克隆 llama.cpp 仓库
+   git clone https://github.com/ggerganov/llama.cpp
+   cd llama.cpp
    
-2. 应用场景（能力版图）
+   # 2. 编译
+   # make
+   # llama.cpp 已废弃传统 Makefile 构建方式，全面切换为 CMake 构建系统，
+   cmake --version
+   sudo apt update && sudo apt install -y cmake
+   # 在 llama.cpp 根目录下创建 build 文件夹（用于存放构建产物）
+   mkdir -p build && cd build
+   # 核心配置命令，../ 指向 llama.cpp 根目录（CMakeLists.txt 所在路径）
+   cmake ..
+   # 可选：若需要启用额外功能（如 CUDA 加速、BLAS 支持），可添加配置参数，例如（启用 CUDA）：
+   cmake -DLLAMA_CUDA=ON ..
+   
+   # 3. 转换模型（以PyTorch格式为例）
+   python convert.py --outfile ./models/output.gguf --outtype q4_0 ./huggingface-model/
+   
+   # 常用量化参数：
+   # q4_0 - 4位量化，体积最小，质量稍低
+   # q4_K_M - 4位量化，质量更好
+   # q5_K_M - 5位量化，平衡体积和质量
+   # q8_0 - 8位量化，接近原版质量
+   ~~~
+
+3. 应用场景（能力版图）
+
    * 基础层：文本生成（文案、代码）、理解（分类、摘要）、翻译、问答
    * 进阶层：数学推理（GSM8K 数据集）、逻辑推理（思维链）、工具调用（API、办公软件）
    * 前沿层：多模态交互（图文问答）、智能体（自主完成复杂任务，如数据分析 + 报告生成）
-   
-3. 私有化部署的意义
+
+4. 私有化部署的意义
 
    在本地私有化部署大模型很大程度受限硬件资源，易产生 “质量不如公有大模型” 的感受，同时也会困惑 “私有化部署的安全性到底体现在哪“？
 
