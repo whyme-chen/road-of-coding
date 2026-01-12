@@ -183,6 +183,40 @@
 
 * [Windows 批处理(cmd/bat)常用命令教程 - xpwi - 博客园](https://www.cnblogs.com/xpwi/p/9626959.html)
 
+# PowerShell
+
+文档：https://learn.microsoft.com/zh-cn/powershell/?view=powershell-7.5
+
+1. 概念
+
+   * 注意`PowerShell`和`Windows PowerShell`的区别
+
+2. 语法规则
+
+   * **行继续符**Microsoft Learn：多行命令换行需用反引号```，且```必须是行尾最后一个字符，不能有空格。这和你之前遇到的`\`截断问题相关，切记不要用 Linux 的`\`。
+   * **变量与输出**：变量用`$`定义，如`$name = "PowerShell"`；用`Write-Output $name`输出变量内容，也可直接输入变量名查看。
+   * **管道操作**：用`|`将前一个命令的输出作为后一个命令的输入，高效处理数据。例如`Get-Process | Sort-Object CPU -Descending`，可查看按 CPU 占用降序排列的进程。
+
+3. 常用命令
+
+   PowerShell 的命令叫 cmdlet，遵循 “动词 - 名词” 格式，以下是按场景分类的常用命令，部分兼容 CMD 命令
+
+   | 场景     | 命令                                                         | 功能说明                                     |
+   | -------- | ------------------------------------------------------------ | -------------------------------------------- |
+   | 系统信息 | `Get-ComputerInfo`                                           | 查看主机完整信息（系统版本、硬件等）         |
+   |          | `Get-Uptime`                                                 | 查看系统运行时长                             |
+   | 文件目录 | `Get-ChildItem`（别名`ls`）                                  | 列出当前目录文件，加`-Recurse`递归查看子目录 |
+   |          | `Copy-Item 源路径 目标路径`                                  | 复制文件 / 文件夹                            |
+   |          | `Remove-Item 路径`                                           | 删除文件 / 文件夹                            |
+   | 进程服务 | `Get-Process`                                                | 查看所有运行进程                             |
+   |          | `Stop-Process -Name notepad`                                 | 结束记事本进程                               |
+   |          | `Get-Service`                                                | 查看系统所有服务                             |
+   | 网络操作 | `Test-Connection www.baidu.com`                              | 类似 ping，测试网络连通性                    |
+   |          | `Get-NetIPAddress`                                           | 查看本机 IP 地址等网络配置                   |
+   |          | `Resolve-DnsName www.baidu.com`                              | DNS 解析查询                                 |
+   | 用户管理 | `Get-LocalUser`                                              | 查看本地所有用户                             |
+   |          | `New-LocalUser -Name user1 -Password (Read-Host -AsSecureString)` | 创建本地用户，输入密码时会隐藏               |
+
 # 参考资料
 
 文档：
