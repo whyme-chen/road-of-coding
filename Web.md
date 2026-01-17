@@ -1,15 +1,89 @@
+# 概述
+
 前端&后端相关技术栈概述：
 
 |                      | 前端                      | 后端               |
 | -------------------- | ------------------------- | ------------------ |
 | 环境                 | ES6+...                   | JDK8,11,17...      |
-| 依赖管理             | npm                       | Maven              |
+| 依赖管理             | npm，yarn，pnpm           | Maven              |
 | 项目构建             | Vite，Webpack             | Maven              |
 | 快速开发框架         | Vue3，Angular, React      | Spirng，Springboot |
 | 页面跳转（路由管理） | Vue-Router                | SpringMVC          |
 | 数据共享             | Pinia                     | Redis              |
 | 页面布局框架         | Ant-Design-Vue，ElementUI |                    |
 | 前后端交互           | ajax（axios）,Json        | ajax（axios）,Json |
+
+## 项目结构
+
+1. `package.json`：项目的「说明书」+「配置文件」
+
+   你可以把它理解为后端项目中的 `pom.xml`（Maven）或 `build.gradle`（Gradle），是前端项目的**核心配置文件，不可或缺**，主要承担以下功能：
+
+   - 记录项目基本信息：项目名称、版本、作者、描述等
+   - 声明项目依赖：运行时依赖（如 Vue、VuePress 核心）、开发时依赖（如打包工具、代码检查工具），对应后端的「业务依赖」和「构建依赖」
+   - 定义脚本命令：简化项目操作（如启动开发服务器、构建静态网站、部署），无需记忆复杂的命令行参数
+   - 配置项目其他属性：如入口文件、兼容环境、自定义配置（如 VuePress 配置关联
+
+   简单示例（VuePress 项目必备片段）：
+
+   ```json
+   {
+     "name": "my-vuepress-site", // 项目名称
+     "version": "1.0.0", // 项目版本
+     "description": "使用 VuePress 搭建的个人文档网站", // 项目描述
+     "scripts": { // 自定义脚本命令（核心，后续常用）
+       "docs:dev": "vuepress dev docs", // 启动本地开发服务器（预览网站）
+       "docs:build": "vuepress build docs" // 构建静态网站（生成可部署的文件）
+     },
+     "dependencies": { // 运行时依赖（项目运行必须）
+       "vuepress": "^2.0.0",
+       "vue": "^3.3.4"
+     },
+     "devDependencies": { // 开发时依赖（仅开发/构建阶段使用，生产环境无需）
+       "sass": "^1.69.5"
+     }
+   }
+   ```
+
+2. `node_modules`：项目的「依赖库仓库」
+
+   对应后端项目中的 `maven仓库（.m2/repository）`，是存放项目所有依赖包的目录：
+
+   * 通过 `npm/pnpm/yarn` 安装依赖时，工具会自动下载对应的包（及其依赖的子包），并存储到 `node_modules` 目录中
+   * 项目运行时（如启动 VuePress 开发服务器），会从 `node_modules` 中加载所需的依赖模块（如 Vue、VuePress 核心代码）
+   * 该目录**体积通常较大**（包含大量嵌套依赖），**无需手动修改、编辑或提交到版本控制（如 Git）**，通常会在 `.gitignore` 中忽略它
+   * 补充：前端有个「锁文件」（如 `package-lock.json`、`pnpm-lock.yaml`、`yarn.lock`），对应后端的「依赖锁定」，用于固定依赖包的版本，保证不同环境安装的依赖版本一致，避免「本地能跑，线上报错」的问题。
+
+## 包依赖管理器：npm、yarn、pnpm
+
+这三个工具的核心作用和后端的 Maven/Gradle 一致：**统一管理项目依赖（下载、安装、更新、卸载），简化项目构建流程**，三者是「同类工具，不同实现」，选择其一即可满足 VuePress 搭建需求。
+
+三者的核心共性
+
+- 都能读取 `package.json` 中的依赖声明，自动下载依赖到 `node_modules`
+- 都能执行 `package.json` 中 `scripts` 定义的命令（如 `npm run docs:dev`）
+- 都支持锁文件，保证依赖版本一致性
+- 核心命令高度相似，切换成本低
+
+三者的简单区别（了解即可，推荐优先用 pnpm）
+
+| 工具 |                     简介                      |                             优势                             |                            劣势                             |
+| :--: | :-------------------------------------------: | :----------------------------------------------------------: | :---------------------------------------------------------: |
+| npm  | Node.js 自带（安装 Node 后默认拥有），最基础  |              无需额外安装、生态最成熟、文档最全              | 依赖安装速度较慢、`node_modules` 嵌套复杂、容易出现依赖冗余 |
+| yarn |    Facebook 推出，解决早期 npm 的诸多问题     |               安装速度比 npm 快、锁文件更稳定                |        需额外安装、后期更新迭代放缓、冗余问题仍存在         |
+| pnpm | 新一代包管理器，采用「硬链接 + 符号链接」机制 | 安装速度最快、磁盘占用最少（无冗余）、`node_modules` 结构清晰 |   需额外安装、部分老旧项目兼容性略差（VuePress 完全兼容）   |
+
+必备核心命令（以 npm 为例，pnpm/yarn 仅需替换前缀）
+
+|                 功能需求                 |           npm 命令            |       pnpm 命令        |       yarn 命令        |
+| :--------------------------------------: | :---------------------------: | :--------------------: | :--------------------: |
+|     初始化项目（生成 package.json）      |         `npm init -y`         |     `pnpm init -y`     |     `yarn init -y`     |
+|   安装指定依赖（保存到 dependencies）    |    `npm install vuepress`     |  `pnpm add vuepress`   |  `yarn add vuepress`   |
+|  安装开发依赖（保存到 devDependencies）  | `npm install sass --save-dev` |   `pnpm add sass -D`   | `yarn add sass --dev`  |
+| 执行 package.json 中的脚本（如启动开发） |      `npm run docs:dev`       |  `pnpm run docs:dev`   |    `yarn docs:dev`     |
+|                 卸载依赖                 |   `npm uninstall vuepress`    | `pnpm remove vuepress` | `yarn remove vuepress` |
+
+> 提示：安装 Node.js 后，npm 会自动附带，可通过 `npm -v` 验证是否安装成功；pnpm 需额外安装：`npm install -g pnpm`。
 
 # HTML
 
@@ -664,11 +738,67 @@ html使用<!---->表示注释
 
 5. 内边距（padding）
 
-## 浏览器调试工具（google）
+# SCSS
+
+1. 简介
+
+   * CSS 是用于控制网页样式（布局、颜色、字体等）的标记语言，但原生 CSS 存在「无变量、无嵌套、无函数」等痛点，编写复杂样式时效率低下。
+   * SCSS（Sassy CSS）是 CSS 的**预处理器（增强版）**，也可以理解为「CSS 模板语言」，它在原生 CSS 的基础上增加了变量、嵌套、混合、函数等高级特性，让样式编写更高效、更易维护。
+
+2. 核心优势
+
+   * **变量**：可定义重复使用的样式值（如主题色、字体大小），便于统一修改和维护（类似后端的常量）
+   * **嵌套**：支持选择器嵌套，贴合 HTML 结构，代码更清晰，减少冗余
+   * **向下兼容**：SCSS 代码最终会被编译为原生 CSS 代码，所有浏览器都能支持
+
+3. 简单示例
+
+   ```scss
+   // SCSS 代码（带变量和嵌套）
+   $primary-color: #1e88e5; // 定义变量：主题色
+   $font-size: 16px; // 定义变量：默认字体大小
+   
+   // 嵌套选择器（贴合 HTML 结构）
+   .page {
+     font-size: $font-size;
+     
+     .title {
+       color: $primary-color;
+       font-weight: bold;
+     }
+     
+     .content {
+       margin-top: 20px;
+       color: #333;
+     }
+   }
+   ```
+
+   编译后的原生 CSS 代码（自动生成，无需手动编写）：
+
+   ```css
+   .page {
+     font-size: 16px;
+   }
+   
+   .page .title {
+     color: #1e88e5;
+     font-weight: bold;
+   }
+   
+   .page .content {
+     margin-top: 20px;
+     color: #333;
+   }
+   ```
 
 # JavaScript
 
 权威网站：https://developer.mozilla.org/zh-CN/
+
+参考：
+
+* https://blog.csdn.net/Augenstern_QXL/article/details/119249534
 
 ## JavaScript概述
 
@@ -681,10 +811,10 @@ html使用<!---->表示注释
 2. JavaScript功能/作用：
    
    * 页面特效
-* 表单验证
+   * 表单验证
    * 数据交互
    * 服务器端编程（nodejs）
-   
+
 3. 语言特征
 
    没有访问系统文件的权限
@@ -1722,9 +1852,7 @@ DOM是将标记型文档中所有内容（标签、文本、属性）都封装�
 
 ## ECMAScript（ES6-ES11）
 
-ES全称EcmaScript，是脚本语言的规范，JavaScript是EcmaScript的一种实现。
-
-核心知识点：
+ES全称EcmaScript，是脚本语言的规范，JavaScript是EcmaScript的一种实现。核心知识点：
 
 * let，const关键字
 * 解构
@@ -1768,15 +1896,129 @@ ES全称EcmaScript，是脚本语言的规范，JavaScript是EcmaScript的一种
 
 8. 模块化
 
-## 知识点总结
+   `import` 和 `export` 关键字， ESM 实现模块导入导出的核心语法，是原生 ESM 的基础，所有模块化交互都通过这两个关键字完成。
 
-参看资料：https://blog.csdn.net/Augenstern_QXL/article/details/119249534
+   `export`：模块对外暴露内容
 
-## 第三方库
+   - 命名导出：可暴露多个变量、函数、类，导入时需与导出名称对应（可通过 `as`重命名）
 
-数据可视化库D3：https://d3js.org/
+     ```javascript
+     // 模块 file1.js
+     export const name = "ESM 原生模块";
+     export function sayHello() {
+       return `Hello ${name}`;
+     }
+     // 也可统一导出（效果相同）
+     const version = "ES6+";
+     export { version as moduleVersion }; // 重命名导出
+     ```
 
-数据可视化库echarts：
+   - 默认导出：每个模块只能有一个默认导出，导入时可自定义名称，无需大括号
+
+     ```javascript
+     // 模块 file2.js
+     export default class ModuleManager {
+       constructor() {
+         this.type = "ESM";
+       }
+     }
+     ```
+
+   `import`：导入其他模块暴露的内容
+
+   - 导入命名导出：需使用大括号，可重命名
+
+     ```java
+     import { name, sayHello, moduleVersion as ver } from "./file1.js";
+     ```
+
+   - 导入默认导出：直接自定义名称，无需大括号
+
+     ```javascript
+     import MyManager from "./file2.js"; // 自定义名称 MyManager
+     ```
+
+   - 整体导入：将整个模块作为一个对象导入，所有导出内容作为对象属性
+
+     ```javascript
+     import * as file1Module from "./file1.js";
+     console.log(file1Module.name); // 访问命名导出的内容
+     ```
+
+   - 路径要求：必须是完整 / 合法的模块路径（模块说明符），不支持裸路径（如 `import _ from "lodash"`）和省略后缀的相对路径（如 `import from "./file`
+
+     ~~~javascript
+     import MyManager from "./file2.js"; // 合法
+     import { version } from "../utils/tool.js"; // 合法
+     
+     // Node.js 环境中对 ESM 路径的要求略有放宽，但浏览器端严格遵循上述规则，裸路径通常需要借助打包工具（Webpack、Vite）处理。
+     ~~~
+
+   **ESM 模块内部会自动启用严格模式**，无需手动添加 "use strict"; 声明，严格模式会限制一些不规范的 JS 语法，减少错误：
+
+   * 禁止未声明的变量赋值
+   * 禁止删除不可配置的属性
+   * 禁止函数参数重名
+   * 不允许 with 语句等
+
+   每个 ESM 模块都有**独立的、隔离的模块作用域**，不同于传统脚本（`<script>` 无 `type="module"` 时）的全局作用域：
+
+   * 模块内部声明的变量、函数、类等，默认仅在模块内部可访问，不会污染全局作用域
+
+   * 只有通过 `export` 暴露的内容，才能被其他模块通过 `import` 访问
+
+   * 示例对比：
+
+     ~~~javascript
+     <!-- 传统脚本：污染全局作用域 -->
+     <script>
+       const globalVar = "全局变量"; // 挂载到 window.globalVar
+     </script>
+     
+     <!-- ESM 模块：独立作用域，不污染全局 -->
+     <script type="module">
+       const moduleVar = "模块变量"; // 仅在当前模块内可访问，window 上无该属性
+     </script>
+     ~~~
+
+   **模块只会被解析和执行一次（单例模式）**。无论对同一个 ESM 模块执行多少次 `import`，该模块**只会被浏览器 / 运行时解析、编译和执行一次**，执行结果会被缓存，后续导入直接复用缓存结果，这是 ESM 的单例特性：
+
+   ```javascript
+   // 模块 counter.js
+   let count = 0;
+   export function increment() {
+     count++;
+     return count;
+   }
+   
+   // 模块 main1.js
+   import { increment } from "./counter.js";
+   console.log(increment()); // 输出 1
+   
+   // 模块 main2.js
+   import { increment } from "./counter.js";
+   console.log(increment()); // 输出 2（复用了 counter.js 的缓存，count 保留了上一次的修改）
+   ```
+
+   该特性避免了重复加载和执行模块带来的性能损耗，同时保证了模块内部状态的一致性。
+
+   在 ESM 模块的顶层作用域中，`this` 的值是 `undefined`，这与传统脚本（顶层 `this` 指向 `window`/`global`）有明显区别，也是区分 ESM 模块和传统脚本的标志之一：
+
+   ```javascript
+   <!-- 传统脚本：顶层 this 指向 window -->
+   <script>
+     console.log(this === window); // 输出 true
+   </script>
+   
+   <!-- ESM 模块：顶层 this 指向 undefined -->
+   <script type="module">
+     console.log(this); // 输出 undefined
+   </script>
+   ```
+
+# TypeScript
+
+具体参考：[TypeScript](./TypeScript.md)
 
 # BootStrap
 
@@ -2677,12 +2919,50 @@ bootstrap是基于HTML、CSS、javaScript的前端框架。
 
 2. 常用命令
 
-   > * 更新npm
-   >
-   >   ~~~  
-   >   npm install npm@latest -g
-   >   ~~~
-   >
+   ~~~shell
+   npm install npm@latest -g
+   
+   npm install vuepress@latest --save-dev
+   # 说明：
+   # @latest 是一个 dist-tag（分发标签），用于指定要安装的包的特定版本或版本范围。常见标签：
+   # latest - 最新稳定版（默认）
+   # next - 预发布/测试版
+   # beta - Beta测试版
+   # alpha - Alpha测试版
+   # canary - 每日构建版
+   # 
+   # --save-dev: npm 的一个安装标志，指定包的用途，区分依赖类型有助于减小生产环境的包体积，保存到package.json的不同位置
+   // 使用 --save-dev（简写 -D），开发工具（编译、打包、测试等）
+   {
+     "devDependencies": {
+       "vuepress": "^2.0.0-beta.xx"
+     }
+   }
+   
+   // 使用 --save（简写 -S）或不加标志（npm 5+ 默认），生产环境必须的依赖
+   {
+     "dependencies": {
+       "vuepress": "^2.0.0-beta.xx"
+     }
+   }
+   
+   // 使用 --save-optional（简写 -O），可选依赖（安装失败不影响）
+   {
+     "optionalDependencies": {
+       "vuepress": "^2.0.0-beta.xx"
+     }
+   }
+   
+   // 使用--no-save，临时安装，不写入 package.json
+   
+   # 示例：
+   # 安装最新稳定版
+   npm install vuepress
+   # 安装预发布版本（如2.0.0-beta.xx）
+   npm install vuepress@next
+   # 安装特定版本
+   npm install vuepress@1.8.2
+   ~~~
 
 3. package.json文件
 
@@ -2724,12 +3004,10 @@ bootstrap是基于HTML、CSS、javaScript的前端框架。
 
    * 项目搭建
 
-     ![image-20220521130504580](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20220521130504580.png)
-
    * 安装webpack相关包
 
      ~~~ 
-     npm install webpack@5.42.1 webpack-cli@4.7.2 -D
+  npm install webpack@5.42.1 webpack-cli@4.7.2 -D
      ~~~
 * 配置webpack
   
@@ -3909,6 +4187,31 @@ data与el的2种写法：
 
 ## Vue3
 
+# VuePress
+
+官网：[首页 | VuePress](https://vuepress.vuejs.org/zh/)
+
+1. 项目基本结构
+
+   * `docs/` 是 VuePress 的默认文档根目录，所有 Markdown 文档都放在这里
+   * `docs/.vuepress/config.js` 是 VuePress 的核心配置文件，用于配置站点信息、导航、侧边栏等，后续搭建的核心操作就在这里
+   * `docs/README.md` 会被自动作为网站首页，只需在其中编写 Markdown 内容即可
+
+   ~~~
+   my-vuepress-site/ （项目根目录）
+   ├── package.json （项目配置文件，已讲解）
+   ├── package-lock.json （npm 锁文件，自动生成）
+   ├── node_modules/ （依赖仓库，自动生成）
+   └── docs/ （核心！文档目录，所有 Markdown 文档和 VuePress 配置都在这里）
+       ├── .vuepress/ （VuePress 核心配置目录，手动创建）
+       │   ├── config.js （VuePress 主配置文件：站点标题、导航栏、侧边栏等）
+       │   └── styles/ （自定义样式目录，手动创建）
+       │       └── index.scss （自定义 SCSS 样式文件：修改主题色、布局等）
+       ├── README.md （网站首页，自动作为首页展示）
+       └── guide/ （自定义文档目录，手动创建）
+           └── getting-started.md （文档内容，可随意创建多个目录/Markdown 文件）
+   ~~~
+
 # uni-app
 
 官网地址：https://uniapp.dcloud.io/
@@ -4084,9 +4387,11 @@ uni.setStorage({
 
 # 低代码or组件复用
 
-## 开源项目&组件
+1. 常用的开源项目
+   * [数据可视化库D3](https://d3js.org/)
+   * 数据可视化库echarts：
 
-### Element-UI
+## Element-UI
 
 ## Layui
 
@@ -4189,6 +4494,8 @@ layui.use(['layer', 'form'], function(){
 Vue.js 低代码表单组件，基于 Element UI 二次开发而成。
 
 文档地址：http://lovelovewall.com/wti_form_demo/home.html#/Install
+
+# 浏览器调试工具（google）
 
 # Chrome 插件
 
