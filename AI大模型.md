@@ -1184,6 +1184,7 @@ public static void main(String[] args) {
 参考：
 
 * 《Attention is All You Need》
+* [Transformer是什么？2017年那篇“无人问津”的论文，为何成了今天AI爆炸的起点？10分钟速通AI论文天花板《Attention is all you_哔哩哔哩_bilibili](https://www.bilibili.com/video/BV1G4iMBeEWH?spm_id_from=333.788.videopod.sections&vd_source=fabefd3fabfadb9324761989b55c26ea)
 
 1. 核心创新：摒弃 RNN 循环机制，用 “自注意力机制” 全局捕捉上下文依赖
 
