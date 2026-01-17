@@ -619,10 +619,15 @@ Spring程序开发步骤：
 
 > 主要内容为：如何实现将资源配置（以xml配置为例）通过加载，解析，生成BeanDefination并注册到IoC容器中的。
 
+### 容器扩展
+
+1. `BeanPostProcessor`
+2. `BeanFacotoryPostProcessor`
+3. `FactoryBean`
+
 ### Bean生命周期管理
 
 > 主要内容为：如何从IOC容器已有的BeanDefinition信息，实例化出Bean对象，同时利用 Bean 在其存活期间的指定时刻完成一些相关操作。这种时刻可能有很多，但一般情况下，会在 Bean 被初始化后和被销毁前执行一些相关操作。
->
 
 #### **基本流程**
 
@@ -658,6 +663,21 @@ try {
 return exposedObject;
 ```
 ![img](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/spring-bean-lifestyle.png)
+* 实例化（instantiation）：创建 Bean 的**原始对象实例**（内存中分配空间，调用构造方法），此时 Bean 的属性（依赖）还未被填充。
+	* **本质操作**：`new` 一个对象，但对象的成员变量都是默认值（如 `int` 为 0，`Object` 为 `null`）。
+	- **执行时机**：Spring 容器扫描到 Bean 定义后，第一步就是实例化。
+	- **典型触发方式**：
+	    - 调用 Bean 的**无参构造方法**（默认方式）；
+	    - 调用有参构造方法（通过 `constructor-arg` 配置）；
+	    - 通过 `FactoryBean.getObject()` 方法创建（自定义实例化逻辑）。
+* 初始化（initialization）：对实例化后的原始对象进行**填充属性、增强、校验**，最终得到可用的 Bean 实例。
+	* **本质操作**：补全 Bean 的依赖、执行自定义逻辑、完成资源初始化。
+	- **执行流程（按顺序）**：
+	    1. **属性填充**：Spring 容器将配置的依赖（如 `@Autowired` 注入的 Bean、`property` 配置的参数）赋值给 Bean 的成员变量；
+	    2. **`xxxAware` 接口回调**：执行 `setBeanName()`、`setBeanFactory()` 等方法，让 Bean 获取容器组件；
+	    3. **`BeanPostProcessor.postProcessBeforeInitialization`**：对 Bean 进行前置加工；
+	    4. **初始化方法执行**：先执行 `InitializingBean.afterPropertiesSet()`，再执行 `init-method` 配置的方法；
+	    5. **`BeanPostProcessor.postProcessAfterInitialization`**：对 Bean 进行后置加工（如 AOP 生成代理对象）。
 
 #### **自定义Bean的初始化和销毁**
 
@@ -716,7 +736,33 @@ return exposedObject;
   
   ~~~
 
-#### **Bean获取**
+#### xxxAware相关接口
+
+#### Lifecycle & SmartLifecycle
+
+#### Bean创建扩展点选择
+
+Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点的**执行时机、作用范围、核心目标**各不相同：
+
+| 扩展方式                       | 核心接口 / 配置                                                                     | 执行时机                                                                                                | 作用范围           | 核心目标                                                                   | 典型场景                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **xxxAware 接口**            | `BeanNameAware`、`BeanFactoryAware`、`ApplicationContextAware` 等                | Bean 属性填充完成后，初始化方法（`init-method`/`afterPropertiesSet`）执行前                                           | **单个 Bean 实例** | 让当前 Bean 主动获取 Spring 容器的核心组件（Bean 名称、BeanFactory、ApplicationContext 等） | 1. 获取当前 Bean 在容器中的 id；<br><br>2. 通过 `BeanFactory` 手动获取其他 Bean；<br><br>3. 获取容器的环境变量（`Environment`） |
+| **`InitializingBean` 接口**  | `afterPropertiesSet()` 方法                                                     | Bean 属性填充完成后，`init-method` 执行前                                                                      | **单个 Bean 实例** | 对当前 Bean 进行初始化校验或逻辑处理（依赖 Spring 容器的属性注入已完成）                            | 1. 校验 Bean 必要属性是否为空；<br><br>2. 基于注入的属性初始化资源（如连接池参数校验）                                             |
+| **`init-method` 方法**       | XML `<bean init-method="xxx">` 或注解 `@Bean(initMethod = "xxx")`                | `afterPropertiesSet()` 执行后                                                                          | **单个 Bean 实例** | 和 `afterPropertiesSet` 功能一致，属于**无侵入式**的初始化方法（无需实现 Spring 接口）           | 1. 对第三方类进行初始化（无法修改源码实现 `InitializingBean`）；<br><br>2. 希望代码和 Spring 框架解耦                           |
+| **`BeanPostProcessor` 接口** | `postProcessBeforeInitialization()`<br><br>`postProcessAfterInitialization()` | - `before`：所有 Bean 的初始化方法（`afterPropertiesSet`/`init-method`）执行前<br><br>- `after`：所有 Bean 的初始化方法执行后 | **容器内所有 Bean** | 对 Bean 实例进行**前置 / 后置加工**（如动态代理、属性增强）                                   | 1. Spring AOP 的核心实现（生成代理对象）；<br><br>2. 统一给所有 Bean 添加日志监控逻辑；<br><br>3. 对 Bean 的属性进行全局修改            |
+| **`FactoryBean` 接口**       | `getObject()`、`isSingleton()`、`getObjectType()`                               | Bean 实例化阶段（优先于普通 Bean 的创建逻辑）                                                                        | **单个目标 Bean**  | 封装**复杂的实例化逻辑**（替代 XML 冗长配置），负责目标 Bean 的创建                              | 1. 复杂资源的创建（如 Hibernate `SessionFactory`、MyBatis `SqlSessionFactory`）；<br><br>2. 动态生成代理对象或特殊实例     |
+
+**核心选择原则**
+
+1. **想获取容器组件 → 用 `xxxAware` 接口**只有需要主动拿到 `BeanFactory`、`ApplicationContext` 等容器对象时才用，否则尽量避免（增加和 Spring 的耦合）。
+2. **单个 Bean 的初始化逻辑 → 选 `InitializingBean` 或 `init-method`**
+    
+    - 优先用 `init-method`：无侵入，代码解耦，适合第三方类或通用业务类。
+    - 必须用 `InitializingBean`：需要更早执行初始化逻辑，或依赖 Spring 内部的强校验场景。
+3. **全局 Bean 加工 / 增强 → 必须用 `BeanPostProcessor`**只要需要对**所有 Bean** 进行统一处理（如代理、属性修改），就用这个接口，它是 Spring 最核心的扩展点之一（AOP、注解驱动都基于它）。
+4. **复杂实例化逻辑 → 用 `FactoryBean`**当 Bean 的创建需要大量 Java 代码（如读取配置、创建资源池、动态生成实例），而 XML / 注解配置无法简洁表达时，优先用 `FactoryBean` 封装。
+
+#### Bean获取
 
 核心方法：org.springframework.beans.factory.support.AbstractBeanFactory#doGetBean
 
@@ -3272,6 +3318,17 @@ Spring Boot自动配置涉及到如下几个关键步骤：
 * [响应式编程详解，带你熟悉Reactor响应式编程-CSDN博客](https://blog.csdn.net/A_art_xiang/article/details/129578800)
 * [Spring-WebFlux使用，一文带你从0开始学明白Spring-WebFlux，学明白响应式编程_spring webflux-CSDN博客](https://blog.csdn.net/A_art_xiang/article/details/129571421)
 
+|对比维度|**Servlet 栈（Spring MVC）**|**Reactive 栈（Spring WebFlux）**|
+|---|---|---|
+|**核心模型**|同步阻塞 I/O（BIO）|异步非阻塞 I/O（NIO）|
+|**线程模型**|一个请求对应一个线程，请求阻塞时线程闲置|基于事件循环，少量线程处理大量请求，线程不随请求阻塞|
+|**并发能力**|中等，高并发下线程数膨胀，资源消耗高|高，适合高 QPS 轻量请求场景|
+|**依赖规范 / 容器**|依赖 Servlet 规范，需部署在 Servlet 容器（Tomcat、Jetty、JBoss）|不依赖 Servlet 规范，默认基于 Netty 运行，也可适配 Servlet 3.1+ 容器|
+|**编程范式**|命令式编程，代码编写简单直观|响应式编程（基于 Reactor 框架），代码有一定学习成本|
+|**适用场景**|1. 团队熟悉传统 Spring MVC 开发<br><br>2. 业务含大量阻塞操作（同步 DB、同步调用）<br><br>3. 中等并发的常规 Web 应用|1. 高并发轻量接口（如微服务 API、网关）<br><br>2. 实时数据流场景（如 WebSocket、SSE）<br><br>3. 非阻塞生态整合（R2DBC、异步消息队列）|
+|**生态兼容性**|兼容绝大多数 Java 库（同步库为主）|需适配响应式库，部分同步库会阻塞事件循环|
+|**资源利用率**|较低，高并发下需更多服务器资源|较高，用更少线程和内存支撑更高并发|
+
 ## 响应式编程
 
 参考：
@@ -3279,7 +3336,7 @@ Spring Boot自动配置涉及到如下几个关键步骤：
 * [reactive-streams.org](https://www.reactive-streams.org/)
 * [reactive-streams/reactive-streams-jvm: Reactive Streams Specification for the JVM](https://github.com/reactive-streams/reactive-streams-jvm)
 
-**响应式编程是一种面向数据流和变化传播的编程范式。**这意味着你可以轻松地表达静态（例如数组）或动态（例如事件发射器）的数据流，并且在这些流上执行各种操作。当流中的数据发生变化时，相应的变化会自动传播到整个系统中，这使得开发者能够以声明的方式处理异步数据流。
+**响应式编程是一种面向数据流和变化传播的编程范式。这意味着你可以轻松地表达静态（例如数组）或动态（例如事件发射器）的数据流，并且在这些流上执行各种操作。当流中的数据发生变化时，相应的变化会自动传播到整个系统中，这使得开发者能够以声明的方式处理异步数据流。
 
 * 数据流（Stream）：数据元素的序列，可以是有限的也可以是无限的。
 * 变化传播（Propagation of Change）：当流中的一个元素发生改变时，这种改变会自动传播给所有依赖它的对象。
@@ -3346,6 +3403,10 @@ Flux<Order> orderFlux = userMono
 return Mono.zip(userMono, orderFlux.collectList())
     .map(tuple -> new UserWithOrders(tuple.getT1(), tuple.getT2()));
 ~~~
+
+
+## 快速入门
+
 
 # Spring Data
 

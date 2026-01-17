@@ -374,6 +374,8 @@ PyTorch以其易用性和灵活性而著称，特别适合于研究和开发，�
 
 ## 资源
 
+* [GitHub - harvard-edge/cs249r_book: Introduction to Machine Learning Systems](https://github.com/harvard-edge/cs249r_book?tab=readme-ov-file)
+
 * [AI-For-Beginners](https://github.com/microsoft/AI-For-Beginners)
 * [huggingface/transformers](https://github.com/huggingface/transformers/tree/main/examples)
 * [Stanford CS324 LLM Course](https://github.com/mlfoundations/cs324)
