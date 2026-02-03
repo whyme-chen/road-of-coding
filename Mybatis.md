@@ -522,6 +522,38 @@
    > </mappers>
    > ```
 
+## 拦截器
+
+参考：
+
+* [Mybatis拦截器(Interceptor)细节+实战MyBatis 的拦截器是一个十分强大的特性，它可以让我们在 M - 掘金](https://juejin.cn/post/7472093270811557925)
+
+MyBatis 中**Executor、ParameterHandler、StatementHandler、ResultSetHandler** 四个拦截节点的**执行先后顺序**是**Executor → ParameterHandler → StatementHandler → ResultSetHandler**，这个顺序严格遵循 SQL 执行的生命周期流程，从执行器触发执行，到参数处理、SQL 语句执行，最后到结果集处理闭环。
+
+1. **Executor（执行器）** ——**第一个执行**，SQL 执行的**入口和总控**
+
+   MyBatis 执行 SQL 时，首先由 Executor 触发（如 SimpleExecutor、ReuseExecutor、BatchExecutor），负责创建 StatementHandler、管理一级 / 二级缓存、处理事务、发起 SQL 执行请求，是整个流程的**发起者和调度者**。
+
+   拦截该节点可做：缓存自定义改造、分页拦截（基础分页）、SQL 执行耗时统计、读写分离路由等。
+
+2. **ParameterHandler（参数处理器）** ——**第二个执行**，SQL 执行前的**参数绑定**
+
+   Executor 创建 StatementHandler 后，会通过 StatementHandler 获取 ParameterHandler，由其负责将 Mapper 中传入的参数（如 #{id}）**解析并绑定到 JDBC 的 PreparedStatement** 中，完成`ps.setXXX()`的操作，是**SQL 执行前的必要步骤**。
+
+   拦截该节点可做：参数自定义格式化（如日期统一转换、敏感参数加密 / 脱敏）、参数校验、动态修改参数值等。
+
+3. **StatementHandler（语句处理器）** ——**第三个执行**，**SQL 的实际执行**
+
+   参数绑定完成后，由 StatementHandler 负责调用 JDBC 的 Statement/PreparedStatement/CallableStatement 执行**实际的 SQL 语句**（`ps.execute()`/`ps.executeQuery()`/`ps.executeUpdate()`），是连接 MyBatis 和 JDBC 的**核心桥梁**。
+
+   该节点是**最常用的拦截点**，拦截后可做：动态拼接 SQL（如通用分页、多租户过滤）、SQL 日志美化、SQL 语法校验、防注入增强等。
+
+4. **ResultSetHandler（结果集处理器）** ——**第四个执行**，SQL 执行后的**结果封装**
+
+   SQL 执行成功后（查询操作），由 ResultSetHandler 负责将 JDBC 返回的 ResultSet 结果集**解析并封装为 Java 实体对象**（如 POJO、Map、List），完成`rs.getXXX()`到实体属性的映射，是 SQL 执行流程的**最后一步**。
+
+   拦截该节点可做：结果集自定义封装（如字段名映射改造、枚举自动转换）、结果数据脱敏、动态修改返回结果、空值默认值填充等。
+
 ## 常见面试题
 
 1. 传参时#和$符号有什么不同？
