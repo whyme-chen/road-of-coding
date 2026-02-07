@@ -1,3 +1,18 @@
+---
+title: Java
+icon: java
+author: Whymechen
+date: 2026-02-08
+category:
+  - 编程语言
+  - Java
+  - 后端开发
+tags:
+  - Java
+  - 编程
+  - 学习笔记
+---
+
 # 简介
 
 Java：https://docs.oracle.com/en/java/index.html
@@ -3257,36 +3272,36 @@ public class ThreadDemo{
    
    * 获取包名
      
-     * Package getPackage()
+     * `Package getPackage()`
    
    * 获得父类信息
      
-     * Class<? super T> getSuperclass() 
+     * `Class<? super T> getSuperclass()`
    
    * 获取成员变量
      
-     * Field[ ] getFields():获取所有public修饰的成员变量
-     * Field getField(String name)：获取指定名称的public成员变量
-     * Field[ ] getDeclaredFields()
-     * Field getDeclaredField(String name) 
+     * `Field[ ] getFields()`:获取所有public修饰的成员变量
+     * `Field getField(String name)`：获取指定名称的public成员变量
+     * `Field[ ] getDeclaredFields()`
+     * `Field getDeclaredField(String name)` 
    
    * 获取成员方法
      
-     * Method[ ] getMethods()
-     * Method getMethod(String name,类<?> parameterTypes)
-     * Method[ ] getDeclaredMethods()
-     * Method getDeclaredMethod(String name,类<?> parameterTypes)
+     * `Method[ ] getMethods()`
+     * `Method getMethod(String name,类<?> parameterTypes)`
+     * `Method[ ] getDeclaredMethods()`
+     * `Method getDeclaredMethod(String name,类<?> parameterTypes)`
    
    * 获取构造方法
      
-     * Constructor<?>[ ] getConstructors()
-     * Constructor<T>  getConstructor(类<?> parametertypes)
-     * Constructor<T> getDeclaredConstructor(类<?> parameterTypes)
-     * Constructor<?>[ ] getDeclaredConsructor()  
+     * `Constructor<?>[ ] getConstructors()`
+     * `Constructor<T>  getConstructor(类<?> parametertypes)`
+     * `Constructor<T> getDeclaredConstructor(类<?> parameterTypes)`
+     * `Constructor<?>[ ] getDeclaredConsructor()`  
    
    * 获取类名
      
-     * getName()
+     * `getName()`
 
 ```java
 package reflect;
@@ -4609,7 +4624,7 @@ public class JDBCTemplateDemo2 {
    * CDATA区
      
      * 可以解决多个字符都需要转义的问题，在该区域中的数据会被原样展示
-     * 格式：<![CDATA[数据]]>
+     * 格式：`<![CDATA[数据]]>`
    
    * PI指令（处理指令）
      

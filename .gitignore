@@ -35,3 +35,12 @@ build/
 
 ### Obsidian ###
 .obsidian/
+
+### vuepress 临时文件 ###
+.site/.temp
+.site/.cache
+.site/dist  
+
+### npm 依赖 ###
+node_modules
+package-lock.json

@@ -1,0 +1,25 @@
+{
+  "name": "road-of-coding",
+  "version": "1.0.0",
+  "description": "这是一个全面的编程学习知识库，涵盖了软件开发、系统架构、数据库、网络等多个领域的知识。本仓库旨在记录和整理编程学习过程中的重要知识点和实践经验。",
+  "main": "index.js",
+  "scripts": {
+    "docs:dev": "vuepress dev . --config .site/config.ts --temp .site/.temp --cache .site/.cache",
+    "docs:build": "vuepress build . --config .site/config.ts --temp .site/.temp --cache .site/.cache --dest .site/dist",
+    "docs:clean": "vuepress clean . --config .site/config.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/whyme-chen/road-of-coding.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@vuepress/client": "^2.0.0-beta.60",
+    "vue": "^3.5.27",
+    "vuepress": "^2.0.0-beta.60",
+    "vuepress-theme-hope": "^2.0.0-beta.166"
+  }
+}
