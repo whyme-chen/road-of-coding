@@ -37,9 +37,9 @@ build/
 .obsidian/
 
 ### vuepress 临时文件 ###
-.site/.temp
-.site/.cache
-.site/dist  
+.vuepress/.temp
+.vuepress/.cache
+.vuepress/dist  
 
 ### npm 依赖 ###
 node_modules

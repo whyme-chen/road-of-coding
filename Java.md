@@ -7,7 +7,7 @@ category:
   - 编程语言
   - Java
   - 后端开发
-tags:
+tag:
   - Java
   - 编程
   - 学习笔记

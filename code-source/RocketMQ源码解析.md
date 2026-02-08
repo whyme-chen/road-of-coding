@@ -1,4 +1,14 @@
-# 准备工作
+---
+title: RocketMQ源码解析
+icon: rocket
+category: 
+  - MQ
+  - 源码
+tag: 
+  - RocketMQ
+  - 源码解析
+---
+## 准备工作
 
 1. 环境配置（以本地调试为例） 
 	- 确保 JDK 版本为 8 及以上 
@@ -15,7 +25,7 @@ cd rocketmq
 mvn -Prelease-all -DskipTests clean install -U
 ```
 
-# 整体架构
+## 整体架构
 
 RocketMQ 架构主要包含四个核心组件： 
 * Producer：消息生产者，负责发送消息 
@@ -24,20 +34,20 @@ RocketMQ 架构主要包含四个核心组件：
 * Broker：消息服务器，负责消息的存储、投递和查询
 ![](./assets/RocketMQ.assets/rocketmq_architecture_3.png)
 
-# 核心流程分析
+## 核心流程分析
 
-## 组件启动流程
+### 组件启动流程
 
-## 消息发送流程
+### 消息发送流程
 
-## 消息消费流程
+### 消息消费流程
 
-# 核心特性分析
+## 核心特性分析
 
-## 消息持久化机制
+### 消息持久化机制
 
-## 路由动态维护机制
+### 路由动态维护机制
 
-## 负载均衡机制
+### 负载均衡机制
 
-# 相关资源
+## 相关资源

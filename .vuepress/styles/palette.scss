@@ -1,0 +1,20 @@
+// VuePress Hope Theme - 响应式颜色配置
+// 这里放需要区分明暗模式的颜色变量
+
+// 背景色
+$bg-color: (
+    light: #ffffff,
+    dark: #0f172a,
+);
+
+// 文字颜色
+$text-color: (
+    light: #1e293b,
+    dark: #f1f5f9,
+);
+
+// 边框颜色  
+$border-color: (
+    light: #e2e8f0,
+    dark: #334155,
+);

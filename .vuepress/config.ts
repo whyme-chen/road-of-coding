@@ -11,7 +11,27 @@ export default defineUserConfig({
     ['meta', { name: 'author', content: 'Whymechen' }],
     ['link', { rel: 'icon', href: '/favicon.ico' }],
   ],
-  public: "./.site/public",
+  public: "./.vuepress/public",
+
+  // 页面匹配模式 - 用于排除不需要打包部署的目录或文件
+  // 默认模式: ['**/*.md', '!.vuepress', '!node_modules']
+  // 使用 ! 前缀排除特定目录或文件
+  pagePatterns: [
+    '**/*.md',
+    '!.vuepress',
+    '!node_modules',
+    // === 以下是自定义排除项，可根据需要添加 ===
+    '!script/**',        // 排除 script 目录
+    '!.vuepress/**',         // 排除 .vuepress 配置目录
+    '!.obsidian/**',     // 排除 Obsidian 配置目录
+    '!.git/**',          // 排除 Git 目录
+    '!Xmind/**',         // 排除 Xmind 目录
+    '!ebook/**',         // 排除电子书目录
+    '!diagram/**',       // 排除图表目录
+    // '!草稿/**',       // 示例：排除草稿目录
+    // '!TODO.md',       // 示例：排除特定文件
+    '!code-source/**',   // 排除代码源码目录
+  ],
 
   // 主题配置
   theme: hopeTheme({
@@ -21,40 +41,21 @@ export default defineUserConfig({
     // 禁用页面信息
     // pageInfo: false,
 
+    lastUpdated: false,
+    contributors: false,
+
     // 导航栏配置
     navbar: [
       { text: "首页", link: "/Home.md", icon: "home" },
-      { text: "人工智能", link: "/posts/AI/", icon: "" },
-      { text: "后端开发", link: "/posts/backend/", icon: "" },
-      { text: "前端开发", link: "/posts/frontend/", icon: "" },
+      { text: "人工智能", link: "/category/AI/", icon: "" },
+      { text: "后端开发", link: "/category/后端开发/", icon: "" },
+      { text: "前端开发", link: "/category/前端开发/", icon: "" },
       { text: "关于", link: "/About/", icon: "" },
     ],
 
     // 侧边栏配置
-    // sidebar: {
-    //   "/posts/": [
-    //     {
-    //       text: "AI 大模型",
-    //       prefix: "/posts/AI大模型/",
-    //       children: ["AI大模型"],
-    //     },
-    //     {
-    //       text: "前端开发",
-    //       prefix: "/posts/frontend/",
-    //       children: [],
-    //     },
-    //     {
-    //       text: "后端开发",
-    //       prefix: "/posts/backend/",
-    //       children: [],
-    //     },
-    //     {
-    //       text: "工程化",
-    //       prefix: "/posts/engineering/",
-    //       children: [],
-    //     },
-    //   ],
-    // },
+    // 侧边栏配置
+    sidebar: false,
 
     // 博客风格增强
     blog: {
@@ -68,11 +69,12 @@ export default defineUserConfig({
         Email: "mailto:wenjian-chen@foxmail.com",
         BiliBili: "https://space.bilibili.com/453959679",
       },
-      sidebarDisplay: "always",
+      // sidebarDisplay: "always",
     },
 
+
     // 页脚
-    footer: "感谢你的访问,欢迎订阅与分享!<br/>© 2026 Whymechen. All rights reserved.",
+    // footer: "感谢你的访问,欢迎订阅与分享!<br/>© 2026 Whymechen. All rights reserved.",
     displayFooter: true,
     copyright: false,
 
@@ -94,7 +96,6 @@ export default defineUserConfig({
       },
       components: {
         components: [
-          "Catalog",
         ]
       },
     },

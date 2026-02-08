@@ -4,9 +4,9 @@
   "description": "这是一个全面的编程学习知识库，涵盖了软件开发、系统架构、数据库、网络等多个领域的知识。本仓库旨在记录和整理编程学习过程中的重要知识点和实践经验。",
   "main": "index.js",
   "scripts": {
-    "docs:dev": "vuepress dev . --config .site/config.ts --temp .site/.temp --cache .site/.cache",
-    "docs:build": "vuepress build . --config .site/config.ts --temp .site/.temp --cache .site/.cache --dest .site/dist",
-    "docs:clean": "vuepress clean . --config .site/config.ts"
+    "docs:dev": "vuepress dev . --config .vuepress/config.ts --temp .vuepress/.temp --cache .vuepress/.cache",
+    "docs:build": "vuepress build . --config .vuepress/config.ts --temp .vuepress/.temp --cache .vuepress/.cache --dest .vuepress/dist",
+    "docs:clean": "vuepress clean . --config .vuepress/config.ts"
   },
   "repository": {
     "type": "git",

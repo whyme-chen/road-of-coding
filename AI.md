@@ -1,3 +1,11 @@
+---
+title: AI
+star: true
+category: 
+   - AI
+tag:
+   - AI
+---
 # 基础通识
 
 ## 基本概念

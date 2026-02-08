@@ -1,0 +1,6 @@
+/* 站点风格优化 - 额外的 CSS 覆盖 */
+
+/* 设置左上角站点标题颜色为主题色 */
+.site-name {
+    color: var(--c-brand) !important;
+}
