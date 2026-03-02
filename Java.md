@@ -95,6 +95,69 @@ JavaEE（Java Platform, Enterprise Edition）：**Java EE** 是 Java 平台的�
    | **功能**               | 包含标准OpenJDK功能外，可能有商业功能（如JFR、Mission Control） | 包含标准Java SE功能，通常不包含Oracle JDK的商业特性   |
    | **更新频率和安全补丁** | 提供商业支持客户定期的安全和功能更新                         | 开源社区提供安全补丁和更新，由Linux发行版提供打包发布 |
    | **使用场景**           | 适合需要商业支持和附加功能的企业客户或特定功能需求的开发者   | 大多数开发者和组织，注重免费和开源性质的使用场景      |
+   
+6. 类路径
+
+   * 类路径（Classpath）是 Java 运行时环境（JRE）用来查找类文件（.class）、资源文件（如.properties）和第三方库（.jar）的搜索路径
+
+   * 可以使用`java -cp`命令指定
+
+     ~~~shell
+     # Windows 用分号 ; 分隔路径
+     java -cp "lib\my.jar;./classes" com.example.Main
+     
+     # inux/Mac 用冒号 : 分隔路径
+     java -cp "lib\my.jar;./classes" com.example.Main
+     
+     # 同时指定目录和 jar 文件
+     java -cp "bin:lib/*:config" com.example.App
+     
+     1. 通配符 *：
+     lib/* 会加载 lib 目录下所有 .jar 文件（不包括子目录）。不能写成 lib/*.jar（Java 不支持这种语法）。
+     2. 路径顺序：
+      JVM 按 -cp 中的路径顺序查找类，先找到的类优先加载。
+     3. 空格或特殊字符：
+      如果路径包含空格或特殊字符（如 Program Files），需要用引号包裹
+     ~~~
+
+7. 命令行超长处理
+
+   当 Java 项目依赖很多 JAR 时，运行命令可能会非常长，例如：
+
+   ```
+   java -cp a.jar;b.jar;c.jar;...;z.jar com.example.Main
+   ```
+
+   Windows 的命令行长度有限制（8191 字符），Linux 虽然限制更高，但依然可能超长。
+
+   | 模式               | 原理                                | 优点                 | 缺点            | 适用场景               |
+   | ------------------ | ----------------------------------- | -------------------- | --------------- | ---------------------- |
+   | **none**           | 直接展开 classpath                  | 简单透明             | 命令行可能超长  | 小项目                 |
+   | **JAR manifest**   | 用临时 JAR 的 manifest 存 classpath | JVM 原生支持，兼容好 | manifest 有限制 | 中大型项目（默认推荐） |
+   | **classpath file** | 用文件存 classpath + wrapper 启动   | 最稳定，不怕超长     | 依赖 wrapper    | 超大型项目、Windows    |
+
+   **Manifest（清单文件）** 是 JAR 包里的一个特殊文件，路径固定为：
+
+   ```
+   META-INF/MANIFEST.MF
+   ```
+
+   它是一个 **键值对配置文件**，用于告诉 JVM 或构建工具一些元信息，例如：
+
+   - `Main-Class`：程序入口类
+   - `Class-Path`：运行时依赖的其他 JAR
+   - `Version`：版本信息
+   - `Created-By`：构建工具信息
+
+   一个典型的 manifest 文件可能是：
+
+   ```
+   Manifest-Version: 1.0
+   Main-Class: com.example.Main
+   Class-Path: lib/a.jar lib/b.jar lib/c.jar
+   ```
+
+
 
 # 基础语法 
 
@@ -1098,7 +1161,7 @@ java中一共定义由四种访问控制权限分别为：public、default（不
      * “-v”：得到一个详细输出
      * “-f”：设置生成的jar文件名称，本处定义为chen.jar
 
-3. jar包的使用：每一个jar包都是一个独立的程序路径，若要在java程序中使用此路径，则需要通过CLASSPATHj进行配置“SET CLASSPATH=.;C:\Users\hp\Desktop\排序测试\chen.jar”
+3. jar包的使用：每一个jar包都是一个独立的程序路径，若要在java程序中使用此路径，则需要通过CLASSPATH进行配置“SET CLASSPATH=.;C:\Users\hp\Desktop\排序测试\chen.jar”
 
 参考文档：https://docs.oracle.com/en/java/javase/16/docs/specs/jar/jar.html
 
@@ -3800,7 +3863,39 @@ public class TcpServer {
 
 ## WebSocket
 
-# java Web概述
+# Java Web
+
+1. web：一种基于 HTTP 协议的客户端-服务器通信方式。
+
+   * 协议层：HTTP / TCP / IP
+     - 浏览器或客户端通过 HTTP 请求服务器
+     - 服务器返回 HTTP 响应
+     - 这是所有 Web 技术的共同基础
+   *  运行时层：服务器模型，不同语言、不同框架的差异，主要来自“服务器如何处理请求”
+     * 阻塞式（线程独立处理每个请求）
+     * 非阻塞式（事件驱动）
+   * 框架层：开发者使用的 API
+
+   协议层解决“怎么通信”，运行时层解决“怎么执行”，框架层解决“怎么开发”。
+
+2. Java语言的web技术栈
+
+   * Spring 是 Java Web 的主流，但绝不是唯一选择。
+   * 按模型
+     * 基于Servlet的传统阻塞式子、技术栈（最广泛）
+       * Spring MVC
+       * Jakart EE
+     * 非阻塞 / 响应式技术栈（现代高并发）
+       * Spring WebFlux
+       * Vet.x
+       * Netty
+     * 微服务/云原生方向
+       * Spring Boot + Cloud
+       * Quarkus
+       * Micronaut
+     * 轻量级框架
+       * Javalin
+       * [Spark Java]([Spark Framework: An expressive web framework for Kotlin and Java](https://sparkjava.com/))
 
 1. 相关技术栈
    * 数据库相关

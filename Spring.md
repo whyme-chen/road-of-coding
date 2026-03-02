@@ -756,7 +756,7 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
 
 1. **想获取容器组件 → 用 `xxxAware` 接口**只有需要主动拿到 `BeanFactory`、`ApplicationContext` 等容器对象时才用，否则尽量避免（增加和 Spring 的耦合）。
 2. **单个 Bean 的初始化逻辑 → 选 `InitializingBean` 或 `init-method`**
-    
+   
     - 优先用 `init-method`：无侵入，代码解耦，适合第三方类或通用业务类。
     - 必须用 `InitializingBean`：需要更早执行初始化逻辑，或依赖 Spring 内部的强校验场景。
 3. **全局 Bean 加工 / 增强 → 必须用 `BeanPostProcessor`**只要需要对**所有 Bean** 进行统一处理（如代理、属性修改），就用这个接口，它是 Spring 最核心的扩展点之一（AOP、注解驱动都基于它）。
@@ -2682,6 +2682,8 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
    * 基于springcloud技术，所有的服务器将不再设置配置文件，而是通过配置中心进行设定，动态加载配置信息
 
 7. 多环境开发
+
+   参考：[SpringBoot之多环境配置全解析_springboot多环境配置-CSDN博客](https://blog.csdn.net/aa_hdkf_vg/article/details/149788305)
 
    ![image-20230525221702051](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305252217588.png)
 
