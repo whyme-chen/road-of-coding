@@ -97,12 +97,8 @@
 
 * https://www.wubidz.cn/jiaocheng/15.html
 * https://www.bilibili.com/video/BV1Lq4y1U7re/
-
-相关开源项目：
-
 * https://github.com/yanhuacuo
-
-* 熟悉字根、编码规律、拆字规律和练习巩固
+* [WubiLex 五笔助手 - 让微软五笔更强大](https://wubi.aardio.com/?utm_source=copilot.com)
 
 #### 简介
 
@@ -112,6 +108,7 @@
    * 特点是重码率低，规律性强
    * 基本思想为将汉字拆解为由基本笔画构成的字根，通过字根输出对应字
    * 每个字的编码都不会超过四，即最多敲击四下键盘就可以打出对用汉字
+   * 目前有86、98、新世纪三个版本
 
 2. 字根
 
@@ -176,6 +173,10 @@
    * 多字词：依次输入第一个字、第二个字、第三个字和最后一个字的第一个字根编码。如：中华人民共和国，中国人民银行，中国人民解放军
 
 ![图片](https://mmbiz.qpic.cn/sz_mmbiz_jpg/u370GgS15MxJ1syyMG0Id68p2PGnv3Af2Ay7fszbfzFVrAT2hWzqBqXhpSKKtF5G08x7jIJyQStfTxibf7Aia45A/640?wx_fmt=jpeg&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1)
+
+#### 相关问题
+
+1. [微软五笔是哪个版本？]([微软五笔输入法的五笔版本是什么？ - Microsoft Q&A](https://learn.microsoft.com/zh-cn/answers/questions/4125756/question-4125756?utm_source=copilot.com))
 
 # 批处理脚本
 

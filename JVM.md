@@ -507,34 +507,77 @@ Full GC
 
 ## 字节码文件（.class）
 
-参考：https://pdai.tech/md/java/jvm/java-jvm-class.html
+参考：
+
+* https://pdai.tech/md/java/jvm/java-jvm-class.html
+* [类文件结构详解 | JavaGuide](https://javaguide.cn/java/jvm/class-file-structure.html#class-文件结构总结)
 
 1. 字节码文件：class文件本质上是一个以8位字节为基础单位的二进制流，各个数据项目严格按照顺序紧凑的排列在class文件中。jvm根据其特定的规则解析该二进制数据，从而得到相关信息。
 
 2. 文件结构属性
 
+   * 可通过IDEA插件`jclasslib`查看相关信息
+   * 魔数：每个 Class 文件的头 4 个字节，固定为0xCAFEBABE，用于确定这个文件是否为一个能被虚拟机接收的 Class 文件。
+   * 主次版本号：第 5 和第 6 个字节是**次版本号**，第 7 和第 8 个字节是**主版本号**。
+   * 常量池
+   * 访问标志：两个字节，包含类或接口层次的访问信息，比如： Class 是类还是接口，是否为 `public` 或者 `abstract` 类型，是否声明为 `final` 等等
+
    ![img](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202212012327723.png)
 
-3. 地方
-
-## 加载流程
-
-主要包括三个阶段：
-
-* 加载阶段：通过类的全限定名获取定义此类的二进制字节流，将该字节流代表的静态存储结构转化为方法区的运行时数据结构，在内存中生成一个代表这个类的`java.lang.Class`对象作为方法区这个类的各种数据访问入口。
-* 链接阶段
-  * 验证：确保Class文件中的字节流包含信息符合虚拟机要求，主要包括四种验证：文件格式验证、元数据验证、字节码验证、符号引用验证
-  * 准备
-  * 解析
-* 初始化阶段
+   ![ClassFile 内容分析](https://oss.javaguide.cn/java-guide-blog/16d5ec47609818fc.jpeg)
 
 ## 类加载机制
 
-### 引导类加载器
+### 加载流程
 
-### 扩展类加载器
+1. 类的生命周期
 
-### 系统类加载器
+   主要分为7个阶段，其中验证、准备和解析这三个阶段可以统称为连接（Linking）。
+
+   * 加载（Loadiing）：
+     * 通过类的全限定名获取定义此类的二进制字节流
+     * 将该字节流代表的静态存储结构转化为方法区的运行时数据结构
+     * 在内存中生成一个代表这个类的`java.lang.Class`对象作为方法区这个类的各种数据访问入口。
+   * 验证（Verification）：**确保 Class 文件的字节流中包含的信息符合《Java 虚拟机规范》的全部约束要求**，主要包含四个阶段：
+     * 文件格式验证（Class 文件格式检查）
+     * 元数据验证（字节码语义检查）
+     * 字节码验证（程序语义检查）
+     * 符号引用验证（类的正确性检查）
+   * 准备（Preparation）：正式为类变量分配内存并设置类变量初始值的阶段
+   * 解析（Resolution）：将常量池内的符号引用替换为直接引用的过程
+   * 初始化（Initialization）
+   * 使用（Using）
+   * 卸载（Loading）：对应的Class对象被GC回收，需要满足以下三个要求：
+     * 该类的所有的实例对象都已被 GC，也就是说堆不存在该类的实例对象。
+     * 该类没有在其他任何地方被引用
+     * 该类的类加载器的实例已被 GC
+
+### 加载器
+
+1. 类加载器
+
+   * `ClassLoader` 是一个抽象类。
+   * 主要作用就是动态加载 Java 类的字节码（ `.class` 文件）到 JVM 中（在内存中生成一个代表该类的 `Class` 对象）
+   * 也可加载 Java 应用所需的资源如文本、图像、配置文件、视频等等文件资源
+
+2. 加载规则
+
+   * 并不会一次性加载所有的类，而是根据需要去动态加载
+   * 相同二进制名称的类只会被加载一次
+
+3. 内置加载器
+
+   * `BootstrapClassLoader`(启动类加载器)：最顶层的加载类，由 C++实现，通常表示为 null，并且没有父级，主要用来加载 JDK 内部的核心类库（ `%JAVA_HOME%/lib`目录下的 `rt.jar`、`resources.jar`、`charsets.jar`等 jar 包和类）以及被 `-Xbootclasspath`参数指定的路径下的所有类。
+   * ExtensionClassLoader(扩展类加载器)
+     * 主要负责加载 `%JRE_HOME%/lib/ext` 目录下的 jar 包和类以及被 `java.ext.dirs` 系统变量所指定的路径下的所有类。
+     * Java9引入模块系统后改名为平台类加载器（platform class loader）。除了少数几个关键模块（ `java.base` 等）是由启动类加载器加载之外，其他的模块均由平台类加载器所加载。
+   * AppClassLoader(应用程序类加载器)：面向我们用户的加载器，负责加载当前应用 classpath 下的所有 jar 包和类。
+
+   ![类加载器层次关系图](https://oss.javaguide.cn/github/javaguide/java/jvm/class-loader-parents-delegation-model.png)
+
+4. 自定义类加载器
+
+### 双亲委派机制
 
 ## SPI机制
 
