@@ -568,16 +568,20 @@ Full GC
 3. 内置加载器
 
    * `BootstrapClassLoader`(启动类加载器)：最顶层的加载类，由 C++实现，通常表示为 null，并且没有父级，主要用来加载 JDK 内部的核心类库（ `%JAVA_HOME%/lib`目录下的 `rt.jar`、`resources.jar`、`charsets.jar`等 jar 包和类）以及被 `-Xbootclasspath`参数指定的路径下的所有类。
-   * ExtensionClassLoader(扩展类加载器)
+   * `ExtensionClassLoader`(扩展类加载器)
      * 主要负责加载 `%JRE_HOME%/lib/ext` 目录下的 jar 包和类以及被 `java.ext.dirs` 系统变量所指定的路径下的所有类。
      * Java9引入模块系统后改名为平台类加载器（platform class loader）。除了少数几个关键模块（ `java.base` 等）是由启动类加载器加载之外，其他的模块均由平台类加载器所加载。
-   * AppClassLoader(应用程序类加载器)：面向我们用户的加载器，负责加载当前应用 classpath 下的所有 jar 包和类。
+   * `AppClassLoader`(应用程序类加载器)：面向我们用户的加载器，负责加载当前应用 classpath 下的所有 jar 包和类。
 
    ![类加载器层次关系图](https://oss.javaguide.cn/github/javaguide/java/jvm/class-loader-parents-delegation-model.png)
 
 4. 自定义类加载器
 
 ### 双亲委派机制
+
+1. 作用：避免类的重复加载和防止核心 API 被篡改
+2. 应用
+   *  Tomcat 服务器自定义类加载器 `WebAppClassLoader` 来打破双亲委托机制
 
 ## SPI机制
 

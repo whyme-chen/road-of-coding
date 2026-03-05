@@ -3262,13 +3262,20 @@ Spring官方提供了很多starter，第三方也可以定义starter。为了加
 
 Spring Boot之所以能够帮我们简化项目的搭建和开发过程，主要是基于它提供的**起步依赖**和**自动配置**。
 
+一个自定义starter主要包含以下部分：
+
+* Properties类，用于提取接受yaml配置文件中的相关配置
+* Service类，具体的业务逻辑实现
+* AutoConfiguration类，自动装配Bean
+* SPI配置文件（META-INF/spring.factories），告诉Spring Boot配置类位置
+
 #### 起步依赖
 
 将具备某种功能的坐标打包到一起，可以简化依赖导入的过程。例如，我们导入spring-boot-starter-web这个starter，则和web开发相关的jar包都一起导入到项目中了。
 
 #### 自动配置
 
-自动配置，就是无须手动配置xml，自动配置并管理bean，可以简化开发过程。
+自动配置，就是无须手动配置xml，**自动配置并管理bean**，可以简化开发过程。
 
 Spring Boot自动配置涉及到如下几个关键步骤：
 
