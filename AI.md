@@ -1,6 +1,7 @@
 ---
 title: AI
-star: true
+star: true # 收藏文章
+sticky: true # 置顶文章
 category: 
    - AI
 tag:
