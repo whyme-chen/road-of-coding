@@ -554,6 +554,13 @@
 
 * [2025Emma/vibe-coding-cn](https://github.com/2025Emma/vibe-coding-cn)
 
+## 规范驱动开发（SDD）
+
+参考：
+
+* [规范驱动开发（Spec-Driven Development）深入解析——从方法论演进到 AI 时代的软件工程范式转移 - 深蓝 - 博客园](https://www.cnblogs.com/studyzy/p/19638317)
+* [GitHub - github/spec-kit: 💫 Toolkit to help you get started with Spec-Driven Development · GitHub](https://github.com/github/spec-kit)
+
 # 模型训练与微调
 
 参考：
