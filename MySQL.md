@@ -79,6 +79,8 @@
    * sqlyog
    * Navicat
    * DataGrip
+   
+6. SQL执行流程
 
 ### DDL
 
@@ -203,14 +205,13 @@
    * 检索不同的值
 
      ~~~sql
+     -- 注意：distinct关键字作用于所有列，而不是只作用域紧跟其后的一列。
      SELECT DISTINICT 列名 FROM 表名; 
-     ~~~
-
-     注意：distinct关键字作用于所有列，而不是只作用域紧跟其后的一列。
-
-   * 限制结果
-
-     ~~~sql
+~~~
+     
+* 限制结果
+   
+  ~~~sql
      //SQL Server和Access中，使用top关键字来限定返回结果的行数
      SELECT TOP 行数 列名 FROM 表名;
      //DB2中
