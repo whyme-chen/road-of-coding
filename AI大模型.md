@@ -1021,8 +1021,9 @@ Github：https://github.com/huggingface/transformers
      * 配套技术栈选型
        * 通常可使用LangChain、Spring AI等框架进行快速开发
        * Java+SpringAI/LangChain/LangChain4J+MCP==>AI智能项目落地
-   
-     ![image-202509201124975](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202509201124975.png)
+     
+     
+   ![image-202509201124975](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202509201124975.png)
    
    * 数据准备与知识库构建
    
@@ -1343,6 +1344,10 @@ public static void main(String[] args) {
 ## OpenClaw
 
 官网：[OpenClaw — Personal AI Assistant](https://openclaw.ai/)
+
+参考：
+
+* https://mp.weixin.qq.com/s/s4zCjnhZ-qBB_hSI3hfxhg
 
 ## ChatGPT
 
