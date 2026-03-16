@@ -3527,9 +3527,82 @@ public class Test04 {
 
 1. 为什么需要代理：实现无侵入式的给对象增强功能
 
-2. 代码实现
+2. 作用
    
-   ![image-20230216231907501](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162319458.png)
+   * 功能增强：常用于日志记录、性能监控、事务管理、权限校验、缓存处理、异常处理
+   * 方法拦截
+   * 延迟加载
+   * 远程调用封装：将本地方法调用转换为网络请求（如 Dubbo、Feign 的底层实现）。
+   
+3. 实现
+
+   * JDK（基于接口）
+
+     * 要求目标类必须实现至少一个接口
+     * 通过 `java.lang.reflect.Proxy` 创建代理
+     * 代理逻辑写在 `InvocationHandler` 中
+     * 优点是jdk内置，无需引入依赖，缺点是只能代理接口，不能代理类。
+
+     ~~~java
+     // 1. 定义接口
+     public interface UserService {
+         void save(String name);
+     }
+     
+     // 2. 实现类
+     public class UserServiceImpl implements UserService {
+         public void save(String name) {
+             System.out.println("保存用户: " + name);
+         }
+     }
+     
+     // 3. 创建代理
+     UserService target = new UserServiceImpl();
+     UserService proxy = (UserService) Proxy.newProxyInstance(
+         target.getClass().getClassLoader(),
+         target.getClass().getInterfaces(),
+         (proxyObj, method, args) -> {
+             // 前置增强
+             long start = System.currentTimeMillis();
+             
+             // 执行原方法
+             Object result = method.invoke(target, args);
+             
+             // 后置增强
+             System.out.println("耗时: " + (System.currentTimeMillis() - start) + "ms");
+             return result;
+         }
+     );
+     
+     proxy.save("Alice"); // 自动打印耗时
+     ~~~
+
+     ![image-20230216231907501](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162319458.png)
+
+   * CGLIB（基于继承）
+
+     * 通过继承目标类生成子类作为代理
+     * 不要求实现接口，可代理普通类
+     * 需要引入 CGLIB 库（Spring 已内置）
+     * 优点是可以代理无接口的类，缺点是不能代理final类或方法且性能略低于JDK代理
+
+     ~~~java
+     Enhancer enhancer = new Enhancer();
+     enhancer.setSuperclass(UserService.class); // 注意：这里是类，不是接口
+     enhancer.setCallback((MethodInterceptor) (obj, method, args, proxy) -> {
+         System.out.println("【CGLIB】方法开始: " + method.getName());
+         Object result = proxy.invokeSuper(obj, args); // 调用父类方法
+         System.out.println("【CGLIB】方法结束");
+         return result;
+     });
+     UserService proxy = (UserService) enhancer.create();
+     ~~~
+
+4. 典型应用场景
+
+   * Spring事务管理
+   * MyBatis Mapper接口
+   * RPC框架：代理对象将方法调用序列化并发送到远程服务。
 
 ### 代理模式
 

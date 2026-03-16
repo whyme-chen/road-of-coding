@@ -619,10 +619,36 @@ Spring程序开发步骤：
 
 > 主要内容为：如何实现将资源配置（以xml配置为例）通过加载，解析，生成BeanDefination并注册到IoC容器中的。
 
+1. 核心流程
+   * 核心源码`org.springframework.context.support.AbstractApplicationContext#refresh`
+
 ### 容器扩展
 
 1. `BeanPostProcessor`
-2. `BeanFacotoryPostProcessor`
+
+2. `BeanFacotoryPostProcessor`：
+
+   * 执行时机：在 Bean 定义加载之后、Bean 实例化之前 执行（即 Spring 容器初始化 refresh() 的早期阶段）
+
+   * 核心作用
+
+     * 修改 Bean 的定义（BeanDefinition），包括Bean属性值、作用域、名字等
+     * 动态修改配置文件中的属性值（如 PropertySourcesPlaceholderConfigurer）
+     * 注册额外的 Bean（如通过编程方式添加 BeanDefinition）
+
+   * 示例
+
+     ~~~java
+     @Component
+     public class CustomBeanFactoryPostProcessor implements BeanFactoryPostProcessor {
+         @Override
+         public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+             BeanDefinition bd = beanFactory.getBeanDefinition("dataSource");
+             bd.getPropertyValues().add("url", "jdbc:mysql://new-host:3306/db");
+         }
+     }
+     ~~~
+
 3. `FactoryBean`
 
 ### Bean生命周期管理
@@ -766,7 +792,7 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
 
 核心方法：org.springframework.beans.factory.support.AbstractBeanFactory#doGetBean
 
-#### 循环依赖
+### 循环依赖
 
 > 特别说明：针对容器创建的作用域为单例的Bean讨论该问题。
 
@@ -1144,7 +1170,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
    }
    ```
 
-### 通知获取数据
+#### 通知获取数据
 
 1. 获取参数
 
@@ -1159,17 +1185,6 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
    ![image-20230216210630874](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162106648.png)
 
 ![image-20230216204057235](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162040119.png)
-
-### 工作流程
-
-1. Spring容器启动
-2. 读取所有切面配置中的切入点
-3. 初始化bean ,判定bean对应的类中的方法是否匹配到任意切入点
-   * 匹配失败 ,创建对象
-   * 匹配成功 ,创建原始对象(目标对象)的代理对象
-4. 获取bean执行方法
-   * 获取bean ,调用方法并执行,完成操作
-   * 获取的bean是代理对象时 , 根据代理对象的运行模式运行原始方法与增强的内容,完成操作
 
 ### 代理模式
 
@@ -1295,6 +1310,46 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 3. 重要类和接口
    * `MethodInterceptor`
    * `Enhancer`
+
+### 工作流程&原理
+
+**原理核心是 动态代理（Dynamic Proxy），结合 责任链模式 和 反射机制，在运行时对目标对象的方法调用进行拦截和增强。**
+
+Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接口 → JDK 代理；无接口 → CGLIB 代理。
+
+核心组件：
+
+* Advisor：包装了 Pointcut（切入点） + Advice（通知），决定“在哪些方法上应用什么逻辑
+* Pointcut：定义匹配规则（如 execution(* com.service.*.*(..))）
+* Advice：通知类型：@Before, @After, @Around 等
+* ProxyFactory：负责创建代理对象（内部选择 JDK 或 CGLIB）
+* BeanPostProcessor：在 Bean 初始化后，自动为其创建代理（如 AnnotationAwareAspectJAutoProxyCreator）
+
+基本流程：
+
+1. 容器启动时：
+   * 扫描 @Aspect 切面类
+   * 解析 @Pointcut 和通知方法
+   * 将切面注册为 Advisor
+2. 创建目标 Bean 时：
+   * BeanPostProcessor 检查该 Bean 是否匹配任何 Advisor
+   * 如果匹配 → 用 ProxyFactory 创建代理对象，将代理对象放入 Spring 容器（替代原始 Bean）
+3. 调用方法时：
+   * 代理对象根据 Pointcut 匹配到对应的 Advice
+   * 执行 @Around 通知（可控制是否 proceed 到目标方法）
+   * 执行 @Before → 目标方法 → @AfterReturning / @AfterThrowing → @After
+
+### 代理失效
+
+1. 只能拦截 Spring 管理的 Bean
+   * 自己 new 的对象无法被代理
+   * 同一类内方法调用（this.method()）不会触发 AOP（因为绕过了代理）
+2. 代理只对 public 方法生效
+   * protected/private 方法无法被代理（JDK 代理限制）
+3. CGLIB 无法代理 final 类/方法
+4. 异步方法（@Async）需注意代理链
+   * @Async 和 @Transactional 可能互相干扰（因代理顺序）
+   * @Async 和 @Transactional 不应标注在同一个方法上。异步任务中的数据库操作，应显式管理事务（如 TransactionTemplate），而非依赖声明式事务。
 
 ### Filter vs Intercepter  vs AOP
 
@@ -3248,6 +3303,11 @@ Github：[GitHub - apache/rocketmq-spring: Apache RocketMQ Spring Integration](h
 #### 整合Kafka
 
 ## 原理分析
+
+### 启动过程
+
+1. 核心流程
+   * 核心源码：`org.springframework.boot.SpringApplication#run(java.lang.String...`
 
 ### 自定义starter
 
