@@ -794,6 +794,10 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
 
 ### 循环依赖
 
+参考：
+
+* [彻底搞懂Spring之三级缓存解决循环依赖问题 - 知乎](https://zhuanlan.zhihu.com/p/610322151)
+
 > 特别说明：针对容器创建的作用域为单例的Bean讨论该问题。
 
 Spring 框架使用三级缓存来解决循环依赖问题，本质就是三个Map。
@@ -1476,6 +1480,11 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 Spring Event是Spring的事件通知机制，可以将相互耦合的代码解耦，从而方便功能的修改与添加。Spring Event是监听者模式的一个具体实现。
 
 监听者模式包含了监听者Listener、事件Event、事件发布者EventPublish，过程就是EventPublish发布一个事件，被监听者捕获到，然后执行事件相应的方法。
+
+1. 基本组成：基于 **观察者模式**
+   * 事件（ApplicationEvent）：表示 Spring 容器中的特定事件。
+   *  事件发布者（ApplicationEventPublisher）：用于发布事件。 
+   * 事件监听器（ApplicationListener）：用于监听和处理事件。
 
 ## 定时&异步任务
 
@@ -3306,8 +3315,35 @@ Github：[GitHub - apache/rocketmq-spring: Apache RocketMQ Spring Integration](h
 
 ### 启动过程
 
+参考：
+
+* https://juejin.cn/post/7487574488381440039
+
 1. 核心流程
+
    * 核心源码：`org.springframework.boot.SpringApplication#run(java.lang.String...`
+
+2. 常见启动问题
+
+   * 循环依赖
+   * 配置加载异常
+   * 数据源/中间件连接失败/超时
+   * 端口占用
+
+3. 启动提速
+
+   - 使用 `@ConditionalOnMissingBean`、`@ConditionalOnProperty` 等条件注解，按需加载 Bean。
+   - 合理配置 `spring.main.lazy-initialization=true` 进行懒加载。
+
+   - 使用 `spring.autoconfigure.exclude` 排除不需要的自动配置类。
+   - 使用 `META-INF/spring.factories` 定义精简的自动配置类。
+
+   - 利用 Spring Boot 3 的 Ahead-of-Time (AOT) 编译，减少启动时的类加载和反射操作。
+
+   - 使用 HikariCP 等高性能数据库连接池。
+   - 使用 Caffeine 或 Redis 缓存，减少数据库查询压力。使用 Caffeine 或 Redis 缓存，减少数据库查询压力。使用 Caffeine 或 Redis 缓存，减少数据库查询压力。
+
+   - 在合适的场景下通过异步任务加快 Bean 初始化。
 
 ### 自定义starter
 
