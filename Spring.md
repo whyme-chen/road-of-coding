@@ -799,28 +799,120 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
 * [彻底搞懂Spring之三级缓存解决循环依赖问题 - 知乎](https://zhuanlan.zhihu.com/p/610322151)
 
 > 特别说明：针对容器创建的作用域为单例的Bean讨论该问题。
+>
+> 即能解决的是单例 + setter/field 注入场景，而无法解决以下场景：
+>
+> * 构造器注入循环依赖（实例化阶段就卡死）
+> * 原型（prototype）Bean 循环依赖（每次创建新实例，无缓存）
+> * 多例 + 单例混合的部分场景
 
-Spring 框架使用三级缓存来解决循环依赖问题，本质就是三个Map。
-
-~~~java
-// 一级缓存
-/** Cache of singleton objects: bean name to bean instance. */
-private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>(256);
-
-// 二级缓存
-/** Cache of early singleton objects: bean name to bean instance. */
-private final Map<String, Object> earlySingletonObjects = new HashMap<>(16);
-
-// 三级缓存
-/** Cache of singleton factories: bean name to ObjectFactory. */
-private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(16);
-~~~
-
-1. 循环依赖支持
+1. 循环依赖
    * SpringBoot 2.6.x 以前是默认允许循环依赖的，2.6.x 以后官方不再推荐编写存在循环依赖的代码
    * 可通过全局配置`spring.main.allow-circular-references=true`设置允许循环依赖（简单粗暴但不推荐）
-   * 可通过`@Lazy`注解标识类是否需要懒加载/延迟加载或者配置全局懒加载（不建议），在一定程度上解决循环依赖，但是
-2. 基本流程
+   * 可通过`@Lazy`注解标识类是否需要懒加载/延迟加载或者配置全局懒加载（不建议），在一定程度上解决循环依赖，
+   
+2. 基本原理
+
+   Spring 框架使用三级缓存来解决循环依赖问题，本质就是三个Map。
+
+   ~~~java
+   //org.springframework.beans.factory.support.DefaultSingletonBeanRegistry
+   
+   // 一级缓存 完整单例Bean
+   /** Cache of singleton objects: bean name to bean instance. */
+   private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>(256);
+   
+   // 二级缓存 半成品Bean引用，循环依赖时临时存放，保证引用唯一
+   /** Cache of early singleton objects: bean name to bean instance. */
+   private final Map<String, Object> earlySingletonObjects = new HashMap<>(16);
+   
+   // 三级缓存 ObjectFactory 延迟生成早期引用，支持AOP代理
+   /** Cache of singleton factories: bean name to ObjectFactory. */
+   private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(16);
+   
+   protected Object getSingleton(String beanName, boolean allowEarlyReference) {
+       // 1. 先查一级缓存（成品）
+       Object singletonObject = this.singletonObjects.get(beanName);
+       // 2. 一级无，且 Bean 正在创建中（可能循环依赖）
+       if (singletonObject == null && isSingletonCurrentlyInCreation(beanName)) {
+           synchronized (this.singletonObjects) {
+               // 3. 查二级缓存（半成品）
+               singletonObject = this.earlySingletonObjects.get(beanName);
+               // 4. 二级无，且允许早期引用（循环依赖场景）
+               if (singletonObject == null && allowEarlyReference) {
+                   // 5. 查三级缓存（工厂）
+                   ObjectFactory<?> singletonFactory = this.singletonFactories.get(beanName);
+                   if (singletonFactory != null) {
+                       // 6. 调用工厂生成早期对象（可能是代理）
+                       singletonObject = singletonFactory.getObject();
+                       // 7. 放入二级缓存，删除三级（避免重复创建）
+                       this.earlySingletonObjects.put(beanName, singletonObject);
+                       this.singletonFactories.remove(beanName);
+                   }
+               }
+           }
+       }
+       return singletonObject;
+   }
+   ~~~
+
+   以 `A → B → A` 为例，Spring 6.2 完整执行链路：
+
+   ~~~
+   getBean(beanName)
+     → doGetBean
+       → getSingleton(beanName, true)  // 查三级缓存
+       → 未命中 → createBean
+         → doCreateBean
+           → 实例化 Bean（反射构造）
+           → addSingletonFactory  // 放入三级缓存
+           → populateBean  // 属性填充，触发依赖 Bean 的 getBean
+           → initializeBean  // 初始化
+           → addSingleton  // 移入一级缓存
+   ~~~
+
+   **阶段 1：创建 A（半成品）**
+
+   1. `getBean("a")` → 一级缓存无，标记 `a` 为创建中（加入 `singletonsCurrentlyInCreation`）。
+   2. 反射调用构造器实例化 `A`（原始对象，属性 `b = null`）。
+   3. **提前暴露**：调用 `addSingletonFactory("a", () -> getEarlyBeanReference(...))`，将工厂放入**三级缓存**。
+   4. 属性填充 `populateBean("a")` → 发现依赖 `b`，触发 `getBean("b")`。
+
+   **阶段 2：创建 B（半成品）**
+
+   1. `getBean("b")` → 一级缓存无，标记 `b` 为创建中。
+   2. 反射实例化 `B`（属性 `a = null`）。
+   3. 提前暴露：`addSingletonFactory("b", ...)` → 三级缓存存入 `b` 的工厂。
+   4. 属性填充 `populateBean("b")` → 发现依赖 `a`，触发 `getBean("a")`。
+
+   **阶段 3：B 获取 A 的早期引用（循环依赖核心）**
+
+   1. `getBean("a")` → 一级无，`a` 正在创建中 → 进入 `getSingleton("a", true)`。
+   2. 一级无 → 二级无 → 查三级缓存，拿到 `a` 的 `ObjectFactory`。
+   3. 调用 `factory.getObject()` → 执行 `getEarlyBeanReference`：
+      - 若 `A` 需 AOP 代理（如 `@Transactional`），创建并返回**代理对象**；
+      - 否则返回**原始 `A` 对象**。
+   4. 将早期对象放入**二级缓存**，删除三级缓存的 `a` 工厂。
+   5. 返回 `A` 的早期引用给 `B`，`B` 完成属性注入（`b.a = 早期A`）。
+   6. `B` 执行初始化（`initializeBean`），完成创建 → 调用 `addSingleton("b", 完整B)` → 移入**一级缓存**，清空二、三级。
+
+   **阶段 4：A 完成创建**
+
+   1. `A` 拿到完整的 `B`（来自一级缓存），完成属性注入（`a.b = 完整B`）。
+   2. `A` 执行初始化 → 调用 `addSingleton("a", 完整A)` → 移入**一级缓存**，清空二、三级。
+   3. 循环依赖解决，`A`、`B` 均为完整单例。
+
+   +++
+
+   若只用二级缓存（直接存半成品对象），普通场景可行，但AOP 代理场景会破坏单例：
+
+   - 提前暴露的是原始对象；
+   - 后续 AOP 又创建代理对象 → 容器中出现**两个对象**（原始 + 代理），违反单例原则。
+
+   三级缓存存**工厂**而非对象，**延迟到真正需要时才生成早期引用**。
+
+   循环依赖时才触发 `getEarlyBeanReference`，**统一创建代理 / 原始对象**，保证容器中只有一个实例。二级缓存仅做临时过渡，避免重复创建
+
 3. `@Lazy`解决循环依赖（代理对象的使用）
 
 ## 注解开发
