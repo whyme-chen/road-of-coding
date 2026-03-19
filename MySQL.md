@@ -48,7 +48,7 @@
 
 6. 字符集与排序规则
 
-## SQL语句
+## SQL语法
 
 1. 简介：SQL是结构化查询语言（Structured Query Language）的缩写。SQL是一种**专门用来与数据库沟通的语言**。
 

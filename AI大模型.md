@@ -539,10 +539,25 @@
    * 是一种结合**信息检索**（Retrieval）和**文本生成**（Generation）的技术，旨在提升大语言模型在回答专业问题时的准确性和可靠性。
    * 面对特定领域问题，LLM可能无法进行准确回答甚至虚构回答，RAG技术通过引入向量数据库作为外部知识源，将模型缺失知识以结构化的形式提供。
    * 企业/个人知识库是一个典型的RAG技术落地应用。
+   
+2. 解决的问题
+
+   * LLM应用主要问题：实时知识滞后、专业领域知识缺乏、幻觉、安全性
+
+3. 工作流程
+
+   * 索引：处理多种来源与格式的文本，将其切分为标准长度的文本块并进行向量嵌入化存储在向量数据库中
+   * 检索：将用户查询转化为向量表示，从向量数据库中通过相似度匹配查询出最相关的文本块
+   * 生成：将检索的文本块与原始查询合并共同构成Prompt提示词输入大语言模型，生成具备上下文关联的回答
+
+   ![image-20260313230950595](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20260313230950595.png)
 
 ## 向量数据库
 
 1. 核心概念
+   * 向量：将文字的语义信息，转换成一串固定长度的数字列表
+   * 文本嵌入模型
+     * 常用：text-embedding-v1
    * 向量嵌入 / Embedding
    * 相似度检索
 2. 常用的向量数据库
@@ -1008,22 +1023,27 @@ Github：https://github.com/huggingface/transformers
      * 确定目标：设定最小化目标，确定应用场景、目标人群、核心价值，从MVP（最小可行性产品）开始，逐步完善优化
      * 设计功能：从核心功能开始延展核心功能的上下游功能，是设计功能大体实现逻辑。
      * 明确约束：公有云调用 / 私有化部署、算力成本上限、数据合规要求（如金融 / 医疗领域的隐私数据不能出域）。
+     
+   * 大模型选型与整体方案设计
    
-* 大模型选型与整体方案设计
      * 选择适配的大模型，并设计端到端的技术架构，**兼顾效果、成本、工程化落地**。目前，绝大部分大模型应用都是采用的特定数据库+ Prompt + 通用大模型的架构。
+   
      * model选用与获取：在主流的模型榜单和开源的测评平台，从场景+部署+成本等角度，了解了当前最流行的模型和其评分指标，如下是常用的model获取平台：
+   
        * [Huggingface](https://huggingface.co/)（镜像：https://hf-mirror.com/）
        * [OpenCompass](https://opencompass.org.cn/home)
        * [魔搭ModelScope](https://modelscope.cn/home)
+   
      * 整体架构设计：
+   
        * 大模型应用的架构是“传统后端架构 + 大模型调用层 + 专属数据层（向量库）”，Java 后端开发可复用微服务、容器化等已有经验，核心新增 “大模型调用层” 和 “向量库层”，典型架构：
          前端交互层（H5/小程序/企业端） → 网关层（鉴权/限流/熔断） → 业务服务层（Java/SpringBoot，核心：会话/权限/业务逻辑） → 大模型调用层（封装API/本地模型，做重试/降级/负载） → 数据层（向量库+关系型数据库+缓存）
-     * 配套技术栈选型
-       * 通常可使用LangChain、Spring AI等框架进行快速开发
-       * Java+SpringAI/LangChain/LangChain4J+MCP==>AI智能项目落地
-     
-     
-   ![image-202509201124975](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202509201124975.png)
+       * 配套技术栈选型
+         * 通常可使用LangChain、Spring AI等框架进行快速开发
+         * Java+SpringAI/LangChain/LangChain4J+MCP==>AI智能项目落地
+   
+   
+       ![image-202509201124975](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202509201124975.png)
    
    * 数据准备与知识库构建
    
@@ -1036,6 +1056,7 @@ Github：https://github.com/huggingface/transformers
        * 向量库入库：将向量数据导入向量数据库，构建索引（如 IVF_FLAT、HNSW），提升后续 “知识检索” 的速度和精准度。
    
    * Prompt 工程与模型基础调优
+   
      * 基础Prompt设计：
        * 明确 Prompt 设计的一般原则及技巧，构建出一个来源于实际业务的小型验证集。
        * 基于小型验证集设计满足基本要求、具备基本能力的 Prompt。
@@ -1088,7 +1109,6 @@ Github：https://github.com/huggingface/transformers
        * 实时检测大模型生成内容，避免违规；
        * 私有化部署需做模型版本管理、算力资源监控；
        * 公有云部署需做 API 调用量管控，控制成本。
-   
 3. 常用评测指标
    * ARC：ARC 数据集包含 7,787 个科学考试问题，这些问题来自各种来源，包括与 AI2 附属的研究合作伙伴提供的科学问题。这些问题是仅文本的英语语言考试问题，跨越了多个年级水平。
    * Hello swag：HellaSwag 是一个用于评估常识自然语言推理的挑战性数据集，它对于目前的最先进的模型来说非常困难，但是对于人类来说却很容易(>95%的准确率)。它包含了70000个多选问题，每个问题都有一个场景和四个可能的结局，要求选择最合理的结局。
@@ -1159,6 +1179,13 @@ Github：https://github.com/huggingface/transformers
    - **记忆（Memory）**：用于链的多次运行之间持久化应用程序状态。
    - **代理（Agents）**：扩展模型的推理能力，用于复杂的应用的调用序列。
    - **回调（Callbacks）**：扩展模型的推理能力，用于复杂的应用的调用序列。
+   
+3. 模型
+
+   * 主要支持三中类型的模型
+     * LLMs：技术范畴的统称，主要用于文本生成场景
+     * 聊天模型：应用范围的细分，主要用于聊天场景
+     * 文本嵌入模型：接收文本作为输入，输出向量
 
 ## LangChain4j
 
@@ -1348,6 +1375,7 @@ public static void main(String[] args) {
 参考：
 
 * https://mp.weixin.qq.com/s/s4zCjnhZ-qBB_hSI3hfxhg
+* https://mp.weixin.qq.com/s/V4MLS590ombFreQEF8FtyQ
 
 ## ChatGPT
 
