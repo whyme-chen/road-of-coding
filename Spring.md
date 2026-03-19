@@ -3413,7 +3413,53 @@ Github：[GitHub - apache/rocketmq-spring: Apache RocketMQ Spring Integration](h
 
 1. 核心流程
 
-   * 核心源码：`org.springframework.boot.SpringApplication#run(java.lang.String...`
+   ~~~java
+   // org.springframework.boot.SpringApplication#run(java.lang.String...
+   public ConfigurableApplicationContext run(String... args) {
+   		Startup startup = Startup.create();
+   		if (this.properties.isRegisterShutdownHook()) {
+   			SpringApplication.shutdownHook.enableShutdownHookAddition();
+   		}
+   		DefaultBootstrapContext bootstrapContext = createBootstrapContext();
+   		ConfigurableApplicationContext context = null;
+   		configureHeadlessProperty();
+   		SpringApplicationRunListeners listeners = getRunListeners(args);
+   		listeners.starting(bootstrapContext, this.mainApplicationClass);
+   		try {
+   			ApplicationArguments applicationArguments = new DefaultApplicationArguments(args);
+   			ConfigurableEnvironment environment = prepareEnvironment(listeners, bootstrapContext, applicationArguments);
+   			Banner printedBanner = printBanner(environment);
+   			context = createApplicationContext();
+   			context.setApplicationStartup(this.applicationStartup);
+   			prepareContext(bootstrapContext, context, environment, listeners, applicationArguments, printedBanner);
+   			refreshContext(context);
+   			afterRefresh(context, applicationArguments);
+   			startup.started();
+   			if (this.properties.isLogStartupInfo()) {
+   				new StartupInfoLogger(this.mainApplicationClass, environment).logStarted(getApplicationLog(), startup);
+   			}
+   			listeners.started(context, startup.timeTakenToStarted());
+   			callRunners(context, applicationArguments);
+   		}
+   		catch (Throwable ex) {
+   			throw handleRunFailure(context, ex, listeners);
+   		}
+   		try {
+   			if (context.isRunning()) {
+   				listeners.ready(context, startup.ready());
+   			}
+   		}
+   		catch (Throwable ex) {
+   			throw handleRunFailure(context, ex, null);
+   		}
+   		return context;
+   	}
+   ~~~
+
+   * 准备阶段：创建启动计时器、引导上下文，获取运行监听器
+   * 环境准备：配置环境变量、打印 Banner、创建应用上下文
+   * 上下文刷新：调用 refreshContext() 完成 Bean 的加载、实例化和初始化
+   * 启动完成：执行回调（CommandLineRunner/ApplicationRunner），发布就绪事件
 
 2. 常见启动问题
 
