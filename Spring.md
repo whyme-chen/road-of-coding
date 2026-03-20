@@ -1419,7 +1419,11 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 * Pointcut：定义匹配规则（如 execution(* com.service.*.*(..))）
 * Advice：通知类型：@Before, @After, @Around 等
 * ProxyFactory：负责创建代理对象（内部选择 JDK 或 CGLIB）
+* DefaultAopProxyFactory
 * BeanPostProcessor：在 Bean 初始化后，自动为其创建代理（如 AnnotationAwareAspectJAutoProxyCreator）
+* AdviseSupport：
+* JdkDynamicAopProxy：JDK代理实现
+* CglibAopProxy：CGLIB代理实现
 
 基本流程：
 
@@ -1480,7 +1484,7 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 
      ![image-20230217111439817](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171114547.png)
 
-5. 相关对象
+5. 核心组件
 
    * **`PlatformTransactionManager`**：（平台）事务管理器，Spring 事务策略的核心。
 
@@ -1512,6 +1516,7 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
        * 事务管理员：发起事务方,在Spring中通常指代业务层开启事务的方法。
        * 事务协调员：加入事务方,在Spring中通常指代数据层方法,也可以是业务层方法。
      * 事务协调员对事务管理员所携带事务的处理态度
+     * 当一个带事务的方法，调用另一个带事务的方法时，事务该怎么用
      
      ![image-20230217115236161](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171152993.png)
      
@@ -3413,7 +3418,53 @@ Github：[GitHub - apache/rocketmq-spring: Apache RocketMQ Spring Integration](h
 
 1. 核心流程
 
-   * 核心源码：`org.springframework.boot.SpringApplication#run(java.lang.String...`
+   ~~~java
+   // org.springframework.boot.SpringApplication#run(java.lang.String...
+   public ConfigurableApplicationContext run(String... args) {
+   		Startup startup = Startup.create();
+   		if (this.properties.isRegisterShutdownHook()) {
+   			SpringApplication.shutdownHook.enableShutdownHookAddition();
+   		}
+   		DefaultBootstrapContext bootstrapContext = createBootstrapContext();
+   		ConfigurableApplicationContext context = null;
+   		configureHeadlessProperty();
+   		SpringApplicationRunListeners listeners = getRunListeners(args);
+   		listeners.starting(bootstrapContext, this.mainApplicationClass);
+   		try {
+   			ApplicationArguments applicationArguments = new DefaultApplicationArguments(args);
+   			ConfigurableEnvironment environment = prepareEnvironment(listeners, bootstrapContext, applicationArguments);
+   			Banner printedBanner = printBanner(environment);
+   			context = createApplicationContext();
+   			context.setApplicationStartup(this.applicationStartup);
+   			prepareContext(bootstrapContext, context, environment, listeners, applicationArguments, printedBanner);
+   			refreshContext(context);
+   			afterRefresh(context, applicationArguments);
+   			startup.started();
+   			if (this.properties.isLogStartupInfo()) {
+   				new StartupInfoLogger(this.mainApplicationClass, environment).logStarted(getApplicationLog(), startup);
+   			}
+   			listeners.started(context, startup.timeTakenToStarted());
+   			callRunners(context, applicationArguments);
+   		}
+   		catch (Throwable ex) {
+   			throw handleRunFailure(context, ex, listeners);
+   		}
+   		try {
+   			if (context.isRunning()) {
+   				listeners.ready(context, startup.ready());
+   			}
+   		}
+   		catch (Throwable ex) {
+   			throw handleRunFailure(context, ex, null);
+   		}
+   		return context;
+   	}
+   ~~~
+
+   * 准备阶段：创建启动计时器、引导上下文，获取运行监听器
+   * 环境准备：配置环境变量、打印 Banner、创建应用上下文
+   * 上下文刷新：调用 refreshContext() 完成 Bean 的加载、实例化和初始化
+   * 启动完成：执行回调（CommandLineRunner/ApplicationRunner），发布就绪事件
 
 2. 常见启动问题
 
