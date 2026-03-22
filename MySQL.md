@@ -897,7 +897,7 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
 
 1. redo log
 
-   * Innodb引擎中特有的日志。如果当前使用的引擎是Myisam或者Memory，那就无从谈起redo log。
+   * **InnoDB引擎中特有的日志**。如果当前使用的引擎是Myisam或者Memory，那就无从谈起redo log。
    * redo log采用的是循环写，为物理日志。
 
    ![image-20230411115018723](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111150979.png)
@@ -907,10 +907,20 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
    * undo log中记录的是逻辑日志。
 
    ![image-20230411115159877](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111152107.png)
+   
+3. redo log 和 bin log 如何保证一致性：两阶段提交（2PC）
+
+   * 两阶段提交完整流程
+     * prepare 阶段：redo log 写入并标记为 prepare
+     * commit 阶段：binlog 写入成功 → redo log 标记为 commit
+     * 只有两者都成功，事务才算真正提交
+   * 异常场景
+     * redo log 成功，binlog 失败：主库数据恢复了，但从库没同步 → 主从不一致
+     * binlog 成功，redo log 失败：binlog 多记录了，数据却没写入 → 数据不一致
 
 #### <a id="MVCC">MVCC(多版本并发控制)</a>
 
-参考资料：https://blog.csdn.net/qq_33591903/article/details/120927753
+参考：https://blog.csdn.net/qq_33591903/article/details/120927753
 
 1. 概念
 
@@ -924,15 +934,28 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
 
    ![image-20230411174234417](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111742417.png)
 
-4. undo log版本链
-
-   ![image-20230411175020962](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111750144.png)
+   ![image-20230411175020962](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111750144.png)	
 
 5. readview
 
-   ![image-20230411175243898](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111752394.png)
+   * 当一个事务创建 ReadView 时，会瞬间拍下**当前数据库的事务快照**，包含 4 个关键字段
 
+   ![image-20230411175243898](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111752394.png)
+   
    ![image-20230411175326993](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111753962.png)
+   
+5. 基本实现流程
+
+   当事务执行快照读（普通 SELECT）\**时，InnoDB 会按以下步骤，结合\**ReadView 规则和undo log 版本链找到可见数据：
+
+   1. 取当前数据最新版本：先拿到数据表中该行数据的最新物理版本，获取其隐藏字段`trx_id`（最后修改该数据的事务 ID）和`roll_pointer`（版本链指针）。
+   2. 第一次可见性比对：用最新版本的`trx_id`，按照 ReadView 的4 条优先级规则依次判断：
+      - 若符合可见规则，直接返回该版本数据，流程结束；
+      - 若不符合，则通过`roll_pointer`指向的指针，从undo log 中取出上一个历史版本。
+   3. 版本链回溯比对：对 undo log 中取出的历史版本，重复步骤 2的比对操作 —— 用该历史版本的`trx_id`和 ReadView 规则判断可见性。
+   4. 终止条件：直到在版本链中找到第一个符合可见性规则的版本，将其作为快照读结果返回；若版本链遍历完毕仍无可见版本（极端情况），则返回该行数据的初始版本。
+
+   RC/RR 的 ReadView 生成时机不同，决定了每次快照读使用的 ReadView 是否相同，但版本链的比对流程本身完全一致。
 
 #### 行记录存储结构
 
@@ -1006,36 +1029,34 @@ InnoDB提供四种行格式，分别为：Redundant，Compact，Dynamic，Compre
    * 写锁（排他锁，Exclusive Lock）：某个事务对资源加上写锁后，其他事务既不能加读锁也不能加写锁（锁不兼容），直到该写锁被释放。
 
    |      | X      | S      |
-| ---- | ------ | ------ |
+   | ---- | ------ | ------ |
    | X    | 不兼容 | 不兼容 |
    | S    | 不兼容 | 兼容   |
-   
+
    按照**使用方式**分类，可分为两类：
-   
+
    * 悲观锁
      - 策略：总是假设会发生冲突，所以在数据处理前就先加锁。
-  - 适用场景：适合写操作频繁的场景。
+     - 适用场景：适合写操作频繁的场景。
    * 乐观锁
-  - 策略：假定不会发生冲突，因此不主动加锁，而是在更新数据时检查数据是否被其他事务修改过。
-     - 实现方式：通过版本号（Version）或时间戳（Timestamp）来实现。
-     - 适用场景：适合读操作频繁的场景。
+     * 策略：假定不会发生冲突，因此不主动加锁，而是在更新数据时检查数据是否被其他事务修改过。
+     * 实现方式：通过版本号（Version）或时间戳（Timestamp）来实现。
+     * 适用场景：适合读操作频繁的场景。
 
-   按照**加锁机制**分类，可分为两类：
+      按照**加锁机制**分类，可分为两类：
 
-   * 显式锁：由用户主动使用 SQL 语句来加的锁，例如`SELECT ... FOR UPDATE`。
-   * 隐式锁：数据库自动加的锁，例如在执行`INSERT`、`UPDATE`、`DELETE`语句时，数据库会自动加锁。
+      * 显式锁：由用户主动使用 SQL 语句来加的锁，例如`SELECT ... FOR UPDATE`。
+      * 隐式锁：数据库自动加的锁，例如在执行`INSERT`、`UPDATE`、`DELETE`语句时，数据库会自动加锁。
 
-数据库中锁的不同分类本质上是从不同维度切入的观察视角，不同分类并非割裂的概念，而是理解锁机制的不同工具：
+   数据库中锁的不同分类本质上是从不同维度切入的观察视角，不同分类并非割裂的概念，而是理解锁机制的不同工具：
 
-- **操作类型**定义了锁的 “权限规则”，
-   - **锁定粒度**决定了锁的 “影响范围”，
-   - **策略**体现了处理冲突的 “思想路径”。
-   
-   实际应该由业务场景进行驱动，比如：
-   
-   - 若业务读多写少（如报表系统），可优先考虑**行级读锁**（高并发）+ **乐观锁**（减少写冲突开销）；
-   - 若业务写操作频繁（如电商库存扣减），则需**行级写锁**（减少锁范围）+ **悲观锁**（确保数据安全）。
+   - **操作类型**定义了锁的 “权限规则”，
+     - **锁定粒度**决定了锁的 “影响范围”，
+     - **策略**体现了处理冲突的 “思想路径”。
 
+   - 实际应该由业务场景进行驱动，比如：
+     - 若业务读多写少（如报表系统），可优先考虑**行级读锁**（高并发）+ **乐观锁**（减少写冲突开销）；
+     - 若业务写操作频繁（如电商库存扣减），则需**行级写锁**（减少锁范围）+ **悲观锁**（确保数据安全）。
 ### 全局锁
 
 1. 概念：
@@ -1314,11 +1335,20 @@ SELECT * FROM user WHERE name = 'Tom' FOR UPDATE;
 
 参考资料：https://blog.csdn.net/qq_33591903/article/details/120517405
 
-1. 类型
-   * 错误日志
-   * 二进制日志
-   * 查询日志
-   * 慢查询日志
+1. MySQL日志分类
+
+   MySQL 日志分成 两大类，本质完全不同：
+
+   * **存储引擎层日志（InnoDB 专属）**
+     * **redo log**（重做日志）
+     * undo log（回滚日志）
+     * 作用：保证事务原子性、持久性、崩溃恢复和事务强相关，属于 InnoDB 内部机制
+   * MySQL 服务层日志（Server 层）
+     * bin log（二进制日志）
+     * 错误日志
+     * 查询日志
+     * 慢查询日志
+     * 作用：数据备份、主从同步、问题排查、审计，属于 MySQL 服务层，所有引擎都能用。
 
 #### 错误日志
 
@@ -1736,7 +1766,14 @@ SELECT * FROM user WHERE name = 'Tom' FOR UPDATE;
 
 ### SQL性能分析
 
-1. SQL执行频率
+1. 方法论
+
+   * 慢查询日志定位问题 SQL
+   * EXPLAIN 分析执行计划（关注 type、key、rows、Extra）
+   * 索引优化/SQL 改写
+   * 表结构优化（分库分表、读写分离）
+
+2. SQL执行频率
 
    ![image-20230223103331778](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231033899.png)
 
@@ -1755,7 +1792,7 @@ SELECT * FROM user WHERE name = 'Tom' FOR UPDATE;
    ![image-20230223115318090](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231808259.png)
 
    ![image-20230223180744379](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231807951.png)
-   
+
    | 列名            | 含义                                                         |
    | --------------- | ------------------------------------------------------------ |
    | `type`          | 访问类型：<br>`ALL` → 全表扫描（差）<br>`index` → 扫描索引树<br>`range` → 索引范围查找<br>`ref` → 非唯一索引匹配<br>`eq_ref` → 唯一索引匹配<br>`const` → 主键查找（最好） |
@@ -1770,7 +1807,31 @@ SELECT * FROM user WHERE name = 'Tom' FOR UPDATE;
 
    ![image-20230223103611305](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302231130225.png)
 
-2. 慢SQL优化思路
+   ~~~
+   // 核心配置
+   slow_query_log = 1        # 开启慢查询
+   long_query_time = 1       # 超过 1 秒就算慢查询
+   log_queries_not_using_indexes = 1 # 可选：记录未使用索引的SQL
+   slow_query_log_file = /var/lib/mysql/slow.log # 日志路径
+   ~~~
+
+2. 慢查询日志分析（如何找到问题SQL）
+
+   * 直接打开日志，查看执行时间、锁等待时间、扫描行数、返回行数、具体 SQL
+
+   * 用工具分析，查看哪些 SQL 最慢、执行多少次、总耗时多少
+
+     * 常用工具：`mysqldumpslow`
+
+       ~~~shell
+       mysqldumpslow -s t -t 10 slow.log
+       # -s t 按执行时间排序
+       # -t 10 取前 10 条
+       ~~~
+
+   * 获取问题 SQL，用 EXPLAIN 分析，看有没有走索引（type、key、rows）、是不是全表扫描、是不是回表太多、是不是文件排序
+
+3. 慢SQL优化思路
 
    * 优化SQL语句本身
      * 子查询、嵌套查询
@@ -1784,8 +1845,6 @@ SELECT * FROM user WHERE name = 'Tom' FOR UPDATE;
      * 数据量
    * 数据库配置架构层面
    * 硬件层面
-   
-3. explain分析慢查询
 
 ### 锁分析
 

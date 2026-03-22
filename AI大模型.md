@@ -1376,6 +1376,7 @@ public static void main(String[] args) {
 
 * https://mp.weixin.qq.com/s/s4zCjnhZ-qBB_hSI3hfxhg
 * https://mp.weixin.qq.com/s/V4MLS590ombFreQEF8FtyQ
+* [GitHub - AlexAnys/awesome-openclaw-usecases-zh: 🇨🇳 OpenClaw（个人智能体）中文最佳用例大全 | 40+个真实场景（国内特色 + 海外的国内生态适配）：自动化办公、内容创作、服务器运维、个人助理、知识管理 | 新手友好 | Chinese guide for OpenClaw AI agent use cases · GitHub](https://github.com/AlexAnys/awesome-openclaw-usecases-zh)
 
 ## ChatGPT
 
