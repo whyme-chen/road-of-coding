@@ -1203,6 +1203,36 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
        }
    }
    ```
+   
+3. `@DeclareParents`
+
+   * **Introductions（引入）** 是 AOP（面向切面编程）中 AspectJ 的核心特性（AspectJ 中也叫**inter-type declarations 类型间声明**），核心作用是**为目标对象动态实现指定接口，并由切面为这些对象提供该接口的实现逻辑**，无需修改目标对象的源码，实现了**无侵入的接口实现扩展**
+
+   * Spring AOP 中通过`@DeclareParents`注解实现 Introductions，注解核心作用是**声明匹配的目标类型拥有一个 “新的父接口”**（即动态实现该接口），关键属性 + 规则：
+
+     * **注解标注位置**：标注在切面类的**静态字段**上；
+     * **字段类型**：决定了目标对象要动态实现的**接口类型**；
+     * **value 属性**：AspectJ 类型匹配表达式，指定**哪些目标类需要动态实现该接口**（例：`com.xyz.service.*+` 表示 com.xyz.service 包下所有类及其子类）；
+     * **defaultImpl 属性**：指定接口的**默认实现类**，由这个类为目标对象提供接口方法的具体逻辑。
+
+     ~~~
+     // 核心逻辑是让所有服务层类动态实现 UsageTracked 接口，实现接口的 “使用次数统计” 能力
+     
+     @Aspect
+     public class UsageTracking {
+         // 核心：引入声明
+         @DeclareParents(value="com.xyz.service.*+", defaultImpl=DefaultUsageTracked.class)
+         public static UsageTracked mixin; // 字段类型=要实现的接口：UsageTracked
+     
+         // 通知：调用服务层方法时，执行接口的统计逻辑
+         @Before("execution(* com.xyz..service.*.*(..)) && this(usageTracked)")
+         public void recordUsage(UsageTracked usageTracked) {
+             usageTracked.incrementUseCount(); // 调用接口实现类的统计方法
+         }
+     }
+     ~~~
+
+     
 
 ### 切入点表达式
 
@@ -1425,19 +1455,85 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 * JdkDynamicAopProxy：JDK代理实现
 * CglibAopProxy：CGLIB代理实现
 
-基本流程：
+#### 核心执行流程
 
-1. 容器启动时：
-   * 扫描 @Aspect 切面类
-   * 解析 @Pointcut 和通知方法
-   * 将切面注册为 Advisor
-2. 创建目标 Bean 时：
-   * BeanPostProcessor 检查该 Bean 是否匹配任何 Advisor
-   * 如果匹配 → 用 ProxyFactory 创建代理对象，将代理对象放入 Spring 容器（替代原始 Bean）
-3. 调用方法时：
-   * 代理对象根据 Pointcut 匹配到对应的 Advice
-   * 执行 @Around 通知（可控制是否 proceed 到目标方法）
-   * 执行 @Before → 目标方法 → @AfterReturning / @AfterThrowing → @After
+Spring AOP 的执行流程分为两大阶段：初始化阶段（代理对象创建） 和运行时阶段（代理方法执行 + 通知链执行）。
+
+**阶段 1：初始化阶段 —— 代理对象的创建（项目启动时，Bean 初始化阶段）**
+
+核心目标：扫描切面、解析切点和通知、为目标类创建代理对象并纳入 Spring 容器，关键触发点是 Spring 的Bean 后置处理器（`AnnotationAwareAspectJAutoProxyCreator`是核心的 Bean 后置处理器）。
+
+具体步骤
+
+1. Bean 扫描与注册：Spring 容器扫描所有组件，将`@Aspect`、目标类的 Bean 定义注册到 BeanFactory；
+2. AOP 后置处理器初始化：`AnnotationAwareAspectJAutoProxyCreator`（简称AAJAPC）作为 Bean 后置处理器被初始化，它实现了`BeanPostProcessor`，会在所有 Bean 的初始化前后执行；
+3. 目标 Bean 初始化：Spring 容器创建目标类的原始实例（如`UserService`），完成属性注入和`@PostConstruct`等初始化；
+4. 切面解析：AAJAPC 扫描 BeanFactory 中所有加`@Aspect`的 Bean，通过`AspectJAdvisorFactory`（默认`ReflectiveAspectJAdvisorFactory`）解析：
+   - 解析`@Pointcut`注解，生成`AspectJExpressionPointcut`（切点实例）；
+   - 解析`@Before`/`@Around`等通知注解，将切点 + 通知组合为`AspectJPointcutAdvisor`（切面实例，即 Advisor）；
+   - 将所有 Advisor 存入`AdvisedSupport`（代理配置类）；
+5. 切点匹配：AAJAPC 判断目标类的方法是否匹配任意 Advisor 的切点：
+   - 若不匹配：直接将目标类原始实例纳入 Spring 容器，无代理；
+   - 若匹配：进入代理对象创建流程；
+6. 代理方式选择：AAJAPC 调用`DefaultAopProxyFactory`，根据目标类特性自动选择代理方式：
+   - 目标类实现接口→创建`JdkDynamicAopProxy`；
+   - 目标类未实现接口→创建`CglibAopProxy`；
+7. 代理对象创建：通过`AopProxy`的`getProxy()`方法创建代理对象，代理对象封装了`AdvisedSupport`（包含切点、通知、目标对象等配置）；
+8. 代理对象注册：Spring 容器将代理对象替代目标类的原始实例，纳入 Spring 单例池（`singletonObjects`），后续获取 Bean 时，拿到的都是代理对象。
+
+> 关键：代理对象的创建发生在 Bean 初始化的后置处理阶段，是 Spring AOP 的自动代理核心，开发者无需手动创建代理。
+
+**阶段 2：运行时阶段 —— 代理方法执行 + 通知链执行（项目运行时，调用目标方法时）**
+
+核心目标：通过代理对象执行目标方法，按顺序执行所有匹配的通知逻辑，最终调用原始目标方法，核心是通知链的执行，由`ReflectiveMethodInvocation`的`proceed()`方法驱动。
+
+具体步骤（以`userService.save()`方法调用为例）
+
+1. 调用代理对象方法：开发者调用 Spring 容器中的代理对象方法（如`proxyUserService.save()`），而非原始目标对象；
+
+2. 方法调用封装：代理对象（JDK/CGLIB）将方法调用封装为`ReflectiveMethodInvocation`实例，包含目标对象、目标方法、方法参数、代理对象、AdvisedSupport等核心信息；
+
+3. 通知链生成：通过`AdvisedSupport`的`getInterceptorsAndDynamicInterceptionAdvice()`方法，完成两个核心操作：
+
+   - 切点精准匹配：根据当前执行的目标方法（如`save()`），从所有 Advisor 中筛选出方法级别的匹配 Advisor；
+
+   - 通知适配：通过`AdvisorAdapter`将不同类型的通知（如`MethodBeforeAdvice`
+
+     、`AfterReturningAdvice`）统一适配为`MethodInterceptor`（方法拦截器）
+
+     ，生成有序的通知链（MethodInterceptor []）；
+
+     > 关键：Spring 6.2 会根据`@Order`注解或`Ordered`接口对通知链排序，保证通知的执行顺序符合预期（如 @Before 先执行，@Around 可控制顺序）。
+
+4. 通知链执行入口：调用`ReflectiveMethodInvocation`的 `proceed()`方法 ，开始执行通知链，这是 AOP 执行的核心入口；
+
+5. 按顺序执行通知链：`proceed()`方法通过递归遍历通知链数组，按顺序执行每个`MethodInterceptor`，核心执行逻辑（以前置→环绕→目标→后置→最终→异常为例）：
+
+   ```
+   // 伪代码：proceed()核心逻辑
+   public Object proceed() throws Throwable {
+       if (当前通知链执行完毕) {
+           return 调用目标对象的原始方法; // 最后执行目标方法
+       }
+       // 获取下一个通知拦截器
+       MethodInterceptor interceptor = 通知链[当前索引];
+       当前索引++;
+       // 执行拦截器，递归调用proceed()
+       return interceptor.invoke(this);
+   }
+   ```
+
+   具体执行顺序（Spring 6.2 默认）：
+
+   - 前置通知（@Before）：先执行，如参数校验、日志记录；
+   - 环绕通知（@Around）：执行`proceed()`前的逻辑（可控制目标方法是否执行）；
+   - 目标方法执行：通知链执行完毕后，调用原始目标对象的方法（如`userService.save()`）；
+   - 环绕通知（@Around）：执行`proceed()`后的逻辑（可处理返回值、修改返回结果）；
+   - 后置返回通知（@AfterReturning）：目标方法正常返回后执行，可获取方法返回值；
+   - 最终通知（@After）：无论目标方法是否抛出异常，一定会执行，如资源释放；
+   - 异常通知（@AfterThrowing）：目标方法抛出异常时执行，可捕获并处理异常；
+
+6. 返回执行结果：通知链和目标方法执行完成后，将结果返回给调用者，整个 AOP 执行流程结束。
 
 ### 代理失效
 
@@ -1500,6 +1596,8 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 
    * **`TransactionStatus`**：事务运行状态。
 
+   * `TransactionInterceptor`
+
 6. 事务属性
 
    * 事务的隔离级别
@@ -1536,7 +1634,7 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 
      * 默认情况下，事务在遇到运行期异常（`RuntimeException` 的子类）和`Error`时事务回滚，但是，在遇到检查型（Checked）异常时不会回滚。
 
-7. 注解`@Transactional`使用
+7. 注解`@Transactional`
 
    * 使用范围
 
@@ -1550,8 +1648,13 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 
    * 原理：基于AOP实现
 
+     * 参考：
+    * [手撕@Transactional实现原理！Spring-tx源码全面解析！最近写了好几篇关于Spring事务控制的文章， - 掘金](https://juejin.cn/post/7523073231448834094)
+       * [61 张图，剖析 Spring 事务源码，就是要钻到底！大家好，我是楼仔！ 我终于知道为什么很少有博主愿意写源码系列的文 - 掘金](https://juejin.cn/post/7160485887489343501)
+     * 核心源码：`org.springframework.transaction.interceptor.TransactionAspectSupport#invokeWithinTransaction`
+   
    * 失效场景
-
+   
      * 同一个类中调用 @Transactional 注解的方法，会导致事务失效
      * @Transactional 注解只有作用到 public 方法上事务才生效
 
