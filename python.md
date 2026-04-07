@@ -819,6 +819,22 @@ Python 中的包实现了对模块分组管理的功能。从物理上看，包�
 
 ### pip
 
+1. 简介
+
+2. 常用命令&参数
+
+   ~~~bash
+   # 升级指定包到最新可用版本（若已安装）
+   pip install -U langchain-openai
+   pip install --upgrade langchain-openai
+   pip install langchain-openai --upgrade
+   
+   # -i：指定镜像源（如 -i https://pypi.tuna.tsinghua.edu.cn/simple，国内提速）
+   # -r：从 requirements 文件安装（-r requirements.txt）
+   # -q：静默安装，减少输出日志
+   # -y：自动确认所有安装 / 升级提示（部分 pip 版本支持）
+   ~~~
+
 #### wheel包（`*.whl`）
 
 1. 简介

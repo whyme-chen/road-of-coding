@@ -208,22 +208,20 @@
      -- 注意：distinct关键字作用于所有列，而不是只作用域紧跟其后的一列。
      SELECT DISTINICT 列名 FROM 表名; 
      ~~~
-~~~
      
-* 限制结果
-   
-  ~~~sql
-     //SQL Server和Access中，使用top关键字来限定返回结果的行数
-     SELECT TOP 行数 列名 FROM 表名;
-     //DB2中
-     SELECT 列名 FROM 表名 FETCH FIRST 行数 ROWS ONLY;
-     //Oracle中，基于ROWNUM（行计数器）实现
-     SELEct 列名 FROM 表名 WHERE ROWNUM <=行数;
-     //MySQL、MariaDB、PostgreSQL、SQLite，使用LIMIT子句实现
-     SELECT 列名 FROM 表名 LIMIT 行数;
-     SELECT 列名 FROM 表名 LIMIT 行数 OFFSET 起始行;//注意：第一个被检索的是0行，而非1行
-~~~
+   * 限制结果
 
+     ~~~sql
+       //SQL Server和Access中，使用top关键字来限定返回结果的行数
+          SELECT TOP 行数 列名 FROM 表名;
+          //DB2中
+          SELECT 列名 FROM 表名 FETCH FIRST 行数 ROWS ONLY;
+          //Oracle中，基于ROWNUM（行计数器）实现
+          SELEct 列名 FROM 表名 WHERE ROWNUM <=行数;
+          //MySQL、MariaDB、PostgreSQL、SQLite，使用LIMIT子句实现
+          SELECT 列名 FROM 表名 LIMIT 行数;
+          SELECT 列名 FROM 表名 LIMIT 行数 OFFSET 起始行;//注意：第一个被检索的是0行，而非1行
+     ~~~
 
 ### DCL
 
@@ -241,21 +239,25 @@
 
 1. 概念：函数是指一段可以直接被另一段程序调用的程序或代码。
 
-2. 字符串函数
+2. 聚合函数
+
+3. 字符串函数
 
    ![image-20221117185754047](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211171858195.png)
 
-3. 数值函数
+4. 数值函数
 
    ![image-20221117190537640](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211171905738.png)
 
-4. 日期函数
+5. 日期函数
 
    ![image-20221117191308114](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211171913400.png)
 
-5. 流程函数
+6. 流程函数
 
    ![image-20221117193120191](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211171931769.png)
+
+7. 窗口函数
 
 ## 约束
 
@@ -329,6 +331,84 @@
    * 表子查询(子查询结果为多行多列
 
    > 注意：子查询的位置可以在where、from、select之后
+   
+8. `with`关键字
+
+   * `WITH`关键字用于定义**公共表表达式（CTE，Common Table Expression）**，是一种临时的结果集定义方式，仅在当前 SQL 语句中有效，语法结构分为**单 CTE**和**多 CTE**两种。
+
+   * 语法：
+
+     ~~~sql
+     -- 基础语法：WITH + 多个CTE（用逗号分隔） + 主查询
+     WITH 
+       CTE名称1 AS (CTE1的查询语句),  -- 第一个CTE，结尾加逗号
+       CTE名称2 AS (CTE2的查询语句),  -- 第二个CTE，最后一个CTE结尾无逗号
+       ...
+     CTE名称N AS (CTEN的查询语句)
+     SELECT | INSERT | UPDATE | DELETE  -- 主查询，必须引用CTE（或独立执行）
+     
+     -- 多个 CTE 之间用逗号分隔，最后一个 CTE 后无逗号，直接跟主查询；
+     -- CTE 可以相互引用（比如 CTE2 基于 CTE1 查询），也可以被主查询多次引用；
+     -- CTE 仅在当前 SQL 执行周期内存在，执行完毕后自动销毁，无持久化存储；
+     -- CTE 支持嵌套（在 CTE 的查询语句中再定义 WITH），也支持递归（WITH RECURSIVE，适用于层级 / 树形数据查询）。
+     
+     
+     -- 计算各部门薪资统计
+     WITH department_stats AS (
+         SELECT 
+             department,
+             COUNT(*) AS employee_count,
+             AVG(salary) AS avg_salary,
+             MAX(salary) AS max_salary
+         FROM employees
+         GROUP BY department
+     ),
+     company_stats AS (
+         SELECT 
+             COUNT(*) AS total_employees,
+             AVG(salary) AS company_avg_salary
+         FROM employees
+     )
+     SELECT 
+         d.department,
+         d.employee_count,
+         d.avg_salary,
+         d.max_salary,
+         ROUND((d.avg_salary - c.company_avg_salary) / c.company_avg_salary * 100, 2) AS percentage_diff_from_avg
+     FROM department_stats d
+     CROSS JOIN company_stats c
+     ORDER BY d.avg_salary DESC;
+     ~~~
+
+   * 使用场景
+
+     * 核心价值是**简化复杂 SQL、提升可读性、拆分查询逻辑**，替代传统的子查询（尤其是多层嵌套子查询）和临时表。
+
+     * 复杂查询的逻辑拆分
+
+     * 多次引用同一结果集
+
+     * 替代多层嵌套子查询（解决 “子查询地狱”）
+
+     * 实现递归查询（特有）：通过`WITH RECURSIVE`实现**树形 / 层级数据查询**（比如组织架构、部门层级、商品分类、评论楼中楼），传统 SQL 无法简洁实现此需求。
+
+       ~~~sql
+       -- 递归CTE示例：查询组织架构的层级关系
+       WITH RECURSIVE org_tree AS (
+           SELECT id, name, parent_id, 1 AS level FROM org WHERE parent_id=0  -- 递归基：根节点
+           UNION ALL
+           SELECT o.id, o.name, o.parent_id, ot.level+1 AS level 
+           FROM org o JOIN org_tree ot ON o.parent_id=ot.id  -- 递归步：关联子节点
+       )
+       SELECT * FROM org_tree;
+       ~~~
+
+   * 注意事项
+
+     * 数据库版本支持：MySQL 需8.0 及以上才支持 CTE，MySQL5.7 及以下无此语法（需用子查询 / 临时表替代）；PG、Oracle、SQL Server 全版本支持。
+     * 不可单独执行：CTE 必须跟主查询（SELECT/INSERT/UPDATE/DELETE），仅定义 CTE 而无主查询会报错。
+     * 与子查询的性能等价性：在主流数据库中，优化器会将 CTE 和等价的子查询做相同的执行计划，无需担心 CTE 有性能损耗（避免误区：CTE 不是 “性能优化手段”，是 “可读性优化手段”）。
+     * 避免过度使用：简单查询（单表 / 单层聚合）无需用 CTE，否则会增加代码冗余，适得其反。
 
 ## 视图
 

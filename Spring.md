@@ -1457,7 +1457,10 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 
 ## Spring事务
 
-参考：https://www.bilibili.com/video/BV1WZ4y1P7Bp?p=138&spm_id_from=pageDriver&vd_source=fabefd3fabfadb9324761989b55c26ea
+参考：
+
+* https://www.bilibili.com/video/BV1WZ4y1P7Bp?p=138&spm_id_from=pageDriver&vd_source=fabefd3fabfadb9324761989b55c26ea
+* https://mp.weixin.qq.com/s/Sv4M_UMxl08020ubNVX7EA
 
 1. 事务的作用：在数据层保障一系列的数据库操作同成功同失败。
 
@@ -1554,6 +1557,7 @@ Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接�
 
      * 同一个类中调用 @Transactional 注解的方法，会导致事务失效
      * @Transactional 注解只有作用到 public 方法上事务才生效
+     * 未指定回滚异常时，抛出受检查异常
 
 ## 数据访问
 

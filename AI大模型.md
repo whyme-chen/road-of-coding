@@ -1151,6 +1151,27 @@ Github：https://github.com/huggingface/transformers
    * 获取客户端对象
    * 调用模型
    * 处理结果
+   
+2. 快速使用
+
+   ~~~python
+   import os
+   from openai import OpenAI
+   
+   # 注意: 不同地域的base_url不通用（下方示例使用北京地域的 base_url）
+   # - 华北2（北京）: https://dashscope.aliyuncs.com/compatible-mode/v1
+   # - 美国（弗吉尼亚）: https://dashscope-us.aliyuncs.com/compatible-mode/v1
+   # - 新加坡: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+   client = OpenAI(
+       api_key=os.getenv("DASHSCOPE_API_KEY"),
+       base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+   )
+   completion = client.chat.completions.create(
+       model="qwen3.5-plus",
+       messages=[{'role': 'user', 'content': '你是谁？'}]
+   )
+   print(completion.choices[0].message.content)
+   ~~~
 
 ### 阿里云百炼调用
 
@@ -1176,16 +1197,26 @@ Github：https://github.com/huggingface/transformers
    - **模型输入/输出（Model I/O）**：与语言模型交互的接口。
    - **数据连接（Data connection）**：与特定应用程序的数据进行交互的接口。
    - **链（Chains）**：将组件组合实现端到端应用。
+   - 模型（Models）
+   - 提示词（Prompt）
    - **记忆（Memory）**：用于链的多次运行之间持久化应用程序状态。
+   - 索引（Index）
+     - 转换加载器
+     - 公共数据集或服务加载器
+     - 专有数据集或服务加载器
    - **代理（Agents）**：扩展模型的推理能力，用于复杂的应用的调用序列。
    - **回调（Callbacks）**：扩展模型的推理能力，用于复杂的应用的调用序列。
    
+   ![img](https://pic3.zhimg.com/v2-b70e09609f45fd2238ad6e2f06601e08_1440w.jpg)
+   
 3. 模型
 
-   * 主要支持三中类型的模型
+   * 主要支持三种类型的模型
      * LLMs：技术范畴的统称，主要用于文本生成场景
      * 聊天模型：应用范围的细分，主要用于聊天场景
      * 文本嵌入模型：接收文本作为输入，输出向量
+   
+4. 基本使用
 
 ## LangChain4j
 
@@ -1284,6 +1315,10 @@ public static void main(String[] args) {
 1. 基本流程：用户提问→向量检索相关文档→将文档 + 问题作为 Prompt 传给大模型→大模型生成答案；
 2. 实践
    * 用 Python/Java 调用**Embedding 模型**（通义千问 / 百度免费 Embedding 接口），将**本地文档（PDF/MD）** 转成向量，存入 Chroma；
+
+### Milvus
+
+文档：[Milvus 向量数据库文档](https://milvus.io/docs/zh)
 
 ## Agent开发
 

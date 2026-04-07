@@ -4,6 +4,7 @@
 
 * https://www.bilibili.com/video/BV1cr4y1671t/?p=1&vd_source=fabefd3fabfadb9324761989b55c26ea
 * https://www.bilibili.com/video/BV13R4y1v7sP?spm_id_from=333.788.player.switch&vd_source=fabefd3fabfadb9324761989b55c26ea&p=19
+* 《Redis 高手心法》
 
 ## 基础
 
@@ -100,6 +101,13 @@ Redis源码：https://github.com/redis/redis
 6. key的层级
 
    ![image-20230221150559429](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302211506149.png)
+   
+7. Redis vs Memcached
+
+   * 数据类型：Memcached 仅支持字符串类型，而 Redis 支持五种不同的数据类型，可以更灵活地解决问题。
+   * 持久化：Redis 支持两种持久化策略：RDB 快照和 AOF 日志，而 Memcached 不支持持久化。
+   * 分布式：Memcached 不支持分布式，只能通过在客户端使用一致性哈希来实现分布式存储，这种方式在存储和查询时都需要先在客户端计算一次数据所在的节点。Redis Cluster 实现了分布式的支持。
+   * 内存管理：在 Redis 中，并不是所有数据都一直存储在内存中，可以将一些很久没用的 value 交换到磁盘，而 Memcached 的数据则会一直在内存中。
 
 ### 数据类型及常用命令
 
@@ -173,6 +181,8 @@ flushall
    * `setnx`
    * `setex`
    * `getset`
+3. 常用场景
+   * 计数器
 
 ![image-20230221114914932](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302211149092.png)
 
@@ -251,8 +261,6 @@ flushall
    
    ~~~
 
-   
-
 3. 应用场景
 
    * 交友软件附近的人
@@ -277,7 +285,7 @@ flushall
 
 1. 说明
    * 用于做基数统计的算法
-   * 有点在于输入元素数量或体积非常非常大时，计算基础所需的空间总是固定且小的
+   * 优点在于输入元素数量或体积非常非常大时，计算基础所需的空间总是固定且小的
    * 在Redis中，每个HyperLogLog键只需要12KB内存，就可以计算接近2^64个不同元素的基数
 2. 常用命令
 3. 应用场景
@@ -597,6 +605,8 @@ redis的java客户端很多，官方推荐有三种：
 
    ![image-20230221200923748](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302212009785.png)
 
+### Redisson
+
 ### SpringDataRedis
 
 1. 简介
@@ -706,6 +716,8 @@ redis的java客户端很多，官方推荐有三种：
 
 ## 架构模式与设计
 
+Redis通过以下相关设计保证高并发和高可用。
+
 ### 单线程执行模型
 
 1. 核心理解：
@@ -789,6 +801,22 @@ Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**�
 | 并发瓶颈         | 单 CPU 核心，耗时操作阻塞      | 锁竞争、磁盘 IO 瓶颈             |
 
 简单说，两者的线程模型设计，都是**适配自身的存储介质和操作特性**——Redis 是内存数据库，单线程性价比最高；MySQL 是磁盘数据库，多线程能利用多核掩盖磁盘 IO 的耗时。
+
+#### 文件事件处理器
+
+参考：
+
+* [Redis 和 Memcached 的区别 | advanced-java](https://java.doocs.org/high-concurrency/redis-single-thread-model)
+
+1. 结构
+   * 多个 socket
+   * IO 多路复用程序
+   * 文件事件分派器
+   * 事件处理器（连接应答处理器、命令请求处理器、命令回复处理器）
+
+#### I/O多路复用模型
+
+具体参考：[I/O多路复用模型](.java.md#/O多路复用模型)
 
 ### 主从模式（Replica）
 
@@ -908,6 +936,7 @@ Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**�
    **相关问题**
 
    * 从机可以进行写操作吗？
+
    * 主机shutdown后，从机会变为主机吗？主机重启后，从机是否可以顺利同步？
    * 从机shutdown后重启，是否可以从主机中正常同步复制？
 
@@ -921,6 +950,8 @@ Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**�
    * **加载RDB文件**：从服务器清空旧数据，载入 RDB 文件恢复主服务器快照状态。
    * **发送缓冲命令**：主服务器将复制缓冲区中的写命令发送给从服务器执行。
    * **持续同步**：进入稳定阶段，主服务器实时推送新写命令给从服务器（基于长连接）。
+
+   ![Redis-master-slave-replication](https://java.doocs.org/assets/redis-master-slave-replication.DjXBNfdF.png)
 
 4. 缺点
 
@@ -938,7 +969,7 @@ Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**�
 
    * 主从监控
    * 消息通知
-   * 故障转移
+   * 故障转移（failover）
    * 配置中心
 
 3. 架构
@@ -1033,9 +1064,9 @@ Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**�
 
 ### 集群模式（Cluster）
 
-1. 定义：
-   * Redis 提供的一种分布式架构方式，用于实现数据的分片（sharding）和高可用性（high availability）。
-   * 在 Redis 集群中，数据会分布在多个 Redis 节点上，并且集群能够自动管理节点之间的故障转移。即一个提供在多个Redis节点间共享数据的程序集
+1. 简介：
+   * Redis 提供的一种分布式架构方式，用于实现数据的分片（sharding）和高可用性（high availability）。主要是针对**海量数据+高并发+高可用**的场景。
+   * 在 Redis 集群中，数据会分布在多个 Redis 节点上，并且集群能够自动管理节点之间的故障转移。即一个提供在多个Redis节点间共享数据的程序集。每个节点通常开放两个端口，6379用于客户端连接处理，16379用于节点间通信，比如故障检测、配置更新、故障转移授权。
 2. 特点
    * **数据分片**：
      - Redis集群通过**哈希槽**（hash slots）将数据分布在不同的节点上，Redis 集群有 16384 个哈希槽，所有的数据键（key）通过通过CRC16校验后通过哈希算法映射到某个哈希槽，再将哈希槽映射到集群中的节点。（建议1000个）
@@ -1066,8 +1097,6 @@ Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**�
      * 哈希槽实质就是一个数组，数组[0,2^14-1]形成hash slot空间。
    * 为什么槽位个数的16384个？
 
-### 多级缓存
-
 ### 发布订阅
 
 1. 简介
@@ -1082,6 +1111,26 @@ Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**�
    * **消息队列**：Redis 的发布/订阅可以用于构建简单的消息队列系统，多个客户端订阅同一个频道，然后可以消费和处理消息。
    * **实时数据同步**：多个系统或客户端可以通过 Redis Pub/Sub 进行实时数据同步。例如，多个用户在一个共享文件或数据表上进行操作时，系统可以推送更新给所有订阅者。
    * **缓存失效通知**：当缓存数据更新或失效时，可以发布通知消息，其他系统或应用程序订阅并获取这些变化，进行相应的数据更新或重新加载。
+
+### 过期策略&内存淘汰
+
+1. 过期策略：**定期删除+惰性删除**
+
+   * 定期删除：Redis 默认是每隔 100ms 就随机抽取一些设置了过期时间的 key，检查其是否过期，如果过期就删除。
+   * 惰性删除：Redis获取某个 key 的时候，会进行检查 ，若这个 key 设置了过期时间且过期，则会删除该key，不返回任何数据。
+
+2. 内存淘汰
+
+   > 对于以下场景通过内存淘汰策略进行兜底：若定期删除漏掉了很多过期 key，且该期间也未进行查询触发惰性删除，此时仍然存在大量过期 key 堆积在内存中，导致 Redis 内存块耗尽。
+
+   Redis 内存淘汰机制有以下几个：
+
+   - noeviction: 当内存不足以容纳新写入数据时，新写入操作会报错。（基本不适用）
+   - allkeys-lru：当内存不足以容纳新写入数据时，在键空间中，移除最近最少使用的 key（最常用的）。
+   - allkeys-random：当内存不足以容纳新写入数据时，在键空间中，随机移除某个 key。
+   - volatile-lru：当内存不足以容纳新写入数据时，在设置了过期时间的键空间中，移除最近最少使用的 key。
+   - volatile-random：当内存不足以容纳新写入数据时，在设置了过期时间的键空间中，随机移除某个 key。
+   - volatile-ttl：当内存不足以容纳新写入数据时，在设置了过期时间的键空间中，有更早过期时间的 key 优先移除。
 
 ## 应用场景实践
 
@@ -1362,7 +1411,27 @@ github：https://github.com/alibaba/canal
 1. 典型场景
    * 秒杀
 
+### 多级缓存
+
 ## 原理&问题分析
+
+### 底层数据结构
+
+#### SDS
+
+Redis 的 String 类型的底层实现并不是 C 语言中的字符串（即以空字符 `\0` 结尾的字符数组），而是自己编写了 [SDS](https://github.com/antirez/sds)（Simple Dynamic String，简单动态字符串）来作为底层实现。Redis7.0 SDS源码：https://github.com/redis/redis/blob/7.0/src/sds.h
+
+#### 字典
+
+#### 跳跃表
+
+参考：[Redis为什么用跳表实现有序集合 | JavaGuide](https://javaguide.cn/database/redis/redis-skiplist.html)
+
+### 为什么快
+
+参考：https://twitter.com/alexxubyte/status/1498703822528544770
+
+![why-redis-so-fast](https://oss.javaguide.cn/github/javaguide/database/redis/why-redis-so-fast.png)
 
 ### 单线程 vs 多线程
 
@@ -1486,6 +1555,5 @@ github：https://github.com/alibaba/canal
 
 Redis性能主要存在三个方面：CPU、内存、网络
 
-Redis常见数据类型的底层结构
 Redis通信模型
 Redis的内存策略
