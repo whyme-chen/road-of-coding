@@ -1010,7 +1010,7 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
 
    ![image-20230411174057851](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111740919.png)
 
-3. undo log日志：主要用于事务 回滚时恢复原来的数据
+3. undo log日志：主要用于事务回滚时恢复原来的数据
 
    ![image-20230411174234417](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202304111742417.png)
 
@@ -1026,7 +1026,7 @@ MVCC 与锁的协同工作示例（以 RR 级别为例）如下：
    
 5. 基本实现流程
 
-   当事务执行快照读（普通 SELECT）\**时，InnoDB 会按以下步骤，结合\**ReadView 规则和undo log 版本链找到可见数据：
+   当事务执行快照读（普通 SELECT）时，InnoDB 会按以下步骤，结合ReadView 规则和undo log 版本链找到可见数据：
 
    1. 取当前数据最新版本：先拿到数据表中该行数据的最新物理版本，获取其隐藏字段`trx_id`（最后修改该数据的事务 ID）和`roll_pointer`（版本链指针）。
    2. 第一次可见性比对：用最新版本的`trx_id`，按照 ReadView 的4 条优先级规则依次判断：

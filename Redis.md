@@ -607,6 +607,8 @@ redis的java客户端很多，官方推荐有三种：
 
 ### Redisson
 
+Github：https://github.com/redisson/redisson
+
 ### SpringDataRedis
 
 1. 简介
@@ -1409,9 +1411,94 @@ github：https://github.com/alibaba/canal
 ### 分布式锁
 
 1. 典型场景
+   
    * 秒杀
+   
+2. 基本实现
+
+   * 加锁使用`SETNX` 命令实现互斥，如果 key 不存在的话，设置 key 的值。如果 key 已经存在， `SETNX` 啥也不做。
+
+   * 释放锁，直接通过 `DEL` 命令删除对应的 key 即可。
+
+     * 为了防止误删到其他的锁和保证解锁操作的原子性，通常会使用 Lua 脚本通过 key 对应的 value（唯一值）来判断。因为 Redis 在执行 Lua 脚本时，可以以原子性的方式执行，从而保证了锁释放操作的原子性。
+
+       * 本地线程持有的**value 值**是**每个线程加锁时动态生成的唯一标识**，加锁时由当前线程**实时生成**，生成后直接存在**本地线程上下文**中（如`ThreadLocal`），释放锁时从本地取出即可，无需跨进程 / 跨机器传递。
+     
+       * 主流的生成方案
+     
+         * UUID + 线程 ID（最常用，实现简单）
+     
+           示例：
+     
+         ```
+           UUID.randomUUID().toString() + "-" + Thread.currentThread().getId()
+         ```
+     
+         * 雪花算法（适合有分布式 ID 生成组件的场景，性能更高）
+     
+         * 机器 IP + 进程 ID + 线程 ID + 时间戳（兜底方案，确保唯一性）
+     
+       ~~~java
+       // 释放锁时，先比较锁对应的 value 值是否相等，避免锁的误释放
+       if redis.call("get",KEYS[1]) == ARGV[1] then
+           return redis.call("del",KEYS[1])
+       else
+           return 0
+       end
+           
+       
+       // 全局ThreadLocal，存储当前线程持有的分布式锁value
+       private static final ThreadLocal<String> LOCK_VALUE_HOLDER = new ThreadLocal<>();
+       
+       // 加锁时：生成唯一value，存入ThreadLocal，再执行redis加锁
+       public boolean lock(String lockKey, long expireTime) {
+           String uniqueValue = UUID.randomUUID().toString() + "-" + Thread.currentThread().getId();
+           // redis加锁：SET lockKey uniqueValue EX expireTime NX（原子操作）
+           Boolean success = stringRedisTemplate.opsForValue().setIfAbsent(lockKey, uniqueValue, expireTime, TimeUnit.SECONDS);
+           if (Boolean.TRUE.equals(success)) {
+               LOCK_VALUE_HOLDER.set(uniqueValue); // 加锁成功，本地存储value
+               return true;
+           }
+           return false;
+       }
+       
+       // 释放锁时：从ThreadLocal取出value，执行对比+删除（必须原子操作，用Lua脚本）
+       public void unlock(String lockKey) {
+           String uniqueValue = LOCK_VALUE_HOLDER.get();
+           if (uniqueValue == null) {
+               return; // 未持有锁，直接返回
+           }
+           // Lua脚本：确保“获取value-对比-删除”原子性，避免并发误删
+           String luaScript = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+           stringRedisTemplate.execute(new DefaultRedisScript<>(luaScript, Long.class), Collections.singletonList(lockKey), uniqueValue);
+           LOCK_VALUE_HOLDER.remove(); // 释放后清除ThreadLocal，防止内存泄漏
+       }
+       ~~~
+     
+     * 为了保证锁的释放，通常会给对应的key设置一个过期时间。
+     
+     * 但是因为锁内操作处理时间不易评估，设置过期时间过长，导致操作完成时锁还未释放，设置过期时间过短，锁提前释放，会通过Redission中的看门狗机制来实现锁续期。
+
+3. 看门狗机制
+
+   * 未指定锁超时时间，使用 Watch Dog 自动续期机制
+   * 默认情况下，每过 10 秒，看门狗就会执行续期操作，将锁的超时时间设置为 30 秒
+
+4. 可重入分布式锁
+
+   * 核心是为每个锁关联一个可重入计数器和一个占有它的线程
+   * 现有方案：Redission内置多种类型的锁比如可重入锁（Reentrant Lock）、自旋锁（Spin Lock）、公平锁（Fair Lock）、多重锁（MultiLock）、 红锁（RedLock）、 读写锁（ReadWriteLock）。
+
+5. 集群情况下分布式锁的可靠性
+
+   * 问题：由于 Redis 集群数据同步到各个节点时是异步的，如果在 Redis 主节点获取到锁后，在没有同步到其他节点时，Redis 主节点宕机了，此时新的 Redis 主节点依然可以获取锁，所以多个应用服务就可以同时获取到锁。
+   * 解决方案：[RedLock](https://redis.io/topics/distlock)
+     * Redlock 实现比较复杂，性能比较差，发生时钟变迁的情况下还存在安全性隐患。
+     * 实际项目中不建议使用 Redlock 算法，成本和收益不成正比，可以考虑基于 Redis 主从复制+哨兵模式实现分布式锁。
 
 ### 多级缓存
+
+具体见：[多级缓存](./系统架构设计.md#多级缓存案例)
 
 ## 原理&问题分析
 
