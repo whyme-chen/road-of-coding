@@ -576,6 +576,7 @@
 参考：
 
 * [规范驱动开发（Spec-Driven Development）深入解析——从方法论演进到 AI 时代的软件工程范式转移 - 深蓝 - 博客园](https://www.cnblogs.com/studyzy/p/19638317)
+* [spec-kit/spec-driven.md at main · github/spec-kit · GitHub](https://github.com/github/spec-kit/blob/main/spec-driven.md)
 
 ### Spec-kit
 
@@ -1143,6 +1144,7 @@ Github：https://github.com/huggingface/transformers
    * curl直接调用
    * 各语言代码中使用sdk进行调用
      * python语言的`openAi`库
+     * 各供应商提供的客户端调用sdk
    * 使用Chatbox等图形化客户端或工具
 
 ### OpenAI库
@@ -1217,6 +1219,9 @@ Github：https://github.com/huggingface/transformers
      * 文本嵌入模型：接收文本作为输入，输出向量
    
 4. 基本使用
+
+   * 提示词
+     * 通用提示词模板`PromptTemplate`
 
 ## LangChain4j
 
@@ -1586,6 +1591,21 @@ LibLibAI：https://www.liblib.art/
 
 1. 简介
    * 一款专注于代码相关功能的 AI 工具，通常具备代码生成、代码解释、代码调试等功能，能帮助开发者提高编码效率，支持多种编程语言，以简洁高效的代码交互界面为特色，为开发者提供便捷的代码编写与优化辅助。
+2. 使用认知
+   * 模型响应具有不确定性，概率性
+   * 不同模型有不同特性，选择合适的模型很重要
+   * 可以使用多模态对需求进行描述
+   * 数据的实时性、专业性会导致模型产生幻觉，因此模型给出的答案并不一定正确
+   * token决定了模型的计费方式，同时也是衡量模型速度的指标
+   * 上下文包含系统提示词、用户提示词、历史对话等，并且具有一定的长度限制
+   * 工具调用让模型能够主动探索并与其他系统交互，工具主要包含三个组成部分：
+     * 名称，例如 `read_file` 或 `search_web`
+     * 描述，用于告知模型何时以及如何使用该工具
+     * 参数，即工具运行所需的输入
+   * 工具调用的使用会带来一定成本的增加，但这是值得的
+   * [MCP](https://cursor.com/marketplace) (Model Context Protocol，模型上下文协议) 让 AI 模型在不同应用间使用并集成各类工具
+   * Agents在目标清晰、模式成熟的任务上表现出色。
+   * 使用Agents目标不是消除人工参与，而是放大你的成效。人员担任架构师和审阅者，Agents负责实现细节。
 
 ## Trace
 
