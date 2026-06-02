@@ -492,7 +492,7 @@
 
    ![image-20260110120252986](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20260110120252986.png)
 
-## 智能体
+## 智能体（Agent）
 
 1. 智能体（AI Agent）
 
@@ -578,11 +578,21 @@
 * [规范驱动开发（Spec-Driven Development）深入解析——从方法论演进到 AI 时代的软件工程范式转移 - 深蓝 - 博客园](https://www.cnblogs.com/studyzy/p/19638317)
 * [spec-kit/spec-driven.md at main · github/spec-kit · GitHub](https://github.com/github/spec-kit/blob/main/spec-driven.md)
 
+常见的落地方案有：
+
+* spec-kit
+* kiro
+* open-spec
+
 ### Spec-kit
 
 项目地址：[GitHub - github/spec-kit: 💫 Toolkit to help you get started with Spec-Driven Development · GitHub](https://github.com/github/spec-kit)
 
 官网：[Spec Kit - AI-Powered Specification-Driven Development Toolkit](https://speckit.org/)
+
+## Harness Engineering
+
+
 
 # 模型训练与微调
 
@@ -1606,6 +1616,11 @@ LibLibAI：https://www.liblib.art/
    * [MCP](https://cursor.com/marketplace) (Model Context Protocol，模型上下文协议) 让 AI 模型在不同应用间使用并集成各类工具
    * Agents在目标清晰、模式成熟的任务上表现出色。
    * 使用Agents目标不是消除人工参与，而是放大你的成效。人员担任架构师和审阅者，Agents负责实现细节。
+3. Agent
+   * 组成：
+     * 大模型（Model）
+     * 工具（Tools）
+     * 提示词/规则（Instructions）
 
 ## Trace
 
@@ -1635,6 +1650,7 @@ datawhalechina系列：
 * [开源大模型食用指南](https://github.com/datawhalechina/self-llm)
 * [动手学大模型应用开发](https://www.datawhale.cn/learn/summary/19)
 * [面向开发者的LLM入门课程](https://github.com/datawhalechina/llm-cookbook)
+* [GitHub - datawhalechina/Agent-Learning-Hub: AI Agent 学习路线与资料库收集 · GitHub](https://github.com/datawhalechina/Agent-Learning-Hub)
 
 +++
 

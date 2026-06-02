@@ -444,6 +444,37 @@ java基础（集合+泛型+注解+反射）+设计模式-->框架源码（mybati
    * Resource Representational State Transfer
 3. Restful Api 规范
 
+### Webhook
+
+参考：
+
+* [Web hooks to revolutionize the web :: Jeff Lindsay](https://progrium.github.io/blog/2007/05/03/web-hooks-to-revolutionize-the-web/)
+
+1. 简介
+   * 一种事件驱动的轻量级通信，可通过 HTTP 在应用之间自动发送数据
+   * 允许系统之间在事件发生时主动传递信息，而无需持续轮询。
+   * 因为通信责任落在了服务器而非客户端上。与客户端不断发送 HTTP 请求来请求数据，直至服务器作出响应的方式不同，服务器在数据可用时会立即向客户端发送一个 HTTP POST 请求。通常被称为*“反向 API”* 或*“推送 API”*。
+   * 简单理解：网络钩子
+     * 传统：你**主动轮询**去查别人有没有新数据（耗流量、延迟）
+     * WebHook：对方**主动推送**消息到你的地址（实时、高效）
+2. 基本实现流程
+   * 提供一个公网可访问的 HTTP 接口地址（URL）
+   * 在第三方平台配置这个 URL 作为回调地址
+   * 第三方触发事件（付款成功、消息推送、订单生成）
+   * 第三方自动 POST 请求 把数据 JSON 发给你的接口
+   * 接口接收数据、执行业务逻辑
+3. 核心要素
+   * 回调地址：公网 URL（本地 [localhost](https://localhost) 不行）
+   * 请求方式：几乎都是 `POST`
+   * 数据格式：绝大多数 `JSON`
+   * 可选：加密钥token，签名校验，限制来源IP（防伪造请求）
+4. 常见场景
+   * 微信 / 企业微信机器人消息推送
+   * 支付宝 / 微信支付异步回调
+   * 电商订单同步、物流推送
+   * 代码仓库（GitHub/Gitee）提交回调
+   * 客服系统、表单提交自动推送
+
 ### API版本控制
 
 ### 统一响应对象
