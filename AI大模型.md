@@ -498,12 +498,18 @@
 
    * **以 LLM 驱动的自主决策与任务执行系统**，可理解为一个 “全能管家” 或 “项目经理”，它**能够感知环境、自主规划、进行决策和执行动作以实现目标。**
    * 智能体在自主能力、决策能力、协作交互等方面展现出优势弥补了大模型的不足，是未来大模型最主流的使用方式。
+   * 可以将Agent 类比为"具有特定角色/知识的人。在Agent 设计中，System Prompt 塑造角色身份，Skill 注入领域知识，Memory 积累历史经验，Tool 赋予操作能力。就像一个新员工入职，你给他：
+     *  岗位说明书（System Prompt）
+     * 培训手册（Skills）
+     * 笔记本（Memory）
+     * 工具权限（Tools）
 
 2. 传统系统vs智能体
 
    * 现有前后端系统更像 “被动响应工具”—— 用户明确指令（比如点按钮查数据、输入关键词搜文件），系统按固定流程返回结果；
    *  Agent 在 LLM 的核心驱动下，除了能精准理解用户模糊需求（比如 “帮我整理上周项目会议里和成本相关的待办”，而非用户手动筛选），还能主动拆解任务（比如 “先定位会议记录文件→提取成本相关段落→识别待办项→按优先级排序”），甚至自主调用工具（如调用文档工具、表格工具）完成闭环，而不是依赖用户一步步操作。
    * 简单说，现有前后端是 “用户说一步，做一步”；Agent 是 “用户说目标，它自己想步骤、做全程”，LLM 的理解分析能力是基础，但 **“自主规划执行” 才是它区别于传统系统的关键**。
+   * 纯 LLM 只是一个 autoregressive text generator——它只能预测下一个 token。
 
 3. 发展阶段
 
@@ -522,16 +528,52 @@
    * Tool Use：调用外部工具扩展能力编辑
    * Planning：通过任务分解、反思与自省框架实现复杂任务处理。例如，利用思维链(chain of Thought)将目标拆解为子任务，并通过反馈优化策略。
    * Action：实际执行决策模块，包括软件接口操作和物理交互。
+   
+5. ReAct范式（Reason + Act循环）
+
+### Memory
+
+1. 简介
+   * memory：能跨会话/跨任务记住上下文，不"失忆"
+2. 核心概念
+   * 向量：将文字的语义信息，转换成一串固定长度的数字列表
+   * 文本嵌入模型
+     * 常用：text-embedding-v1
+   * 向量嵌入 / Embedding
+   * 相似度检索
+3. 常用的向量数据库
+   * Milvus
+   * Pinecone
+   * Chroma
+
+### Tools & Skills
+
+1. 简介
+   * tool：能操作外部世界（执行命令、调 API、读写文件）
+   * Skill/Plugin：复用的专业知识库和工作流
+
+### Multi-Agent
+
+1. 简介
+   * 单 Agent 做执行，多 Agent 做编排。
+   * 目前Agent领域的一条主线，也是各平台差异化的重要战场。
 
 ## MCP
 
+参考：
+
+* [Introducing the Model Context Protocol \ Anthropic](https://www.anthropic.com/news/model-context-protocol)
+* [(18 条消息) MCP (Model Context Protocol)，一篇就够了。 - 知乎](https://zhuanlan.zhihu.com/p/29001189476)
+* https://help.aliyun.com/zh/model-studio/qwen-function-calling?spm=a2c4g.11186623.help-menu-2400256.d_0_7_1.3e6e2b70099wFz#0548fe3958jh6
+
 1. Function Calling
-   * 参考：https://help.aliyun.com/zh/model-studio/qwen-function-calling?spm=a2c4g.11186623.help-menu-2400256.d_0_7_1.3e6e2b70099wFz#0548fe3958jh6
 2. MCP（Model Context Protocol, 模型上下文协议）
    * 一种标准化通信协议，其核心思想是在 AI Agent 和外部工具之间建立一个标准化的、通用的 “通信层”，就像是标准化的 USB 接口，让智能体与外部工具、数据源及 API 资源的连接问题变得更加简单。相比 Function Calling，MCP 更灵活且易于使用。
    * Agent与其他工具间的交互，调用外部工具、API、访问数据库、执行代码等
 3. A2A：
    * Agent与Agent（或用户)之间交互，理解其他Agent的意图、协同完成任务，与用户进行自然对话
+
+## ACP
 
 ## RAG
 
@@ -551,19 +593,6 @@
    * 生成：将检索的文本块与原始查询合并共同构成Prompt提示词输入大语言模型，生成具备上下文关联的回答
 
    ![image-20260313230950595](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20260313230950595.png)
-
-## 向量数据库
-
-1. 核心概念
-   * 向量：将文字的语义信息，转换成一串固定长度的数字列表
-   * 文本嵌入模型
-     * 常用：text-embedding-v1
-   * 向量嵌入 / Embedding
-   * 相似度检索
-2. 常用的向量数据库
-   * Milvus
-   * Pinecone
-   * Chroma
 
 ## Vibe Coding
 
@@ -590,9 +619,42 @@
 
 官网：[Spec Kit - AI-Powered Specification-Driven Development Toolkit](https://speckit.org/)
 
-## Harness Engineering
+## AI工程化方法论
 
+参考：
 
+* https://www.bilibili.com/video/BV1Zk9FBwELs
+
+| 概念                    | 核心定位   | 核心问题                                           | 核心隐喻           | 一句话总结                                 |
+| ----------------------- | ---------- | -------------------------------------------------- | ------------------ | ------------------------------------------ |
+| **Prompt Engineering**  | 模型交互层 | 怎么说？（如何让模型理解单次意图，把任务描述清楚） | 和马说话的技巧     | 打磨输入指令，从模型已有能力中选择正确输出 |
+| **Context Engineering** | 信息系统层 | 给什么？（如何提供完整上下文）                     | 给马准备草料和地图 | 动态管理上下文窗口，提供任务所需全部信息   |
+| **Harness Engineering** | 控制系统层 | 怎么管？（如何确保安全稳定可靠）                   | 给马套上缰绳和马鞍 | 构建运行时环境与约束，让模型能力稳定落地   |
+
+### Prompt Engineering
+
+1. 简介
+
+### Context Engineering
+
+1. context
+   * 所有会影响模型当前决策的信息总和
+   * 典型应用-RAG
+   * Skills采用渐进式披露的加载方式
+   * 上下文优化追求的是按需加载、渐进式加载、动态加载
+
+### Harness Engineering
+
+1. 简介
+   * 当模型从”回答问题“到”执行任务“过程中系统不能只负责读取信息，还要负责驾驭整个过程
+2. 构成
+   * Harness=Agent-model，即除模型外，几乎所有可以决定稳定交付的组件都可以算是Harness
+   * 分层：上下文管理、工具系统、执行编排、状态与记忆、评估与观测、约束与恢复
+
+* 如何拆解任务
+* 如何管理状态
+* 如何处理和校验关键步骤流程
+* 失败后的恢复容错
 
 # 模型训练与微调
 
@@ -1418,6 +1480,8 @@ public static void main(String[] args) {
 
 主要记录一些常用的大模型平台，部署开发工具、客户端工具、社区、开源项目等
 
+Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Tool 赋予执行能力、Skill赋予领域知识，让模型从"对话者"进化为"执行者"。一个 Agent  就像一个拥有特定角色和专业知识的人，通过工具、记忆和对话不断积累领域能力。Claude、Cursor、Hermes 等产品都遵循这个范式，但自定位不同——有的是模型层、有的是产品层、有的是框架层——在协作机制、记忆系统、自我完善能力上各有所长。
+
 ## OpenClaw
 
 官网：[OpenClaw — Personal AI Assistant](https://openclaw.ai/)
@@ -1427,6 +1491,30 @@ public static void main(String[] args) {
 * https://mp.weixin.qq.com/s/s4zCjnhZ-qBB_hSI3hfxhg
 * https://mp.weixin.qq.com/s/V4MLS590ombFreQEF8FtyQ
 * [GitHub - AlexAnys/awesome-openclaw-usecases-zh: 🇨🇳 OpenClaw（个人智能体）中文最佳用例大全 | 40+个真实场景（国内特色 + 海外的国内生态适配）：自动化办公、内容创作、服务器运维、个人助理、知识管理 | 新手友好 | Chinese guide for OpenClaw AI agent use cases · GitHub](https://github.com/AlexAnys/awesome-openclaw-usecases-zh)
+
+## Hermes Agent
+
+Github：[NousResearch/hermes-agent: The agent that grows with you](https://github.com/NousResearch/hermes-agent)
+
+网站：[Hermes Agent — The Agent That Grows With You | Nous Research](https://hermes-agent.nousresearch.com/)
+
+社区站点：
+
+* [Hermes Agent 中文文档、安装教程与社区 | Hermes Agent 中文社区](https://hermesagent.org.cn/)
+* [Hermes Agent | 和你一起变聪明的 AI 智能体](https://hermesagents.net/zh/)
+
+1. 简介
+
+   * ous Research 开发的开源自主 AI 智能体
+
+2. 安装
+
+   ~~~shell
+   # 国内镜像
+   curl -fsSL https://res1.hermesagent.org.cn/install.sh | bash
+   ~~~
+
+   
 
 ## ChatGPT
 

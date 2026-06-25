@@ -1,4 +1,4 @@
-Linux
+# Linux
 
 ## Linux简介
 
@@ -95,9 +95,15 @@ Linux
 
      ![image-20221118224300935](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211182252792.png)
 
-7. 登录与连接
+7. 命令说明与帮助文档
 
-   * 提示符：在Linux当中，默认root的提示字符为 # ，而一般身份使用者的提示字符为 $
+   * `--help`'
+
+   * `man`
+
+     * 数字含义
+
+     ![image-20260603225243554](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20260603225243554.png)
 
 8. Linux目录结构简介
 
@@ -1005,7 +1011,7 @@ Linux中一切皆文件。
    ├── srv                 # 存放服务相关的数据
    ├── sys                 # 虚拟文件系统，包含系统信息
    ├── tmp                 # 存放临时文件
-   ├── usr                 # 存放用户和系统的应用程序和文件
+   ├── usr                 # unix system resoures放用户和系统的应用程序和文件
    │   ├── bin             # 用户和系统命令（二进制可执行文件）
    │   ├── include         # C/C++头文件
    │   ├── lib             # 存放用户和系统的共享库文件
@@ -1403,7 +1409,15 @@ make 是一个用于控制程序编译过程的工具，它通过读取一个名
 * https://blog.csdn.net/freeking101/article/details/53691481/
 * [Linux curl命令最全详解-CSDN博客](https://blog.csdn.net/angle_chen123/article/details/120675472)
 
+### 常用软件
+
+1. 文本编辑器
+   * Vim
+   * nano
+
 ## 连接Linux
+
+1. 提示符：在Linux当中，默认root的提示字符为 # ，而一般身份使用者的提示字符为 $
 
 ### SSH
 
