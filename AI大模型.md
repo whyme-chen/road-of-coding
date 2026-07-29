@@ -515,7 +515,9 @@
 
    * 提示词设定角色
    * 工作流：定义工作流，每一步可以指定不同的模型，应用就会按照我们设定的流程执行任务。
+   * 工具调用、RAG架构
    * 智能体：根据人类设定的目标，自主进行任务拆分，工具选择，进度控制，实现目标后自主结束工作。
+   * Multi-agent系统涌现，MetaGPT、CrewAI 
 
 4. 智能体架构与要素
 
@@ -552,6 +554,12 @@
      * **经验提取**：这次有哪些经验可以沉淀？哪些坑要记住？
      * **记忆更新**：把新知识存入记忆系统
      * **模型优化**：基于反馈调整行为策略（比如用户建模的更新）
+
+6. 基本使用
+
+   * 接入多种有不同供应商提供的具有不同特性类型模型
+   * 多Agent架构设计，搭建自动化工作流，任务编排、集成告警通知
+   * 任务拆分、AI能力边界评估、可行性分析，价值分析
 
 ### Memory
 
@@ -593,12 +601,40 @@
 * [(18 条消息) MCP (Model Context Protocol)，一篇就够了。 - 知乎](https://zhuanlan.zhihu.com/p/29001189476)
 * https://help.aliyun.com/zh/model-studio/qwen-function-calling?spm=a2c4g.11186623.help-menu-2400256.d_0_7_1.3e6e2b70099wFz#0548fe3958jh6
 
+### 简介
+
 1. Function Calling
+   * 问题
+     * 各厂商工具接口不互通，一套工具只能给一个模型用
+     * 凭证、数据分散在 AI 客户端，不安全
+     * 无法动态发现工具 / 数据源，硬编码耦合严重
 2. MCP（Model Context Protocol, 模型上下文协议）
    * 一种标准化通信协议，其核心思想是在 AI Agent 和外部工具之间建立一个标准化的、通用的 “通信层”，就像是标准化的 USB 接口，让智能体与外部工具、数据源及 API 资源的连接问题变得更加简单。相比 Function Calling，MCP 更灵活且易于使用。
    * Agent与其他工具间的交互，调用外部工具、API、访问数据库、执行代码等
+   * 底层基于 **JSON-RPC 2.0**，分客户端 / 服务端架构，支持本地 STDIO、远程 SSE 两种传输通道。
 3. A2A：
    * Agent与Agent（或用户)之间交互，理解其他Agent的意图、协同完成任务，与用户进行自然对话
+
+### 架构
+
+1. 流程
+   * Host（主机 / 客户端）AI 应用：Claude Desktop、Cursor IDE、LangChain、自定义 Agent；发起连接，调用 MCP 服务能力。
+   * MCP Client（内置在 Host）：通信代理，管理多 Server 连接、工具同步、消息转发。
+   * MCP Server（服务端）：封装外部资源 / 工具，向外暴露标准化能力；本地 Python/JS 进程、远程容器均可运行，密钥、数据全存在 Server，Host 不碰敏感凭证
+2. 三大原语
+   * Tools（工具，写操作 / 有副作用）：模型主动调用、执行变更操作，等价标准化 Function Calling
+     - 场景：读写文件、查数据库、发请求、执行代码、发送消息
+     - 特点：入参自动 JSON Schema 校验，模型自主决定何时调用
+   * Resources（资源，只读数据）：给 AI 提供静态 / 实时上下文，无副作用，类似 HTTP GET
+     - 场景：本地文档、数据库表、接口返回数据、日志文件
+     - 标识：统一`uri`定位资源，AI 按需拉取上下文
+   * Prompts（提示模板）：预封装工作流 Prompt，用户一键调用，统一标准化提示库
+     - 场景：代码审查模板、数据分析指令、周报生成模板
+3. 两种传输模式
+   * STDIO（本地开发首选）：MCP Server 是独立本地进程，通过标准输入输出通信；Claude Desktop、Cursor 本地插件全部用此，零网络开销。
+   * SSE（远程部署）：Server 部署云端，通过 Server-Sent Events 长连接，支持多客户端、鉴权、远程访问。
+
+### 案例
 
 ## ACP
 
@@ -626,6 +662,7 @@
 参考：
 
 * [2025Emma/vibe-coding-cn](https://github.com/2025Emma/vibe-coding-cn)
+* https://www.bilibili.com/video/BV1RFTc62EaK
 
 ## 规范驱动开发（SDD）
 
@@ -1511,6 +1548,37 @@ public static void main(String[] args) {
 
 Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Tool 赋予执行能力、Skill赋予领域知识，让模型从"对话者"进化为"执行者"。一个 Agent  就像一个拥有特定角色和专业知识的人，通过工具、记忆和对话不断积累领域能力。Claude、Cursor、Hermes 等产品都遵循这个范式，但自定位不同——有的是模型层、有的是产品层、有的是框架层——在协作机制、记忆系统、自我完善能力上各有所长。
 
+~~~
+┌───────────────────────────────┐
+│  LLM（模型层）                 │
+└───────────────────────────────┘
+            ▲
+            │
+┌───────────────────────────────┐
+│  Agent 内核层：Memory / Tool / Skill │
+└───────────────────────────────┘
+            ▲
+            │
+┌──────────────────────────────────────────────┐
+│  框架层（Pi / Hermes / Codex）                │
+│  ——负责“如何调度模型、如何执行任务”           │
+└──────────────────────────────────────────────┘
+            ▲
+            │
+┌──────────────────────────────────────────────┐
+│  应用层（Cursor / Claude Code）               │
+│  ——负责“如何让工程师使用 AI 完成开发工作”      │
+└──────────────────────────────────────────────┘
+~~~
+
+## OpenCode
+
+官网：[OpenCode | 开源 AI 编程代理](https://opencode.ai/zh)
+
+## Pi
+
+官网：[Pi Coding Agent](https://pi.dev/)
+
 ## OpenClaw
 
 官网：[OpenClaw — Personal AI Assistant](https://openclaw.ai/)
@@ -1525,18 +1593,23 @@ Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Too
 
 Github：[NousResearch/hermes-agent: The agent that grows with you](https://github.com/NousResearch/hermes-agent)
 
-网站：[Hermes Agent — The Agent That Grows With You | Nous Research](https://hermes-agent.nousresearch.com/)
+官网：[Hermes Agent — The Agent That Grows With You | Nous Research](https://hermes-agent.nousresearch.com/)
 
 社区站点：
 
 * [Hermes Agent 中文文档、安装教程与社区 | Hermes Agent 中文社区](https://hermesagent.org.cn/)
 * [Hermes Agent | 和你一起变聪明的 AI 智能体](https://hermesagents.net/zh/)
 
+参考：
+
+* [jwangkun/hermes-agent-guide: Hermes Agent 是目前开源社区最具潜力的 AI Agent 框架之一。它继承了 OpenClaw 的优秀基因，在架构设计、记忆系统、技能生态和自动化能力上实现全面升级。但 Hermes 的文档分散在多个仓库和平台，缺乏一本系统性的中文指南。 本书填补的正是这个空白。全书 16 册、30 万+ 字，覆盖从安装部署到高阶开发、从个人玩赚到企业服务、从单 Agent 操控到多 Agent 编排的完整知识图谱。](https://github.com/jwangkun/hermes-agent-guide)
+* https://www.bilibili.com/video/BV1c5TL6eEkC
+
 1. 简介
 
    * Nous Research 开发的开源自主 AI 智能体
 
-2. 安装
+2. 安装（Linux）
 
    ~~~shell
    # 国内镜像
@@ -1560,7 +1633,55 @@ Github：[NousResearch/hermes-agent: The agent that grows with you](https://gith
      hermes dashboard
      ~~~
 
-4. 网关接入
+4. 配置管理（[配置 | Hermes Agent](https://hermes-agent.nousresearch.com/docs/zh-Hans/user-guide/configuration)）
+
+   * 配置目录结构
+   * 命令
+
+### 核心特性
+
+1. 会话管理
+   * 上下文压缩
+   * 导出
+   * 跨会话持久记忆
+   
+2. 工具集
+
+3. MCP
+   
+   * 让Hermes连接外部工具服务器
+   
+4. 技能自进化
+
+5. 多平台Gateway
+
+6. Profile多示例
+
+7. 跨设备迁移
+
+   * 数据目录
+     * Linux数据目录：`~/.hermes`（配置、记忆、技能、会话、密钥全存在这里）
+     * Windows数据目录：`%LOCALAPPDATA%\hermes`
+
+   ~~~bash
+   # hermes backup 打包 → 引用安装 → hermes import 恢复 
+   
+   # 停止网关、webui、后台任务
+   hermes stop
+   hermes gateway stop
+   pkill -f hermes
+   
+   # 标准全量备份，生成 hermes-backup-时间戳.zip 在家目录
+   hermes backup
+   
+   # 如需精简备份（只核心配置记忆，排除缓存环境）
+   # hermes backup --quick
+   
+   # 执行导入
+   hermes import hermes-backup-2026-07-20-143022.zip --force
+   ~~~
+
+   
 
 ### 安全机制
 
