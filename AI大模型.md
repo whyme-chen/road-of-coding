@@ -209,6 +209,11 @@
     * 大模型智能体
       * 核心定义：基于大模型，具备 “自主规划→工具调用→反馈优化” 能力的系统
       * 能力层级：从基础对话（L1）→深度推理（L2）→自主行动（L3）→创新发明（L4），是迈向通用人工智能的关键
+    
+13. 开发方向与岗位
+
+    * 大模型应用开发（大模型应用工程师）：模型私有化部署、Agent开发、RAG、LangChain/Spring AI + Embedding
+    * 大模型微调与算法（大模型/大模型算法工程师）：机器学习、深度学习算法、大模型MOE预训练
 
 ## 语言模型
 
@@ -494,6 +499,10 @@
 
 ## 智能体（Agent）
 
+参考：
+
+* [bojieli/ai-agent-book: 《深入理解 AI Agent：设计原理与工程实践》（李博杰 著）开源主仓库：全书正文、编译版 PDF 与按章配套代码](https://github.com/bojieli/ai-agent-book)
+
 1. 智能体（AI Agent）
 
    * **以 LLM 驱动的自主决策与任务执行系统**，可理解为一个 “全能管家” 或 “项目经理”，它**能够感知环境、自主规划、进行决策和执行动作以实现目标。**
@@ -589,9 +598,47 @@
      * 单体Agent：简单、可控、资源占用少；复杂任务可能处理不好，多任务阻塞。
      * 多Agent系统：每个 Agent 负责不同的角色或任务，互通信、协作，共同完成一个大型项目；能处理更复杂的任务，可以模拟真实团队的协作方式；协调复杂度高，可能出现沟通不畅、任务冲突等问题。
      * 自主Agent：前沿理念，理想形态；不仅能执行你给它的任务，还能自己设定目标、自己规划长期发展。
-   * 单Agent，
+   * 单Agent，负责完整某类特定任务。
    * 单 Agent 做执行，多 Agent 做编排。
    * 目前Agent领域的一条主线，也是各平台差异化的重要战场。
+   
+2. 协作方式
+
+   * 路由（>=2）：主agent对任务进行分类，再派发给最合适的子agent。
+   * 并行（>=3）：主agent对任务进行切分，并行分发给不同子agent处理再汇总成果。
+   * 投票（>=3）：多个agent处理同一个任务，然后投票择优。
+   * 接力（> =3）：多个子agent依次处理（A->B->C）单向流转，上游产物是下游输入。
+   * 评审（>=2）：多个子agent分别负责产出和评审（A产出，B评审），不通过则重新处理。
+   * 红蓝对抗（>=3）：两方持对立立场互相挑战，主Agent裁判收口。
+   * 圆桌讨论（>=3）：各子Agent发表看法，不断收敛问题。
+
+   ~~~
+   ## 协作方式：
+   先采用路由分诊策略，再采用接力策略，最后采用评审策略。
+   1. 队长接收任务，判断其类型/领域。
+   2. 命中唯一最匹配者，在本任务内@ 该专家请其接手：
+     - @{专家A}：处理 ___ 类
+     - @{专家B}：处理 ___ 类
+   3. 只 @ 一位专家时，派发时告知对方「交付后自己结束任务、无需回传」；该专家就地处理并直接交付，其交付即最终答案，队长不再复述或总结。
+   4. @ 多位专家时，各自完成后回传队长，由队长汇总收口。
+   5. 无匹配时由队长直接处理。
+   
+   
+   
+   ## 协作方式：接力流水线
+   队长按固定顺序拆成串行子任务，用依赖串联：
+   1. 子任务 → 指派{成员1}：完成 ___
+   2. 子任务（依赖上一步）→ 指派{成员2}：基于上游产物完成 ___
+   3. 子任务（依赖上一步）→ 指派{成员3}：完成 ___ 并交付
+   每个子任务完成自动解阻塞下一个；全部完成后队长汇总。
+   （若任务本身是单一不可拆分的交付物、切不出有意义的串行环节，则降级为单成员直派完成，不要硬凑棒次。）
+   
+   ## 协作方式：生产-评审
+   1. {生产者} 在本任务内产出初稿（队长可兼任），并 @{评审者} 请其评审。
+   2. @{评审者} 必须给出明确结论：通过 → @{生产者}交付；不通过 → 列具体意见。
+   3. 不通过则 @{生产者} 就地修改重提，@{评审者} 复审，循环最多 3 轮；超轮次队长兜底。
+   
+   ~~~
 
 ## MCP
 
@@ -664,6 +711,14 @@
 * [2025Emma/vibe-coding-cn](https://github.com/2025Emma/vibe-coding-cn)
 * https://www.bilibili.com/video/BV1RFTc62EaK
 
+1. vibe coding（氛围编程）
+   * 一种用自然语言描述需求，由AI即时生成可运行代码的开发范式。
+   * 特点：自然语言驱动、即时生成与反馈、快速迭代试错、聚焦意图而非实现
+2. 工具的使用
+   * Claude code
+   * Cursor
+   * Codex
+
 ## 规范驱动开发（SDD）
 
 参考：
@@ -698,6 +753,12 @@
 ### Prompt Engineering
 
 1. 简介
+   * 基本思路：通过精心设计的提示词，引导大语言模型输出你想要的内容。比如，你写一段详细的角色设定、输出格式要求和示例，然后让模型按照你的要求来回答。
+2. 局限性
+   * 随着任务复杂度的提升，**提示词越来越长**，上下文窗口不足以容纳全部内容，模型开始出现“遗忘”现象，输出质量下滑。
+   * 静态的提示词无法自动适应需求的不断变化，导致提示词需要不断手动修改。
+   * 提示词的“记忆”局限于当前会话，无法跨会话。每次会话需要重新构建上下文。
+   * 提示词工程高度依赖个人技巧，难以复用和规模化。
 
 ### Context Engineering
 
@@ -710,15 +771,31 @@
 ### Harness Engineering
 
 1. 简介
+   
    * 当模型从”回答问题“到”执行任务“过程中系统不能只负责读取信息，还要负责驾驭整个过程
+   * 主张思路：
+     * **引导AI，而非控制AI。**给 AI 设定边界和安全约束（就像缰绳），但在边界之内，给予它最大的自由度和自主决策空间。
+     * **边界比规则更重要。**
+     * **有约束的自由才是真正的自由**
+   
 2. 构成
    * Harness=Agent-model，即除模型外，几乎所有可以决定稳定交付的组件都可以算是Harness
    * 分层：上下文管理、工具系统、执行编排、状态与记忆、评估与观测、约束与恢复
+   
+   | 层次       | 英文名称            | 核心问题         | 通俗解释                                             |
+   | ---------- | ------------------- | ---------------- | ---------------------------------------------------- |
+   | **指令层** | Instruction Layer   | 如何与模型对话？ | 告诉 AI 你的目标是什么，但不规定每一步怎么走         |
+   | **约束层** | Constraint Layer    | 允许做什么？     | 划定安全边界，边界之内自由探索                       |
+   | **反馈层** | Feedback Layer      | 错误如何回流？   | AI 做错了，系统怎么把错误信息传回给 AI，让它学到教训 |
+   | **记忆层** | Memory Layer        | 什么持久化？     | 哪些信息值得长期记住，怎么记、怎么检索               |
+   | **编排层** | Orchestration Layer | 多工具如何串联？ | 多个工具怎么协作，任务怎么分解和调度                 |
 
 * 如何拆解任务
 * 如何管理状态
 * 如何处理和校验关键步骤流程
 * 失败后的恢复容错
+
+### Loop
 
 ## 模型选择
 
@@ -1544,9 +1621,22 @@ public static void main(String[] args) {
 
 # 工具&平台
 
-主要记录一些常用的大模型平台，部署开发工具、客户端工具、社区、开源项目等
+主要记录一些常用的大模型平台，部署开发工具、客户端工具、社区、开源项目等。主要包括：
 
-Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Tool 赋予执行能力、Skill赋予领域知识，让模型从"对话者"进化为"执行者"。一个 Agent  就像一个拥有特定角色和专业知识的人，通过工具、记忆和对话不断积累领域能力。Claude、Cursor、Hermes 等产品都遵循这个范式，但自定位不同——有的是模型层、有的是产品层、有的是框架层——在协作机制、记忆系统、自我完善能力上各有所长。
+* 腾讯：元宝、WorkBuddy/WorkBuddy AI、CodeBuddy
+* 字节：豆包、Trae/Trae CN、Coze
+* 阿里：Qoder
+* 深度求索：Deepseek Harness
+* OpenAI：Codex
+* Anthropic：Claude Code
+* Google：Antigravity
+* Meta：
+* LangChain Inc.：LangChain、LangGraph
+* 开源：Hermes，OpenCode，
+
+Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Tool 赋予执行能力、Skill赋予领域知识，让模型从"对话者"进化为"执行者"。
+
+一个 Agent  就像一个拥有特定角色和专业知识的人，通过工具、记忆和对话不断积累领域能力。Claude、Cursor、Hermes 等产品都遵循这个范式，但各自定位不同——有的是模型层、有的是产品层、有的是框架层——在协作机制、记忆系统、自我完善能力上各有所长。（[Pi vs Hermes vs Codex vs Claude Code (2026) | MCPlato](https://mcplato.com/en/blog/pi-agent-hermes-codex-claude-code-mcplato/?utm_source=copilot.com)）
 
 ~~~
 ┌───────────────────────────────┐
@@ -1589,7 +1679,7 @@ Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Too
 * https://mp.weixin.qq.com/s/V4MLS590ombFreQEF8FtyQ
 * [GitHub - AlexAnys/awesome-openclaw-usecases-zh: 🇨🇳 OpenClaw（个人智能体）中文最佳用例大全 | 40+个真实场景（国内特色 + 海外的国内生态适配）：自动化办公、内容创作、服务器运维、个人助理、知识管理 | 新手友好 | Chinese guide for OpenClaw AI agent use cases · GitHub](https://github.com/AlexAnys/awesome-openclaw-usecases-zh)
 
-## Hermes Agent
+## Hermes
 
 Github：[NousResearch/hermes-agent: The agent that grows with you](https://github.com/NousResearch/hermes-agent)
 
@@ -1608,6 +1698,8 @@ Github：[NousResearch/hermes-agent: The agent that grows with you](https://gith
 1. 简介
 
    * Nous Research 开发的开源自主 AI 智能体
+   * 团队理念
+   * Nous相关产品线
 
 2. 安装（Linux）
 
@@ -1637,6 +1729,15 @@ Github：[NousResearch/hermes-agent: The agent that grows with you](https://gith
 
    * 配置目录结构
    * 命令
+
+### 整体设计
+
+基于Harness Engineering设计。
+
+* MEMORY.md 和 USER.md 的设计：给记忆设置明确的上限，但允许 Agent 自主决定记什么、忘什么。
+* 预算机制（Budgeting）：防止 Agent 在一个任务上无限循环、无限消耗 Token。
+* 技能自动创建：在完成复杂任务后，Agent 会自动总结经验，生成可复用的 Skill 文件。
+* 命令审批机制：对于可能产生副作用的危险操作（如删除文件、执行系统命令），Hermes 会暂停执行，等待用户确认。
 
 ### 核心特性
 
@@ -1681,7 +1782,7 @@ Github：[NousResearch/hermes-agent: The agent that grows with you](https://gith
    hermes import hermes-backup-2026-07-20-143022.zip --force
    ~~~
 
-   
+8. Fallback 链机制
 
 ### 安全机制
 
@@ -1844,10 +1945,14 @@ LibLibAI：https://www.liblib.art/
 1. 简介：一个开源的大模型应用开发平台
    * 字节跳动的扣子 AI 大模型智能体平台，拥有超 1 万 + 插件，提供知识库功能和长期记忆能力，支持多模态模型，可通过零代码或低代码方式快速搭建 AI 项目，工作流设计灵活，能满足各种业务场景需求。
 
-## Claude AI
+### n8n
+
+## Claude Code
 
 1. 简介
    * 由 Anthropic 开发的 AI 助手，专注于安全性和诚实性，基于 Constitutional AI 训练。可处理长对话，支持多种语言，能用于代码编写、文档总结等任务，提供免费版和付费版，开发者可通过 API 接入。
+2. 使用
+   * 项目级文件`claude.md`
 
 ## Cursor
 
@@ -1882,6 +1987,10 @@ LibLibAI：https://www.liblib.art/
      * 提示词/规则（Instructions）
 
 ## Trace
+
+## CC-Switch
+
+官网：[CC Switch 官方网站 - AI 编程工具统一管理平台](https://ccswitch.io/zh/)
 
 # 实践
 
@@ -1929,3 +2038,9 @@ datawhalechina系列：
 |  场景实战  |     智能问答、文档助手、代码生成、对话机器人、企业知识库     | 能独立完成 1-2 个完整项目，包含**需求设计、开发、部署、测试** |  项目开发流程、接口设计、业务落地  |         必学         |
 |  进阶选学  | 函数调用（Function Call）、Agent 智能体、模型微调（LoRA 简易版）、多模态 |        面试能讲清概念，有简单实践 demo 即可，无需深入        |       微服务调用、分布式任务       |         选学         |
 | 工程化配套 | 大模型应用部署（Docker / 容器）、日志 / 监控 / 限流、数据安全（脱敏 / 隐私） |             结合后端已有能力，适配大模型应用即可             |        后端部署、中间件使用        | 必学（复用已有知识） |
+
+## 算力资源
+
+1. [AutoDL算力云 | 弹性、好用、省钱，GPU算力零售价格新标杆](https://www.autodl.com/)
+2. [算力云|AnyGPU官网 - 专业GPU服务器租用|显卡算力租赁平台|Coding Plan](https://www.anygpu.cn/)
+3. [算力网-全球VPS云主机和GPU云主机平台|Coding Plan](https://www.suanlix.com/)

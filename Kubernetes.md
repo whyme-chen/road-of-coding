@@ -2,6 +2,14 @@
 
 官网：[Kubernetes](https://kubernetes.io/zh-cn/)
 
+参考：
+
+* [云原生Java架构师的第一课K8s+Docker+KubeSphere+DevOps](https://www.bilibili.com/video/BV13Q4y1C7hS)
+* [【尚硅谷】Kubernetes（k8s）入门到实战教程丨全新升级完整版
+  ￼](https://www.bilibili.com/video/BV1GT4y1A756)
+
+> 前置知识：Linux，Dokcer 
+
 ## 简介
 
 1. kubernetes
@@ -35,6 +43,7 @@
 4. 核心概念
 
    * NameSpace：命名空间，用来对集群资源进行隔离划分。默认值隔离资源不隔离网络。
+
    * 工作负载：各类资源，通常通过各类资源控制pod
      * Pod：运行中的一组容器，Pod是kubernetes中应用的最小单位
      * Deployment：控制Pod，使Pod拥有多副本，适用无状态应用部署（如微服务）
@@ -46,21 +55,31 @@
      * DaemonSet：守护型应用部署（如日志收集组件，所有机器需要部署）
      * Job/CronJob：定时任务部署（如垃圾清理）
      * Service：将一组Pods公开为网络服务的抽象方法。
-   * Ingress：Service的统一网关入口
-     * 域名映射
-     * 流量限制
+     
+   * 服务网络
+     
+     * Ingress：Service的统一网关入口
+       
+       * 域名映射
+       * 流量限制
+       
+     * 网络模型
+     
+       ![image-20260718184555693](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20260718184555693.png)
+     
+   * 存储抽象
+
+     * *PV：持久卷（Persistent Volume），将应用需要持久化的数据保存到指定位置*
+     * PVC：持久卷申明（Persistent Volume Claim），申明需要使用的持久卷规格
+     * ConfigMap：抽取应用配置，实现自动更新
+     * Secret
+
    * Helm
 
-5. 网络模型
 
-   ![image-20260718184555693](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20260718184555693.png)
+## 集群搭建&管理
 
-6. 存储抽象
-
-   * *PV：持久卷（Persistent Volume），将应用需要持久化的数据保存到指定位置*
-   * PVC：持久卷申明（Persistent Volume Claim），申明需要使用的持久卷规格
-
-## 集群搭建
+### 搭建
 
 1. kubectl常用操作
 
@@ -253,10 +272,12 @@
    kubectl exec -it nfs-test-pod -- cat /data/k8s-test.txt
    ```
 
-## 管理工具
+### 管理工具
 
 * [面向云原生应用的容器混合云，支持 Kubernetes 多集群管理的 PaaS 容器云平台解决方案 | KubeSphere](https://kubesphere.io/zh/)
 * Rancher
+
+### 集群监控
 
 ## 负载均衡
 
@@ -272,11 +293,3 @@
    * 源地址哈希（Source IP Hash）：根据请求的源 IP 地址进行负载均衡。
    * 一致性哈希（Consistent Hash）：根据请求的哈希值进行负载均衡。
    * 随机（Random）：随机将请求分配给后端服务。
-
-## 相关资源
-
-1. 前置知识：Linux，Dokcer 
-2. 核心概念
-3. 搭建k8s集群
-4. 搭建集权监控平台系统
-5. 集群环境下项目部署
