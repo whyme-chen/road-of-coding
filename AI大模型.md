@@ -275,7 +275,7 @@
 
 > 具体大模型相关产品使用参见[工具&平台](#工具&平台)，本章节主要介绍一些AI大模型发展历程中核心的概念术语和理念，学习相关知识点有助于提升使用大模型过程中的体验、目标达成效果。
 
-## Prompt
+## Prompt & Prompt Engineering
 
 参考：
 
@@ -351,14 +351,15 @@
 
 1. 使用方式
    * 直接提问
-   * 组合使用（AI+X）
-     * AI+Excel
-     * AI+即梦
-     * AI+coze
-     * AI+通义万相
+   * 组合使用（AI+X）：AI+Excel，AI+即梦，AI+coze，AI+通义万相
 2. 提问范式
    * 你是谁+背景信息+目标
    * 背景 + 需求 + 要求 + 顾虑
+   * 目标+输入+输出+约束
+     * 目标是什么：要生成什么内容，或要处理什么文件
+     * 输入是什么：需要分析的数据、参考的文档
+       * 输出格式：希望得到 Word、Excel、PPT 还是其他格式，比如markdown、json、platuml、mermaid等
+     * 约束条件：风格要求、字数限制、截止时间等
 3. 常用场景
    * 知识学习类：处理知识、规划路径、跨学科连接、学习规划等等
    * 信息查询类：查询时事、概念解释、行业趋势、官方数据等等
@@ -372,6 +373,8 @@
    * 可以视情况而定是否指定AI的思考步骤
    * 适时进行追问、提出意见和辩驳
    * 可以一定程度使用提示词模板，提高提问效率，比如角色设定、思维链提示、给定示例等（Deepseek R1可以最相关与设定）
+   * 结构化提问
+   * 避免模糊和歧义
 6. 注意事项
    * 上下文记忆有限
    * 输出长度有限
@@ -456,7 +459,7 @@
 
      你是我的投资理财课程导师，我是一名初学者，你可以测试我一些关于投资理财的知识吗
 
-## 思维链
+### 思维链
 
 参考：
 
@@ -590,11 +593,24 @@
    * Pinecone
    * Chroma
 
-### Tools & Skills
+### Tools
 
 1. 简介
    * tool：能操作外部世界（执行命令、调 API、读写文件）
-   * Skill/Plugin：复用的专业知识库和工作流
+
+### Skills
+
+1. 简介
+
+   * Skill：可复用的专业知识库和工作流，可理解为培训手册，指导AI如何完成任务
+
+   ![img](https://download.codebuddy.cn/web/docs/71c8722a08165ddedf566c5f1711bb0ec8ea991b/docs/static/image-7.C15-_p58.png)
+
+2. 常用Skill Hub
+
+   * 
+
+3. 如何写Skill
 
 ### Multi-Agent
 
@@ -715,6 +731,7 @@
 
 * [2025Emma/vibe-coding-cn](https://github.com/2025Emma/vibe-coding-cn)
 * https://www.bilibili.com/video/BV1RFTc62EaK
+* https://luuman.github.io/codex-doc/docs/skills
 
 1. vibe coding（氛围编程）
    * 一种用自然语言描述需求，由AI即时生成可运行代码的开发范式。
@@ -723,6 +740,10 @@
    * Claude code
    * Cursor
    * Codex
+
+### 模型选择
+
+### 流程编排&项目管理
 
 ## 规范驱动开发（SDD）
 
@@ -800,15 +821,14 @@
 * 如何处理和校验关键步骤流程
 * 失败后的恢复容错
 
-### Loop
-
-## 模型选择
+### Loop Engineering
 
 # 模型训练与微调
 
 参考：
 
 * [自定义模型调优、部署与评测](https://help.aliyun.com/zh/model-studio/model-training-best-practices?spm=a2c4g.11186623.help-menu-2400256.d_0_15_8.89053a661r29jY)
+* [bojieli/ai-infra-book: 《深入理解 AI Infra：量化分析与系统设计》（李博杰 著）开源书稿：从硬件约束和模型架构出发，量化推导 LLM 推理与训练系统设计。含全书正文、PDF、配套计算工具与实验](https://github.com/bojieli/ai-infra-book)
 
 以一个用于解决情感分析特定任务的简单模型为例子，阐述模型训练的基本步骤：
 
@@ -1768,6 +1788,10 @@ Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Too
 │  ——负责“如何让工程师使用 AI 完成开发工作”      │
 └──────────────────────────────────────────────┘
 ~~~
+
+## OpenRouter
+
+官网：[OpenRouter](https://openrouter.ai/)
 
 ## WorkBuddy
 
