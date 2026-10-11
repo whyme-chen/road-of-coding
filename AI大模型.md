@@ -1799,6 +1799,12 @@ Agent 的本质是以大模型为大脑，通过 Memory 赋予持久记忆、Too
 
 OPC：[WorkBuddy OPC 白皮书](https://www.workbuddy.link/p/FVCdAodl3HBHMMPypCogBi)
 
+1. 基本概念
+
+   * 专家：以「人设 + 方法论 + 工具链」让 WorkBuddy 用特定领域专家身份执行任务。
+
+   ![img](https://download.codebuddy.cn/web/docs/fdb54ae7a76f5fb476804e1f89963b8955255255/docs/static/expert-7.BQu7F5yM.png)
+
 ## OpenCode
 
 官网：[OpenCode | 开源 AI 编程代理](https://opencode.ai/zh)
@@ -1926,9 +1932,11 @@ Github：[NousResearch/hermes-agent: The agent that grows with you](https://gith
 
 人类确认、沙箱执行、权限限制、审计日志
 
-## ChatGPT
+## ChatGPT/Codex
 
 官网：https://openai.com/
+
+参考：[OpenAI Codex 文档 | Codex Docs](https://luuman.github.io/codex-doc/docs)
 
 ### 简介
 
@@ -2129,6 +2137,8 @@ LibLibAI：https://www.liblib.art/
 ## CC-Switch
 
 官网：[CC Switch 官方网站 - AI 编程工具统一管理平台](https://ccswitch.io/zh/)
+
+Github：[farion1231/cc-switch: A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode, OpenClaw, Grok Build & Hermes Agent. Only official website: ccswitch.io](https://github.com/farion1231/cc-switch)
 
 # 实践
 
