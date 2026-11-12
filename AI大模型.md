@@ -682,7 +682,7 @@
      * 无法动态发现工具 / 数据源，硬编码耦合严重
 2. MCP（Model Context Protocol, 模型上下文协议）
    * 一种标准化通信协议，其核心思想是在 AI Agent 和外部工具之间建立一个标准化的、通用的 “通信层”，就像是标准化的 USB 接口，让智能体与外部工具、数据源及 API 资源的连接问题变得更加简单。相比 Function Calling，MCP 更灵活且易于使用。
-   * Agent与其他工具间的交互，调用外部工具、API、访问数据库、执行代码等
+   * 解决的问题：**Agent与其他工具间的交互，调用外部工具、API、访问数据库、执行代码等**
    * 底层基于 **JSON-RPC 2.0**，分客户端 / 服务端架构，支持本地 STDIO、远程 SSE 两种传输通道。
 3. A2A：
    * Agent与Agent（或用户)之间交互，理解其他Agent的意图、协同完成任务，与用户进行自然对话
@@ -891,6 +891,7 @@
 * spec-kit
 * kiro
 * open-spec
+* superpower
 
 ### Spec-kit
 
@@ -899,6 +900,10 @@
 官网：[Spec Kit - AI-Powered Specification-Driven Development Toolkit](https://speckit.org/)
 
 ### OpenSpec
+
+参考：
+
+* https://www.bilibili.com/video/BV1KafcB4Ecn
 
 ## AI工程化方法论
 
@@ -1891,7 +1896,7 @@ public static void main(String[] args) {
 * 字节：豆包、Trae/Trae CN、Coze
 * 阿里：Qoder
 * 深度求索：Deepseek Harness
-* OpenAI：Codex
+* OpenAI：Codex（编码智能体，源码开源，笔记见下方「ChatGPT/Codex」节的 Codex CLI 小节与 [AI实践/Codex源码架构笔记.md](./AI实践/Codex源码架构笔记.md)）
 * Anthropic：Claude Code
 * Google：Antigravity
 * Meta：
@@ -2123,8 +2128,38 @@ Github：[NousResearch/hermes-agent: The agent that grows with you](https://gith
      * 批判性思维
      * 创意水平
      * 解决问题方法
-     * 偏见意识
-     * 语言偏好
+   * 偏见意识
+   * 语言偏好
+
+### Codex CLI（编码智能体）
+
+> 注意区分：上面的「简介/使用」讲的是 ChatGPT 聊天产品；Codex 是 OpenAI 的**编码智能体**（CLI / IDE / 云端），源码开源：[openai/codex](https://github.com/openai/codex)（Rust，`codex-rs/`）。
+> 精要如下，**详尽版（含源码 crate 对照表）见 [AI实践/Codex源码架构笔记.md](./AI实践/Codex源码架构笔记.md)**。
+
+核心一句话：**模型决定下一步，Harness 把决定变成真实行动，再把结果交给模型继续判断。**
+
+架构五部分：
+
+~~~
+客户端(CLI/IDE) ⇄ App Server ⇄ Session/Agent主循环 ⇄ 模型
+                     Context Manager（上下文组装·压缩）
+                     Tool Router → 工具执行（审批·沙箱·并发）
+                     Rollout(JSONL)+SQLite+长期记忆
+~~~
+
+* **会话层级**：Thread（一段会话）> Turn（一次用户输入发起的一轮，内含多次模型请求）> Item（消息/工具调用/审批记录）；每次模型请求固定一份 StepContext（模型设置·工具视图·项目规则快照），避免配置中途刷新导致"工具不存在"
+* **上下文管理**：基础指令 + 项目规则（AGENTS.md 分层注入，规则只能约束行为、不能扩大权限）+ 历史 + 工具定义；维护上下文基线避免重复注入（同时保住前缀缓存）；工具结果写入时限长；发送前规范化补齐缺失的调用结果
+* **上下文压缩**：轮次开始前 / 轮次运行中 / 手动三种触发；策略按配置选择——Token 预算直切新窗口、远程压缩、本地总结（生成**任务交接摘要**：选了哪个方案、改了哪些文件、测试差哪步，而非会议纪要），保留近期用户原话，规则和基础指令重新补回。压缩 ≠ 无损存档，也不等于写长期记忆
+* **工具系统**：工具计划（存在什么 / 展示什么 / 谁执行三件事分开）→ Tool Router 校验路由 → 审批（要不要许可）与沙箱（能碰哪些资源）分离 → Unified Exec 把"一次调用"和"进程生命周期"分开（返回日志 ≠ 进程结束）→ 并发用共享/独占"通行证"控制
+* **三种记忆**（最易混淆）：上下文压缩服务当前任务；Rollout JSONL + checkpoint（快照+增量日志）服务同一任务重开；长期记忆服务跨任务复用
+* **长期记忆两阶段流水线**（默认关闭）：Phase1 从已空闲旧任务中用**租约**锁任务、提炼结构化经验（允许空产出）；Phase2 拿**全局租约**、启动整理 Agent 合并重复/核对冲突/淘汰失效。文件分层三层查找：`memory_summary.md`（目录）→ `MEMORY.md`/skills（做法）→ Rollout 摘要（来源）；`raw_memories.md` 是 Phase1 产汇集地非查询入口
+* **读取**：渐进式——先注入导航摘要，相关才子串搜索（无向量库，精确可解释但可能漏语义相近项）；依赖记忆回答须带结构化引用，引用次数参与材料选择但**不构成事实校验**；用户纠正走单独的纠正说明，不让当前模型随手重写
+* **扩展**：Skills（怎么做）· MCP（接外部工具）· Hooks（时机介入）· 子 Agent（复用同一套架构 + 父子关系与消息传递；独立会话 ≠ 文件隔离）
+
+参考：
+
+* [图解 Codex 的 Harness 架构（小林coding）](https://mp.weixin.qq.com/s/ZxhhQlgzm7j7bfesSect4w)
+* [图解 Codex 记忆机制（小林coding）](https://mp.weixin.qq.com/s/guh4mcFwnSaCWfP-2mqtNg)
 
 ## DeepSeek
 
