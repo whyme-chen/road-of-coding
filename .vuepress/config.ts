@@ -66,7 +66,7 @@ export default defineUserConfig({
     // 博客风格增强
     blog: {
       name: "Whymechen",
-      avatar: "/road-of-coding/avatar.png",
+      avatar: "/avatar.png", // 主题会自动加 base 前缀
       description: "记录编程知识与实践经验",
       intro: "/About.html",
       roundAvatar: true,

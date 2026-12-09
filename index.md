@@ -6,7 +6,7 @@ layout: BlogHome # 博客主页布局（v2 新写法）
 # heroImage: home.jpg # logo
 heroText: Whymechen 的编码之路 # 主标题
 tagline: 用心记录，用笔思考，记录编程知识与实践经验 # 副标题
-bgImage: /road-of-coding/home_bg.jpg # 背景图（base 模式下需带前缀）
+bgImage: /home_bg.jpg # 背景图（主题会自动加 base 前缀）
 heroFullScreen: true
 breadcrumbExclude: true
 actions:
