@@ -1,3 +1,9 @@
+---
+title: ComfyUI
+---
+
+# ComfyUI
+
 # ComfyUI
 
 官网：[Comfy - Professional Control of Visual AI](https://comfy.org/)

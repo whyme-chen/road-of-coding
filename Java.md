@@ -13,7 +13,7 @@ tag:
   - 学习笔记
 ---
 
-# 简介
+# Java
 
 Java：https://docs.oracle.com/en/java/index.html
 
@@ -1548,13 +1548,7 @@ public class LambdaDemo3 {
       Optional.ifPresent();
       Optional.iSPresent();
      ~~~
-<<<<<<< HEAD
-     
 
-=======
-  ~~~
-   
->>>>>>> e1548b195f9c5f09bd269381183b2bc95cd270d4
    * 安全获取值
    
      ~~~java

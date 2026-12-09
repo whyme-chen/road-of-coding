@@ -2,11 +2,12 @@
 title: AI
 star: true # 收藏文章
 sticky: true # 置顶文章
-category: 
+category:
    - AI
 tag:
    - AI
 ---
+
 # 基础通识
 
 ## 基本概念

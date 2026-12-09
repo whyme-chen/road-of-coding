@@ -1,3 +1,9 @@
+---
+title: TypeScript
+---
+
+# TypeScript
+
 # TypeScript
 
 ## 简介

@@ -1,3 +1,9 @@
+---
+title: Kotlin
+---
+
+# Kotlin
+
 # Kotlin
 
 官网：[Kotlin Programming Language (kotlinlang.org)](https://kotlinlang.org/)

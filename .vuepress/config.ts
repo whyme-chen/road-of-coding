@@ -51,6 +51,11 @@ export default defineUserConfig({
     lastUpdated: false,
     contributors: false,
 
+    // 开启文章页右侧章节目录（TOC），覆盖 H1-H4
+    toc: {
+      levels: [1, 4],
+    },
+
     // 导航栏配置（链接填路由路径，不带 .md 后缀）
     navbar: [
       { text: "首页", link: "/", icon: "home" },
