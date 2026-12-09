@@ -80,7 +80,7 @@
      * 智能写作
      * 智能阅读助手
 
-6. 类型
+6. 类型&主流模型
 
    * 内容：在二分类任务中，判别式模型性能一般不如生成式模型，但生成式模型在分类任务上具有更高的准确率。
 
@@ -89,7 +89,7 @@
        * 语言类Gen AI的典型代表-大语言模型（通义千问）
        * 图像类Gen AI的典型代表-潜在扩散模型（Stable Diffusion）
    * 提问
-   
+
      * 指令模型
        * 推理模型
       * 内容类型
@@ -98,9 +98,97 @@
         * 图像处理模型
         * 多模态模型
 
-7. 主流大模型
+   +++
 
-   参考：https://blog.csdn.net/Python_cocola/article/details/143723223
+   **模态 = 信息的载体形式**，也就是信息被人类感知、机器接收的格式：
+
+   - 文本（文字）：`text`
+   - 图像（图片）：`image`
+   - 音频（声音、语音）：`audio`
+   - 视频（图像 + 时序音频）：`video`
+   - 点云、3D、深度图：`3d`
+
+   单模态模型：**只处理一种载体**。
+
+   多模态模型：**能同时接收、理解、生成两种及以上模态信息**。典型：GPT-4V、Qwen-VL、LLaVA、Gemini，可以同时喂图片 + 文字，看图问答、图文理解。
+
+   简而言之，**模态是信息的类型；多模态 = 模型打通多种信息类型之间的理解与转换**。
+
+   | 维度           | 单模态专用模型                                               | 多模态模型                                           |
+   | -------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
+   | 输入 / 输出    | 单一类型（如「文字→文字」「文字→图」），或固定一种转换       | 跨类型（如「图+文→文」「文→图」「音→文→音」）        |
+   | 典型代表       | Whisper（语音→文字）、SDXL（文→图）、YOLO（图→框）、BERT 类分类器 | Qwen-VL、GPT-4o、Gemini、Qwen-Omni                   |
+   | 擅长           | 单一任务做到极致：画质、可控性、延迟、成本、可本地部署       | 跨模态理解与推理、一次调用完成复合任务、上下文不丢失 |
+   | 短板           | 只认自己那一种输入输出，跨模态要靠外部系统串联               | 单项能力常不如顶级专用模型；成本高、黑盒、可控性弱   |
+   | 在系统中的角色 | 执行者 / 底座 / 组件                                         | 编排者 / 统一入口 / 交互层                           |
+   | 判断依据       | 看**实际能处理哪些模态**，不是看名字                         | 名字里的 `VL`、`Omni`、`Audio`、`Vision` 只是线索    |
+
+   * **多模态不是取代单模态，而是把单模态组织起来。** 一个「语音客服」系统常见形态仍是：语音识别模型 → 文本大模型 → 语音合成模型，三个单模态组件串成一条多模态流水线。
+   * **多模态大模型内部也依赖单模态组件。** 视觉部分、音频部分往往仍由专门编码器承担；一体化模型只是把这段协作收进同一个模型。
+   * **专用模型仍是生产环境主力。** 电商主图要可控构图和品牌一致性、配音要固定音色、工业质检要确定性输出，这些都更依赖单模态专用模型 + 工作流，而非一个通用大模型。
+   * **边界在移动。** 目前方向是「一个模型同时理解并生成多种模态」，但截至目前，画质上限、长视频一致性、精细编辑等仍多由专用模型把持。
+
+   多模态模型的两种主流形态：
+
+   * **理解型多模态（对齐、编码）** 输入图文，输出文本。 比如 LLaVA：图片经过图像编码器（CLIP/ViT）变成特征，和文本 token 拼接，送入 LLM，本质是**把图像信息翻译成 LLM 能看懂的特征**，做看图问答、OCR、图文推理。 核心是**跨模态对齐**，图像特征空间和文本特征空间对齐。
+
+   * **生成型多模态（跨模态生成）** 输入 A 模态，输出 B 模态：
+     * 文生图：文字 → 图像（SD、Midjourney）
+     * 图生文：图片 → 描述（Caption）
+     * 文生视频：文字 → 视频（Sora、Kling）
+     * 图生图
+
+   +++
+
+   看模型不要从「哪个最强」入手，先定位它在哪一层：
+
+   ~~~code
+   模态与任务领域（做什么）
+   ├── 文本：对话 / 推理 / 代码 / 嵌入检索
+   ├── 图像：理解 / 生成 / 编辑 / 增强
+   ├── 视频：生成 / 编辑 / 理解 / 数字人
+   ├── 语音与音频：识别 / 合成 / 克隆 / 音乐 / 增强
+   ├── 跨模态：图文理解 / 全模态交互 / 图文音统一生成
+   ├── 3D 与空间：生成 / 重建 / 材质
+   └── 感知判别：检测 / 分割 / 分类
+           │
+           ▼ 每个领域由若干「家族」占据
+   模型家族（谁做的、哪条产品线）
+   ├── 闭源商业家族：GPT / Claude / Gemini / Midjourney / Sora / Veo / Runway / ElevenLabs …
+   └── 开源权重家族：Llama / Qwen / DeepSeek / Stable Diffusion / FLUX / Wan / Whisper / CosyVoice …
+           │
+           ▼ 每个家族下有若干「系列 / 变体」
+   典型系列（具体那一个）
+   └── 代际版本 + 规模 + 能力后缀 + 精度/格式后缀
+       例：Qwen2.5-VL-7B-Instruct、wan2.1_t2v_14B_720p_fp16.safetensors
+   ~~~
+
+   通过以下这三条维度轴，就不会把「GPT-4o 能看图」和「Sora 能生成视频」当成同一类能力，也不会误以为「Omni」等于「什么都能生成」。
+
+   | 轴       | 两端                                       | 说明                                                         |
+   | -------- | ------------------------------------------ | ------------------------------------------------------------ |
+   | 能力方向 | 理解型 ↔ 生成型                            | 「看图回答问题」和「按描述画图」是两种不同能力，很多模型只占一头 |
+   | 模态覆盖 | 输入多模态 ↔ 输出多模态                    | 能吃图/音/视频的模型，未必能吐图/音/视频；常见是「多模态输入 + 文本输出」 |
+   | 组合形态 | 组合式（多模型串联）↔ 一体式（单模型原生） | 组合式可审计、可替换、中间结果可见；一体式延迟低、语义不丢失，但中间过程不可见 |
+
+   +++
+
+   主流大模型全景速查
+
+   | 模态与任务领域  | 常见任务                             | 公认常见家族                                                 | 较新的细分方向                                          |
+   | --------------- | ------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------- |
+   | 文本            | 对话、推理、代码、摘要               | GPT、Claude、Gemini、Llama、Qwen、DeepSeek、GLM、Mistral     | 推理专用线、端侧小模型、MoE 大规模稀疏                  |
+   | 图像生成 / 编辑 | 文生图、图生图、局部重绘、扩图、超分 | Stable Diffusion、FLUX、DALL·E / GPT Image、Midjourney、Imagen、Firefly、通义万相、Qwen-Image、Seedream、Kolors、Ideogram | 会话式多轮编辑、指令式编辑、文字渲染专用、统一理解+生成 |
+   | 图像理解        | 分类、检测、分割、看图问答           | CLIP / SigLIP、ViT 系、YOLO、SAM、LLaVA、Qwen-VL、InternVL   | 细粒度定位、文档/图表理解、GUI 视觉理解                 |
+   | 视频生成 / 编辑 | 文生视频、图生视频、视频续写、风格化 | Sora、Veo、Runway Gen、Kling 可灵、Seedance / 即梦、Hailuo 海螺、Pika、Luma、Vidu、Wan 通义万相、HunyuanVideo、CogVideoX、LTX-Video、Stable Video Diffusion、AnimateDiff | 原生音画同步、多镜头叙事、长时长与主体一致性、世界模型  |
+   | 视频理解        | 摘要、问答、动作识别                 | Qwen-VL 系、Gemini、InternVL（视频输入）                     | 长视频时序推理、实时流式理解                            |
+   | 语音识别        | 转写、字幕、说话人分离               | Whisper、SenseVoice / Paraformer / FunASR、Qwen-ASR、FireRedASR、Silero VAD、pyannote | 流式实时识别、方言与多语种统一                          |
+   | 语音合成 / 克隆 | 配音、朗读、音色复刻                 | CosyVoice、ChatTTS、Fish-Speech、F5-TTS、GPT-SoVITS、VITS、XTTS、Kokoro、Bark、ElevenLabs、MiniMax Speech、Seed-TTS、OpenAI TTS | 情感与韵律控制、零样本克隆、跨语种配音                  |
+   | 语音交互        | 端到端语音对话                       | GPT-4o Realtime / Audio、Gemini Live、Qwen-Omni、GLM-4-Voice | 全双工实时打断、边听边说                                |
+   | 音乐 / 音效     | 歌曲、BGM、音效                      | Suno、Udio、MusicGen / AudioCraft、Stable Audio、Lyria、Demucs | 分轨生成、可编辑编曲、商用授权清晰化                    |
+   | 全模态          | 任意模态进出                         | GPT-4o/5、Gemini、Qwen-Omni、Ming-Omni、Janus / BAGEL（理解生成统一） | 任意到任意（Any-to-Any）生成、原生视频输出              |
+   | 3D 与空间       | 文/图生 3D、重建、材质               | Tripo、Hunyuan3D、TRELLIS、Meshy、Stable Fast 3D、Gaussian Splatting | 4D / 动态场景、可编辑拓扑与 PBR 材质                    |
+   | 嵌入与检索      | 向量化、跨模态检索                   | BGE、OpenAI text-embedding、CLIP / SigLIP、Gemini Embedding  | 多模态统一嵌入空间                                      |
 
    主要掌握主流闭源模型（GPT-3.5/4、通义千问 Qwen、文心一言 ERNIE、字节火山方舟）、开源模型（LLaMA2、Qwen-7B、Baichuan-7B）的**适用场景、优缺点、调用方式**；
 
@@ -132,51 +220,51 @@
      * 由百川智能开发的开源可商用的语言大模型
      * 开源地址：https://github.com/baichuan-inc
 
-8. 学习思路
+7. 学习思路
 
    * 了解常见大模型及其各自特点
    * 学习如何使用各类大模型应用
    * 学习如何快速搭建开发大模型应用
 
-9. AI外部能力接入
+8. AI外部能力接入
 
    * 视觉派：以屏幕识别为主，模拟人类操作。典型代表有：`OmniParser`、`CogAgent`
    * 软件派：直接从底层编写程序、调用程序、调用功能、执行操作。典型代表有：`Function calling`、`LangChain`、`AutoGpt`
 
-10. 相关核心概念&参数
+9. 相关核心概念&参数
 
-    * Token
-      * 在自然语言处理中，**token（词元）是文本处理的基本单位**，可以是一个单词、一个子词、一个字符，甚至是一个特殊的标记（如换行符、标点符号等）。
-      * Tokenizer是将输入文本拆分并映射成token id的工具，是自然语言处理（NLP）与大模型中的核心组件。
-        * 核心功能：将文本按语义或语法规则切分为最小单元（Token），实现文本向量化输入。
-        * ‌应用场景‌：大模型输入处理（如GPT、LLaMA）、文本分类、机器翻译。
-        * 应用
-          * https://onlinetokenizer.com/
-    * Promot：提示词，可以分为系统提示词（角色、性格、背景、语气）和用户提示词
-    * 上下文窗口（Context Window）
-    * temperature
+   * Token
+     * 在自然语言处理中，**token（词元）是文本处理的基本单位**，可以是一个单词、一个子词、一个字符，甚至是一个特殊的标记（如换行符、标点符号等）。
+     * Tokenizer是将输入文本拆分并映射成token id的工具，是自然语言处理（NLP）与大模型中的核心组件。
+       * 核心功能：将文本按语义或语法规则切分为最小单元（Token），实现文本向量化输入。
+       * ‌应用场景‌：大模型输入处理（如GPT、LLaMA）、文本分类、机器翻译。
+       * 应用
+         * https://onlinetokenizer.com/
+   * Promot：提示词，可以分为系统提示词（角色、性格、背景、语气）和用户提示词
+   * 上下文窗口（Context Window）
+   * temperature
 
-      * LLM 生成是具有随机性的，在模型的顶层通过选取不同预测概率的预测结果来生成最后的结果。
-      * 一般可以通过控制 Temperature 参数来控制 LLM 生成结果的随机性与创造性。
-      * Temperature 一般取值在 0~1 之间
-        * 当取值较低接近0时，预测的随机性会较低，产生更保守、可预测的文本，不太可能生成意想不到或不寻常的词。
-        * 当取值较高接近1时，预测的随机性会较高，所有词被选择的可能性更大，会产生更有创意、多样化的文本，更有可能生成不寻常或意想不到的词。
-    * top-p：
-    * Agent：在模型、工具和用户之间进行协调的程序
-    * FunctionCalling：
-    * MCP：模型上下文协议
-    * 垂域大模型
-    * 多模态基座
-    * 智能体基座
+     * LLM 生成是具有随机性的，在模型的顶层通过选取不同预测概率的预测结果来生成最后的结果。
+     * 一般可以通过控制 Temperature 参数来控制 LLM 生成结果的随机性与创造性。
+     * Temperature 一般取值在 0~1 之间
+       * 当取值较低接近0时，预测的随机性会较低，产生更保守、可预测的文本，不太可能生成意想不到或不寻常的词。
+       * 当取值较高接近1时，预测的随机性会较高，所有词被选择的可能性更大，会产生更有创意、多样化的文本，更有可能生成不寻常或意想不到的词。
+   * top-p：
+   * Agent：在模型、工具和用户之间进行协调的程序
+   * FunctionCalling：
+   * MCP：模型上下文协议
+   * 垂域大模型
+   * 多模态基座
+   * 智能体基座
 
-11. 相关问题（风险）
+10. 相关问题（风险）
 
-    * 虚假信息内容或社会偏见（可靠性与安全性）
-    * 法律（知识产权等）、隐私、伦理问题
-    * 监管体系建设
-    * 算力、电力资源问题
-    
-12. 发展趋势
+   * 虚假信息内容或社会偏见（可靠性与安全性）
+   * 法律（知识产权等）、隐私、伦理问题
+   * 监管体系建设
+   * 算力、电力资源问题
+
+11. 发展趋势
 
     * 范式变化
 
@@ -209,8 +297,8 @@
     * 大模型智能体
       * 核心定义：基于大模型，具备 “自主规划→工具调用→反馈优化” 能力的系统
       * 能力层级：从基础对话（L1）→深度推理（L2）→自主行动（L3）→创新发明（L4），是迈向通用人工智能的关键
-    
-13. 开发方向与岗位
+
+12. 开发方向与岗位
 
     * 大模型应用开发（大模型应用工程师）：模型私有化部署、Agent开发、RAG、LangChain/Spring AI + Embedding
     * 大模型微调与算法（大模型/大模型算法工程师）：机器学习、深度学习算法、大模型MOE预训练
@@ -271,6 +359,8 @@
    * News article generation
    * Novel tasks
 
+## 扩散模型
+
 # 模型使用
 
 > 具体大模型相关产品使用参见[工具&平台](#工具&平台)，本章节主要介绍一些AI大模型发展历程中核心的概念术语和理念，学习相关知识点有助于提升使用大模型过程中的体验、目标达成效果。
@@ -279,7 +369,7 @@
 
 * [智能体构建指南：AI 原生基础设施与运行时架构实践 | Jimmy Song](https://jimmysong.io/zh/book/ai-handbook/)
 
-## Prompt & Prompt Engineering
+## Prompt
 
 参考：
 
@@ -509,9 +599,11 @@
 参考：
 
 * [bojieli/ai-agent-book: 《深入理解 AI Agent：设计原理与工程实践》（李博杰 著）开源主仓库：全书正文、编译版 PDF 与按章配套代码](https://github.com/bojieli/ai-agent-book)
+* http://aliyun.github.io/ai-agent-handbook
 
 1. 智能体（AI Agent）
 
+   * Agent = LLM + 上下文 + 工具
    * **以 LLM 驱动的自主决策与任务执行系统**，可理解为一个 “全能管家” 或 “项目经理”，它**能够感知环境、自主规划、进行决策和执行动作以实现目标。**
    * 智能体在自主能力、决策能力、协作交互等方面展现出优势弥补了大模型的不足，是未来大模型最主流的使用方式。
    * 可以将Agent 类比为"具有特定角色/知识的人。在Agent 设计中，System Prompt 塑造角色身份，Skill 注入领域知识，Memory 积累历史经验，Tool 赋予操作能力。就像一个新员工入职，你给他：
@@ -549,7 +641,30 @@
    
 5. ReAct范式（Reason + Act循环）
 
-   * Agent 的核心工作模式可以抽象为一个闭环模型：**感知（Perceive）→ 推理（Reason）→ 行动（Act）→ 学习（Learn）**。这个循环不断运转，让 Agent 持续进化。
+   > 这个词来自库恩的《科学革命的结构》，原意是： 一个科学共同体共同接受的一套基本假设、问题定义和解题标准 。它的关键不是“做法”，而是“什么算合格的问题、什么算合格的答案”。 
+   >
+   > 放进 AI 语境，“范式”一般指 一类研究或工程实践默认共享的世界观 ，比如：
+   >
+   > • 预训练-微调范式：默认“先大规模自监督学表征，再下游适配” 
+   >
+   > • Scaling Law 范式：默认“规模上去，能力就上来” 
+   >
+   > • RLHF 对齐范式：默认“用人类偏好信号把模型调成助手”  
+   >
+   > 这些东西的共同点是： 你不一定写进代码，但它决定了你会往哪个方向写代码 。词义虽然略宽泛，但本质是在说“思想源头”而非“代码结构”。
+   >
+   > | 层次   | 概念                | 回答的问题                     | 稳定性             | 典型例子                                   |
+   > | ------ | ------------------- | ------------------------------ | ------------------ | ------------------------------------------ |
+   > | 最抽象 | **范式**            | 我们默认相信什么、什么算好问题 | 很高，跨团队共享   | 预训练-微调范式、Scaling 范式              |
+   > |        | **思维方式 / 心法** | 遇到新问题该往哪个方向想       | 高，存在于人脑中   | “先想清楚 reward 再想模型”、“先跑通再优化” |
+   > |        | **方法论**          | 用一套什么步骤去推进           | 较高，可写进规范   | CRISP-DM、RAG 的“检索-增强-生成”流程       |
+   > |        | **架构**            | 系统由哪些部件构成、怎么协作   | 中，跟着技术选型变 | Transformer 编码器-解码器、微服务分层架构  |
+   > | 最具体 | **结构**            | 代码/数据的具体组织形式        | 低，改起来最快     | 目录结构、模块划分、类图、参数量配置       |
+
+   * Agent 的核心工作模式可以抽象为一个闭环模型：
+     * **感知（Perceive）→ 推理（Reason）→ 行动（Act）→ 学习（Learn）**。这个循环不断运转，让 Agent 持续进化。
+     * LLM 通过 ReAct 循环，在上下文的辅助下使用工具完成任
+       务。
    * 感知：来源于多种渠道
      * **用户输入**：你直接说的话、发的消息、提交的表单
      * **外部事件**：新邮件到达、日历提醒、数据变化、API 推送
@@ -600,7 +715,31 @@
 ### Tools
 
 1. 简介
-   * tool：能操作外部世界（执行命令、调 API、读写文件）
+
+   * 工具：agent与外部世界的交互接口，有了工具，它才能真正读取或改变世界。
+
+2. 分类
+
+   以根据Agent与外界互动的方向把工具分为五类：
+
+   * 感知工具：搜索引擎提供实时网络数据，文件系统读取本地文档，API 和数据库则对接外部服务和企业核心数据。
+   * 执行工具：代码执行、文件操作、系统命令、外部API调用——决策由此变成实际行动。
+   * 协作工具：委托子Agent 完成专项任务，在关键决策点请求人类确认，或在多Agent 系统中协调行动。
+   * 事件触发工具：与前三类在调用方式上有本质的区别——它们不是 Agent 主动调用的，而是作为外部输入来驱动Agent 开始执行任务。比如收到一封新邮件、到了某个预定时间点、或另一个系统发出了Webhook回调，这些事件会激活Agent，让它开始后续的思考和行动。
+   * 用户沟通工具：Agent主动与用户建立连接、传递信息的渠道。与执行工具改变外部世界不同，用户沟通工具专注于信息的传递和交互——通过文字消息、语音通话、邮件等方式，将Agent的执行进展或主动关怀传达给用户。
+
+3. 工具调用
+
+   * 工具调用（Tool Calling，也称 Function Calling）是现代 LLM Agent 的一项核心能力，它让模型能够通过结构化的方式调用外部工具。这种能力将LLM从一个纯粹的文本生成器转变为能够执行实际操作的智能系统。
+   * 流程
+     * 工具声明：名称、用途、参数。在上下文中告诉模型有哪些工具可用。
+     * 决定调用：模型自主判断要不要调用工具、调用哪个、传什么参数。
+     * 响应结果加载至上下文
+     * 模型决定下一步行动与回复
+
+#### 工具设
+
+工具设计的核心原则是：通用基础能力用于组合与探索；专用工具用于约束高风险和强业务规则操作。
 
 ### Skills
 
@@ -611,8 +750,6 @@
    ![img](https://download.codebuddy.cn/web/docs/71c8722a08165ddedf566c5f1711bb0ec8ea991b/docs/static/image-7.C15-_p58.png)
 
 2. 常用Skill Hub
-
-   * 
 
 3. 如何写Skill
 
@@ -687,6 +824,12 @@
 3. A2A：
    * Agent与Agent（或用户)之间交互，理解其他Agent的意图、协同完成任务，与用户进行自然对话
 
+## Skill
+
+参考：
+
+* [最新Skills开发教程，Agent skill实战|WorkBuddy+Codex+DeepSeek Harness_哔哩哔哩_bilibili](https://www.bilibili.com/video/BV14rxM6qEnL)
+
 ### 架构
 
 1. 流程
@@ -745,18 +888,162 @@
    * Cursor
    * Codex
 
-### 模型选择
+## 规范驱动开发（SDD）
+
+参考：
+
+* [规范驱动开发（Spec-Driven Development）深入解析——从方法论演进到 AI 时代的软件工程范式转移 - 深蓝 - 博客园](https://www.cnblogs.com/studyzy/p/19638317)
+* [spec-kit/spec-driven.md at main · github/spec-kit · GitHub](https://github.com/github/spec-kit/blob/main/spec-driven.md)
+
+常见的落地方案有：
+
+* spec-kit
+* kiro
+* open-spec
+* superpower
+
+### Spec-kit
+
+项目地址：[GitHub - github/spec-kit: 💫 Toolkit to help you get started with Spec-Driven Development · GitHub](https://github.com/github/spec-kit)
+
+官网：[Spec Kit - AI-Powered Specification-Driven Development Toolkit](https://speckit.org/)
+
+### OpenSpec
+
+参考：
+
+* https://www.bilibili.com/video/BV1KafcB4Ecn
+
+## AI工程化方法论及工程范式演进
+
+参考：
+
+* https://www.bilibili.com/video/BV1Zk9FBwELs
+
+| 概念                    | 核心定位   | 核心问题                                           | 核心隐喻           | 一句话总结                                 |
+| ----------------------- | ---------- | -------------------------------------------------- | ------------------ | ------------------------------------------ |
+| **Prompt Engineering**  | 模型交互层 | 怎么说？（如何让模型理解单次意图，把任务描述清楚） | 和马说话的技巧     | 打磨输入指令，从模型已有能力中选择正确输出 |
+| **Context Engineering** | 信息系统层 | 给什么？（如何提供完整上下文）                     | 给马准备草料和地图 | 动态管理上下文窗口，提供任务所需全部信息   |
+| **Harness Engineering** | 控制系统层 | 怎么管？（如何确保安全稳定可靠）                   | 给马套上缰绳和马鞍 | 构建运行时环境与约束，让模型能力稳定落地   |
+
+提示工程是上下文工程的子集，上下文工程是Harness工程的子
+集，Harness 工程是 Loop 工程的子集，Loop 工程又是Graph 工程的子集——单个Agent循环正是执行图中的一个节点。每一层都在前一层的基础上扩展了工程师的关注范围和影响力。当各家模型的能力越来越接近、不再是决
+定性的差异因素时，竞争优势就转移到了模型之外的工程实践。
+
+### Prompt Engineering
+
+**通过过优化输入给模型的自然语言指令来提升输出质量。**
+
+1. 简介
+   * 基本思路：通过精心设计的提示词，引导大语言模型输出你想要的内容。比如，你写一段详细的角色设定、输出格式要求和示例，然后让模型按照你的要求来回答。
+2. 局限性
+   * 随着任务复杂度的提升，**提示词越来越长**，上下文窗口不足以容纳全部内容，模型开始出现“遗忘”现象，输出质量下滑。
+   * 静态的提示词无法自动适应需求的不断变化，导致提示词需要不断手动修改。
+   * 提示词的“记忆”局限于当前会话，无法跨会话。每次会话需要重新构建上下文。
+   * 提示词工程高度依赖个人技巧，难以复用和规模化。
+
+### Context Engineering
+
+**系统性地管理模型能看到的所有信息（系统指令、工具定义、对话历史、外部知识）。**
+
+1. context
+   * 所有会影响模型当前决策的信息总和。包括环境的观察、用户记忆、领域知识、自身状态和任务进展。
+   * 典型应用-RAG
+   * Skills采用渐进式披露的加载方式
+   * 上下文优化追求的是按需加载、渐进式加载、动态加载
+
+2. 上下文工程
+
+   * 上下文的设计和管理。
+
+3. 上下文组成
+
+   从API调用的视角看，上下文有以下五个部分
+
+   * 系统提示词（System Prompt）：与用户每次输入的提示词不同，系统提示词由开发者编写，在整个对话过 程中保持不变，相当于Agent的“岗位说明书”——定义它的身份、权限和行为准则。通过提示工程（Prompt Engineering）精心设计系统提示词，我们可以塑造 Agent 的工作方式。系统提示词中还会包含跨会话保存的 用户记忆（用户偏好、历史行为、背景设定等个性化信息）和动态注入的环境状态。 
+   * 工具定义（Tool Definitions）：声明 Agent 可用工具的名称、功能描述和参数格式。工具定义与系统 提示词一起构成对话中保持不变的静态前缀（这是基础模式；2026 年以来，生产框架中工具的完整 schema 也可以按需动态加载到上下文末尾而不破坏前缀）。 
+   * 用户消息（User Messages）：来自用户的输入。用户消息中还可能包含通过RAG（检索增强生成，Retrieval Augmented Generation）动态检索引入的外部知识——覆盖训练数据截止后的信息或私有领域 知识。 
+   * 模型回复（Assistant Messages）：模型之前生成的回复，最多包含三个部分——思考过程（reasoning，即内 部思考链，用于保持思维的连贯性和决策的可解释性）、文本内容（content，即对用户的回复）和工具调用 请求（tool_calls，即 Agent 采取行动的方式）。在一次具体的回复中，三者不一定同时出现：例如 Agent 决定调用工具时通常只有reasoning + tool_calls，给出最终回答时通常只有 reasoning + content。 
+   * 工具执行结果（Tool Results）：Agent 框架执行工具后返回的结果。这些结果是 Agent 下一步思考的直接依 据，也让它能够从执行结果中学习、避免重复犯错。
+
+4. 轨迹
+
+   * 轨迹是Agent在执行任务过程中不断积累的消息历史——用户消息、模型回复（包括思考过程和工具调用）、工具执行结果。
+   * 每一次调用LLM时，它接收的完整上下文由静态前缀（系统提示词+工具定义）和轨迹（动态消息历史）两部分组成。
+   * **Agent的上下文=静态前缀+轨迹**
+   * Model只负责决定下一步，Harness负责组装上下文、校验并
+     执行工具，Environment 负责产生真实状态变化和观察。
+
+### Harness Engineering
+
+**从“能做事”向“可靠地做事”转变，将视野从“模型能看到什么”进一步扩展到“Agent 如何组织模型运行并与环境交互”，涵盖上下文与工具接口、约束机制、验证手段、反馈循环和错误恢复等Agent边界内、模型之外的运行与治理**
+**机制。**
+
+1. 简介
+  
+   * 当模型从”回答问题“到”执行任务“过程中系统不能只负责读取信息，还要负责驾驭整个过程
+   * 主张思路：
+     * **引导AI，而非控制AI。**给 AI 设定边界和安全约束（就像缰绳），但在边界之内，给予它最大的自由度和自主决策空间。
+     * **边界比规则更重要。**
+     * **有约束的自由才是真正的自由**
+   
+2. 主要解决问题
+  
+   * 如何拆解任务
+   * 如何管理状态
+   * 如何处理和校验关键步骤流程
+   * 失败后的恢复容错
+   
+3. 构成
+
+   * **Agent=Harness+model**，即除模型外，几乎所有可以决定稳定交付的组件都可以算是Harness。**Harness = 上下文管理 + 工具接口+约束+验证+纠正**。
+   * 分层：上下文管理、工具系统、执行编排、状态与记忆、评估与观测、约束与恢复
+
+   | 层次       | 英文名称            | 核心问题         | 通俗解释                                             |
+   | ---------- | ------------------- | ---------------- | ---------------------------------------------------- |
+   | **指令层** | Instruction Layer   | 如何与模型对话？ | 告诉 AI 你的目标是什么，但不规定每一步怎么走         |
+   | **约束层** | Constraint Layer    | 允许做什么？     | 划定安全边界，边界之内自由探索                       |
+   | **反馈层** | Feedback Layer      | 错误如何回流？   | AI 做错了，系统怎么把错误信息传回给 AI，让它学到教训 |
+   | **记忆层** | Memory Layer        | 什么持久化？     | 哪些信息值得长期记住，怎么记、怎么检索               |
+   | **编排层** | Orchestration Layer | 多工具如何串联？ | 多个工具怎么协作，任务怎么分解和调度                 |
+
+4. 核心机制
+
+   * 流程状态管理：追踪Agent当前执行到哪一步
+   * 多层上下文压缩：当信息太多时自动精简
+   * 权限分类：控制哪些操作需要用户确认
+   * 熔断器（Circuit Breaker）：当错误连续发生时自动“断电”停止重试——就像家里电路短路时保险丝会自动跳闸，防止整个系统崩溃
+   * 错误恢复机制：捕获异常、回滚到上一稳定状态、重试或交还给人类
+
++++
+
+> 以下是Harness 工程中三个独立但重要的主题：模型选型、编排模式、护栏与安全性。
+
+#### 模型选择
+
+模型是Agent 的智能基座，选对模型往往比优化提示词更有效。
+
+**闭源模型**。目前Agent 开发中最常用的两大闭源模型厂商是OpenAI（GPT/o系列）和Anthropic（Claude 系列）。闭源模型通常在能力上领先，但成本较高且受限于厂商的API策略。
+
+ **开源模型**。开源模型成本低、可私有化部署、支持微调定制，适 合对成本敏感或有数据合规要求的场景。DeepSeek、Kimi、GLM 是国内 Agent 能力较强的模型。需要注意的是， 不同模型在工具调用方面的能力差异很大，选型前务必在具体场景中测试。
+
+能力之外，还要考虑**模型的策略边界**。不同厂商会对网络安全、模型蒸馏、模型提取、隐私数据和高风险操作设置不同的策略边界。
+
+绝大多数Agent 需要**支持思考（Reasoning）的模型**。 Agent 需要进行多步思考、工具选择等复杂决策，不 带思考能力的模型在这些任务上表现往往很差。
+
+**关注输出速度和多模态能力**。除了成本，还有两个容易被忽视的维度。一是输出token的速度：Agent往往需要多轮推理，每轮都要等待模型输出完成才能执行下一步，所以输出速度直接决定了端到端的响应延迟——如果一
+个Agent 任务需要20 轮推理，每轮慢2秒就意味着总共多等40秒。二是多模态支持：如果你的Agent需要理解图片、音频或视频，多模态能力就是硬性要求，不同模型在这方面的差异很大。
 
 1. 选型维度
 
    Vibe Coding 的核心是「用自然语言驱动开发」，模型直接决定生成质量。选型时不要只盯跑分，而要从**任务匹配度**出发，综合权衡以下几个维度：
 
-   | 维度 | 关键问题 | 取舍倾向 |
-   | ---- | -------- | -------- |
-   | **任务类型** | 模型擅长理解需求、写代码、重构还是调 bug？ | 推理类任务看重思维链深度，生成类任务看重代码准确率与可运行性 |
-   | **上下文长度** | 一次交互能塞进多少代码 / 文档？ | 大型项目改造优先长上下文模型，小改动不必为冗长窗口买单 |
-   | **成本与速度** | 单次调用的费用和响应时延能否接受？ | 高频试错场景优先低成本快响应模型，关键决策再用强模型兜底 |
-   | **工具调用 / 多模态** | 是否需要调用外部工具、读图、看截图？ | 涉及浏览器操作、UI 还原、日志分析的场合必须支持对应能力 |
+   | 维度                  | 关键问题                                   | 取舍倾向                                                     |
+   | --------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+   | **任务类型**          | 模型擅长理解需求、写代码、重构还是调 bug？ | 推理类任务看重思维链深度，生成类任务看重代码准确率与可运行性 |
+   | **上下文长度**        | 一次交互能塞进多少代码 / 文档？            | 大型项目改造优先长上下文模型，小改动不必为冗长窗口买单       |
+   | **成本与速度**        | 单次调用的费用和响应时延能否接受？         | 高频试错场景优先低成本快响应模型，关键决策再用强模型兜底     |
+   | **工具调用 / 多模态** | 是否需要调用外部工具、读图、看截图？       | 涉及浏览器操作、UI 还原、日志分析的场合必须支持对应能力      |
 
 2. 按任务类型匹配
 
@@ -773,7 +1060,47 @@
    * **警惕「参数幻觉」**：标称上下文长度 ≠ 有效长度，越往后模型越容易「遗忘」前文；关键约束要重复声明或写进系统提示，别指望模型自己记住。
    * **可替换优先**：通过统一接口层（如 OpenRouter、模型网关）接入，保留随时切换的能力——模型迭代很快，别把流程绑死在单一供应商上。
 
-### 流程编排&项目管理
+#### 流程编排
+
+1. 工作流
+   * 通过预定义的代码路径来编排LLM和工具的系统。
+   * 它的执行路径是确定性的，由开发者预先设计好——每一步做什么、下一步去哪里，都是代码写死的，LLM只在每个节点内部负责理解和生成。
+   * 因为工作流的执行路径是确定的，即流程是严格受控的，是安全可控的；但与此同时缺乏变通性。
+2. 自主Agent
+   * 根据环境动态自主决策和调整
+   * 适用于开放式的问题
+3. 混合模式
+   * 同时使用工作流节点和自主Agent，比如：n8n（一个成熟的工作流自动化开源框架）
+   * 先由自主Agent把工作流写出来，再由工作流去执行。
+
+#### 护栏与安全性
+
+1. 护栏（Guardrails）
+   * 保障Agent行为安全可控的分层防线
+   * 按防护位置可以分为三层：上下文层、执行层、数据层
+2. 人工干预（Human in the loop）
+   * 也叫人在回路
+   * 触发情况
+     * 超过失败阈值
+     * 高风险操作
+3. 上下文层
+   * 管的是模型能看到什么
+   * 四种机制
+     * 相关性分类器：标记偏离主题的查询，比如编程助手收到“帝国大厦有多高？”这类无关问题。
+     * 安全分类器：检测越狱（Jailbreak，即诱导模型绕过安全限制）和提示注入（PromptInjection，即在输入中嵌入恶意指令），两者的关键区别在于：越狱是用户自己试图绕过模型的安全限制，提示注入则是攻击者通过外部数据（如网页内容、文档）间接操纵模型行为。
+     * 内容审核标记有害或不当的输入，如暴力、歧视性内容。
+     * 基于规则的保护则采用确定性措施，包括黑名单、输入长度限制、正则表达式过滤器，用以防范SQL注入等已知威胁。来源标注与“指令/数据”分离也属于这一层。
+   * 实践代表：Anthropic 的 Constitutional Classifiers
+4. 执行层
+   * 管的是模型能做什么
+   * 核心
+     * 工具风险评级
+     * 输出检查：PII 过滤器审查输出中的个人身份信息（如身份证号、手机号），防止不必要暴露。
+     * 输出验证：通过内容检查
+       确保回复与品牌价值一致。
+5. 数据层
+
+#### 项目管理
 
 具体见：[Agent 项目目录结构管理与数据资产沉淀方案](.\AI实践\Agent 项目目录结构管理与数据资产沉淀方案.md)
 
@@ -852,6 +1179,7 @@
    WorkBuddy、Codex、Claude Code 各有上下文文件体系，核心思路是**「一份源、多端挂载」**：用仓库级统一文件作为唯一事实源，各工具的专属配置只做「引用与适配」，避免同一份上下文维护 N 遍。
 
    * **AGENTS.md：项目上下文总入口**
+
      * 放在仓库根目录，**声明四类资源**：
        * 项目上下文：项目简介与目标、技术栈、目录结构说明、常用命令（构建 / 测试 / 部署）、编码规范与约束。
        * 记忆：指向共享记忆文件的路径（如「历史决策记录见 `.agents/memory/decisions.md`」）。
@@ -860,109 +1188,40 @@
 
    * **配置文件分工与协同**
 
-     | 文件 | 归属工具 | 职责 | 协同方式 |
-     | ---- | -------- | ---- | -------- |
-     | **AGENTS.md** | Codex 原生读取，通用入口 | 项目上下文总入口 | CLAUDE.md 用 `@AGENTS.md` 引用；WorkBuddy 项目配置指向它 |
-     | **CLAUDE.md** | Claude Code | 工具入口，可补充特有指令 | 只保留 Claude 差异化内容，其余引用 AGENTS.md |
-     | **MEMORY.md** | 各工具记忆系统 | 跨会话长期记忆 | 项目级记忆统一放 `.agents/memory/`，各工具配置指向同一份 |
-     | **skills/** | 共享技能库 | 可复用工作流（SKILL.md + 触发条件） | 仓库内 `skills/` 目录，各工具技能配置注册该目录 |
-     | **mcp.json** | MCP 连接配置 | 声明 MCP 服务器（command / args / env） | 主配置放 `.agents/mcp.json`；各工具格式不一（JSON / TOML），按需适配或软链 |
+     | 文件          | 归属工具                 | 职责                                    | 协同方式                                                     |
+     | ------------- | ------------------------ | --------------------------------------- | ------------------------------------------------------------ |
+     | **AGENTS.md** | Codex 原生读取，通用入口 | 项目上下文总入口                        | CLAUDE.md 用 `@AGENTS.md` 引用；WorkBuddy 项目配置指向它     |
+     | **CLAUDE.md** | Claude Code              | 工具入口，可补充特有指令                | 只保留 Claude 差异化内容，其余引用 AGENTS.md                 |
+     | **MEMORY.md** | 各工具记忆系统           | 跨会话长期记忆                          | 项目级记忆统一放 `.agents/memory/`，各工具配置指向同一份     |
+     | **skills/**   | 共享技能库               | 可复用工作流（SKILL.md + 触发条件）     | 仓库内 `skills/` 目录，各工具技能配置注册该目录              |
+     | **mcp.json**  | MCP 连接配置             | 声明 MCP 服务器（command / args / env） | 主配置放 `.agents/mcp.json`；各工具格式不一（JSON / TOML），按需适配或软链 |
 
    * **上下文分发策略**
+
      * **三层加载**：全局级（用户主目录，放个人偏好）→ 项目级（仓库根，放项目约定）→ 模块级（子目录，放模块细则），就近覆盖远层。
      * **渐进式披露**：入口文件只放索引和摘要，AI 需要时再按需读取细节文件，避免一上来塞满上下文窗口。
      * **引用而非复制**：所有工具配置通过引用指向同一份源文件，源文件一更新，所有工具同步生效。
 
    * **共享机制实践要点**
+
      * 记忆共享：区分「项目事实」（放仓库，团队共享）与「个人偏好」（放用户主目录，个人私有），不要混在一起。
      * 技能共享：技能用统一格式编写（SKILL.md + 触发条件描述），随项目进版本库，各工具通过各自机制加载同一目录。
      * MCP 共享：优先采用 command / args / env 标准字段；密钥不进版本库，用环境变量注入。
      * 定期收敛：各工具专属文件里只放「差异」，发现重复内容及时上收到 AGENTS.md，防止多份拷贝漂移。
 
-## 规范驱动开发（SDD）
-
-参考：
-
-* [规范驱动开发（Spec-Driven Development）深入解析——从方法论演进到 AI 时代的软件工程范式转移 - 深蓝 - 博客园](https://www.cnblogs.com/studyzy/p/19638317)
-* [spec-kit/spec-driven.md at main · github/spec-kit · GitHub](https://github.com/github/spec-kit/blob/main/spec-driven.md)
-
-常见的落地方案有：
-
-* spec-kit
-* kiro
-* open-spec
-* superpower
-
-### Spec-kit
-
-项目地址：[GitHub - github/spec-kit: 💫 Toolkit to help you get started with Spec-Driven Development · GitHub](https://github.com/github/spec-kit)
-
-官网：[Spec Kit - AI-Powered Specification-Driven Development Toolkit](https://speckit.org/)
-
-### OpenSpec
-
-参考：
-
-* https://www.bilibili.com/video/BV1KafcB4Ecn
-
-## AI工程化方法论
-
-参考：
-
-* https://www.bilibili.com/video/BV1Zk9FBwELs
-
-| 概念                    | 核心定位   | 核心问题                                           | 核心隐喻           | 一句话总结                                 |
-| ----------------------- | ---------- | -------------------------------------------------- | ------------------ | ------------------------------------------ |
-| **Prompt Engineering**  | 模型交互层 | 怎么说？（如何让模型理解单次意图，把任务描述清楚） | 和马说话的技巧     | 打磨输入指令，从模型已有能力中选择正确输出 |
-| **Context Engineering** | 信息系统层 | 给什么？（如何提供完整上下文）                     | 给马准备草料和地图 | 动态管理上下文窗口，提供任务所需全部信息   |
-| **Harness Engineering** | 控制系统层 | 怎么管？（如何确保安全稳定可靠）                   | 给马套上缰绳和马鞍 | 构建运行时环境与约束，让模型能力稳定落地   |
-
-### Prompt Engineering
-
-1. 简介
-   * 基本思路：通过精心设计的提示词，引导大语言模型输出你想要的内容。比如，你写一段详细的角色设定、输出格式要求和示例，然后让模型按照你的要求来回答。
-2. 局限性
-   * 随着任务复杂度的提升，**提示词越来越长**，上下文窗口不足以容纳全部内容，模型开始出现“遗忘”现象，输出质量下滑。
-   * 静态的提示词无法自动适应需求的不断变化，导致提示词需要不断手动修改。
-   * 提示词的“记忆”局限于当前会话，无法跨会话。每次会话需要重新构建上下文。
-   * 提示词工程高度依赖个人技巧，难以复用和规模化。
-
-### Context Engineering
-
-1. context
-   * 所有会影响模型当前决策的信息总和
-   * 典型应用-RAG
-   * Skills采用渐进式披露的加载方式
-   * 上下文优化追求的是按需加载、渐进式加载、动态加载
-
-### Harness Engineering
-
-1. 简介
-  
-   * 当模型从”回答问题“到”执行任务“过程中系统不能只负责读取信息，还要负责驾驭整个过程
-   * 主张思路：
-     * **引导AI，而非控制AI。**给 AI 设定边界和安全约束（就像缰绳），但在边界之内，给予它最大的自由度和自主决策空间。
-     * **边界比规则更重要。**
-     * **有约束的自由才是真正的自由**
-   
-2. 构成
-   * Harness=Agent-model，即除模型外，几乎所有可以决定稳定交付的组件都可以算是Harness
-   * 分层：上下文管理、工具系统、执行编排、状态与记忆、评估与观测、约束与恢复
-   
-   | 层次       | 英文名称            | 核心问题         | 通俗解释                                             |
-   | ---------- | ------------------- | ---------------- | ---------------------------------------------------- |
-   | **指令层** | Instruction Layer   | 如何与模型对话？ | 告诉 AI 你的目标是什么，但不规定每一步怎么走         |
-   | **约束层** | Constraint Layer    | 允许做什么？     | 划定安全边界，边界之内自由探索                       |
-   | **反馈层** | Feedback Layer      | 错误如何回流？   | AI 做错了，系统怎么把错误信息传回给 AI，让它学到教训 |
-   | **记忆层** | Memory Layer        | 什么持久化？     | 哪些信息值得长期记住，怎么记、怎么检索               |
-   | **编排层** | Orchestration Layer | 多工具如何串联？ | 多个工具怎么协作，任务怎么分解和调度                 |
-
-* 如何拆解任务
-* 如何管理状态
-* 如何处理和校验关键步骤流程
-* 失败后的恢复容错
-
 ### Loop Engineering
+
+从单次运行扩展到跨轮次的持续自主运转：谁来发现下一件该做的事、何时验证、何时才算真正完成。
+
+### Graph Engineering
+
+描述一种更高层的编排视角：把 Agent 循环、确定性程序和人工审批组织成显式的执行图，其中节点承担具体能力，边规定路由与依赖，结构化状态沿边传递并在关键边界处持久化。
+
+参考：
+
+* https://www.drjoshcsimmons.com/writing/we-are-entering-the-graph-engineering-phase
+* https://x.com/steipete/status/2078277297791189132、https://docs.langchain.com/oss/python/langgraph/overview
+* https://learn.microsoft.com/en-us/agent-framework/workflows/、https://adk.dev/workflows/
 
 # 模型训练与微调
 
@@ -1300,13 +1559,21 @@ Github：https://github.com/huggingface/transformers
 
 大模型无强制命名标准，但有行业共识规律和隐性规范，核心是**降低选型和理解成本**。主要包含以下几类核心信息：
 
+~~~
+[家族/厂商] - [代际版本] - [参数规模] - [模态/能力] - [微调类型] - [精度/量化] - [文件格式]
+    Qwen        2.5          7B           VL           Instruct        fp16      .safetensors
+    (从左到右：越靠前越决定"是谁"，越靠后越决定"怎么跑")
+~~~
+
 1. 基础信息：系列 + 版本
    - 核心：标识模型的原生出处和迭代阶段，避免使用者混淆不同系列的模型。
    - 示例：`Qwen2`（通义千问第 2 代）、`Llama 3`（Meta 推出的 Llama 第 3 代）、`ChatGLM3`（智谱 AI 推出的 ChatGLM 第 3 代）。
+   
 2. 核心属性：参数规模
    - 核心：标识模型的参数数量，直接决定模型的显存 / 内存占用和生成能力。
    - 常用单位：`B`（十亿）、`M`（百万，极少用于大模型）、`T`（万亿，仅超大规模模型使用，如 GPT-4 Turbo）。
    - 示例：`7B`、`8B`、`13B`、`70B`，参数越大，模型能力越强，但对硬件要求越高。
+   
 3. 功能定位：微调 / 优化类型
    - 核心：标识模型的适用场景，帮助使用者快速匹配自身需求。
    - 常见标识：
@@ -1315,14 +1582,77 @@ Github：https://github.com/huggingface/transformers
      - `Chat`：对话微调模型，适配多轮闲聊、问答场景；
      - `distill`：蒸馏优化模型，轻量化版本，兼顾性能和硬件友好性；
      - `finetune`：微调模型，针对特定场景（如医疗、法律、编程）进行专项优化。
+   
 4. 部署相关：文件格式 / 量化标识
    - 核心：标识模型的文件格式或量化精度，适配不同的部署工具（如 LMStudio）。
    - 常见标识：
      - 格式标识：`GGUF`（本地部署主流）、`HF`（Hugging Face 原生格式）、`GPTQ`（另一种量化部署格式）；
      - 量化标识：`q4_0`、`q5_K_M`、`fp16`（半精度）、`fp32`（单精度），如 `Qwen2-7B-Instruct-GGUF-q5_K_M`。
+   
+   safetensors 是「原版权重」的发行格式，服务于训练、微调和 GPU 服务端推理；GGUF （GPT-Generated Unified Format，前身是已淘汰的 GGML 格式）是「量化后单文件」的部署格式，服务于本地 / CPU / 消费级硬件推理。两者不是竞品，而是同一模型生命周期的两个阶段：先用 safetensors，再转 GGUF。
+   
+   | 对比项          | `.safetensors`                                               | `.gguf`                                                      |
+   | --------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+   | 定位            | 权重存储容器（Hugging Face 生态默认）                        | 可直接运行的单文件模型包（llama.cpp 生态默认）               |
+   | 里面装什么      | 只有张量本身 + 一个描述名称/类型/形状的 JSON 头              | 权重 + 架构超参 + 分词器/词表 + 量化信息，全部打包           |
+   | 是否自带配置    | 否，需要同目录的 `config.json`、`tokenizer.json`、`generation_config.json`，大模型还有 `model.safetensors.index.json` 分片索引 | 是，一个文件即可加载运行，无需额外文件                       |
+   | 量化            | 格式本身**不定义**量化；通常为 FP16/BF16/FP8 全精度，若量化需 GPTQ / AWQ / bitsandbytes 等外部方案叠加 | 量化**内建在格式里**，`Q4_K_M`、`Q5_K_M`、`Q8_0`、`IQ` 等写进元数据 |
+   | 精度与体积      | 全精度，体积大（7B FP16 约 14 GB）                           | 常见 4~~8 bit，体积约为原版 1/3~~1/5（7B Q4_K_M 约 4 GB），**有损** |
+   | 主要运行时      | Transformers、diffusers、ComfyUI、vLLM、SGLang、各类训练/微调框架 | llama.cpp、Ollama、LM Studio、KoboldCpp                      |
+   | 典型硬件        | GPU / 云端 / 集群                                            | CPU、Apple Silicon、边缘设备、消费级显卡                     |
+   | 能否训练 / 微调 | 能，这是训练产出和 LoRA 适配器的默认格式                     | 不能，它是部署产物；量化有损，需保留 safetensors 母版        |
+   | 加载与安全      | 内存映射零拷贝、按张量按需读取；不执行任意代码（正是为替代有风险的 pickle 式 `.bin` / `.pt`） | 同样内存映射、纯二进制容器不执行代码；靠单文件简化分发       |
+   | 分片            | 常见 `model-00001-of-0000N.safetensors` 多文件分片           | 一般单文件，大模型也可拆分                                   |
+   | 典型文件名      | `sd_xl_base_1.0.safetensors`、`flux1-dev-fp8.safetensors`    | `Qwen3-8B-Q4_K_M.gguf`                                       |
+   | 转换方向        | 通常由它转出 GGUF                                            | 反向回转不常见，也不是设计意图                               |
+   
+   其他常见格式：
+   
+   | 格式                             | 说明                                                         |
+   | -------------------------------- | ------------------------------------------------------------ |
+   | `.ckpt` / `.bin` / `.pt`         | 旧式 PyTorch checkpoint，SD 1.5 时代常见；基于 pickle，加载来源不明的权重有代码执行风险，新项目应优先 safetensors |
+   | `.onnx`                          | 跨框架推理交换格式，常用于部署到特定运行时或端侧             |
+   | `.ggml`                          | GGUF 的前身，已基本淘汰，见到即视为旧文件                    |
+   | `model.safetensors.index.json`   | 不是权重，是分片权重的索引清单                               |
+   | LoRA / 适配器小文件              | 通常也是 `.safetensors`，需配合基座模型使用                  |
+   | `config.json` / `tokenizer.json` | 不是权重，但和 safetensors 模型是「一套」，缺一不可          |
+   
+   选型清单：
+   
+   - 要**训练、微调、跑 LoRA、做 GPU 高并发服务** → 选 `.safetensors`。
+   
+   - 要**在自己电脑上用 Ollama / LM Studio 跑模型，显存或内存有限** → 选 `.gguf`，`Q4_K_M` 是最常用的默认档。
+   
+   - 精度优先且有显存 → `Q6_K` / `Q8_0`；内存极紧 → `Q3_K_S` / `Q2_K`（质量明显下降）。
+   
+   - 不管选哪个，**保留一份全精度 safetensors 母版**，量化版可随时重新生成。
+   
+   - **跨领域重要提醒**：图像、视频、语音生成模型（diffusers / ComfyUI 生态）主流分发仍是 safetensors 加一套配置与组件目录；GGUF 主要服务文本 LLM 与部分多模态 LLM。社区虽有把扩散模型量化成 GGUF 的做法，但属于非主流的省显存用法，不要默认视频/语音模型都有 gguf 版本。
+   
 5. 补充信息：优化方 / 专项场景
    - 核心：标识二次优化方或专项适用场景，常见于非原生发布的模型。
    - 示例：`deepseek-r1-distill-qwen-7b`（`deepseek` 为优化方）、`Qwen2-7B-Instruct-Chinese`（专项优化中文场景）。
+   
+6. 常见标签速查
+
+   | 标签                                      | 含义                                          | 例子                            |
+   | ----------------------------------------- | --------------------------------------------- | ------------------------------- |
+   | `VL` / `Vision` / `V`                     | 视觉语言（多模态输入）                        | Qwen2.5-VL、Llama-3.2-Vision    |
+   | `Omni` / `Audio` / `Voice`                | 全模态 / 语音能力                             | Qwen3-Omni、GLM-4-Voice         |
+   | `T2I` / `T2V` / `I2V` / `TI2V`            | 文生图 / 文生视频 / 图生视频 / 图文联合生视频 | wan2.1_t2v_14B                  |
+   | `B` / `M` / `T`                           | 十亿 / 百万 / 万亿参数                        | 7B、0.5B、1T                    |
+   | A<数字>B                                  | MoE 模型的**激活**参数量，与总参数分开看      | Qwen3-235B-A22B                 |
+   | `Instruct` / `it` / `Chat`                | 指令微调 / 对话优化版                         | Llama-3.1-8B-Instruct           |
+   | `Base`                                    | 未做对话对齐的基座                            | Qwen3-32B-Base                  |
+   | `Distill` / `MoE` / `QAT`                 | 蒸馏 / 混合专家 / 量化感知训练                | DeepSeek-R1-Distill             |
+   | `Turbo` / `Fast` / `Flash` / `Schnell`    | 速度优先档                                    | whisper-large-v3-turbo          |
+   | `Pro` / `Max` / `Large` / `Mini` / `Tiny` | 质量或体积档位                                | Seedance 1.0 Pro、gpt-4o-mini   |
+   | `Edit` / `Fill` / `Inpaint` / `Kontext`   | 编辑类变体                                    | FLUX.1 Fill、Qwen-Image-Edit    |
+   | `fp16` / `bf16` / `fp8`                   | 权重精度，直接决定显存                        | wan2.1_14B_fp8                  |
+   | `480p` / `720p`                           | 视频原生分辨率档                              | i2v_14B_720p                    |
+   | `Q4_K_M` / `Q8_0` / `IQ...`               | GGUF 量化等级                                 | Qwen3-8B-Q4_K_M.gguf            |
+   | `AWQ` / `GPTQ` / `bnb-4bit`               | 外加在 safetensors 上的量化方案               | Qwen2.5-VL-7B-Instruct-bnb-4bit |
+   | `-0528` / `-2407`                         | 日期版本标记                                  | DeepSeek-R1-0528                |
 
 示例一：`Qwen2-7B-Instruct-GGUF`
 
@@ -1706,13 +2036,33 @@ public static void main(String[] args) {
 
 文档：[Milvus 向量数据库文档](https://milvus.io/docs/zh)
 
-## Agent开发
+## Agent构建开发
 
 参考：https://developer.aliyun.com/ebook/8442/read?spm=a2c6h.26392459.ebook-detail.2.263c69c0fiWByr
 
 1. 智能体
+
 2. 工具调用
+
 3. 工作流
+
+4. 核心原则（Anthropic经验）
+
+   * 保持简单
+   * 保持透明
+   * 设计好工具接口
+
+5. 框架选型
+
+   ![image-20261201225517170](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20261201225517170.png)
+
+6. 设计模式
+
+   * 提议者-审核者
+   * 渐进式披露
+   * 只增不改
+   * 边界集+保留集
+   * 最小diff+可回滚
 
 ## AI工作流编排
 
@@ -1839,7 +2189,7 @@ public static void main(String[] args) {
 
 ## Streamlit
 
-# 架构原理
+# 模型架构原理
 
 参考：
 
@@ -1864,15 +2214,19 @@ public static void main(String[] args) {
 
 参考：
 
-* 《Attention is All You Need》
+* [《Attention is All You Need》](https://arxiv.org/pdf/1706.03762)
 * [Transformer是什么？2017年那篇“无人问津”的论文，为何成了今天AI爆炸的起点？10分钟速通AI论文天花板《Attention is all you_哔哩哔哩_bilibili](https://www.bilibili.com/video/BV1G4iMBeEWH?spm_id_from=333.788.videopod.sections&vd_source=fabefd3fabfadb9324761989b55c26ea)
+* 《图解大模型》
 
-1. 核心创新：摒弃 RNN 循环机制，用 “自注意力机制” 全局捕捉上下文依赖
+1. 简介
+
+   * 是**一套神经网络设计方案**，只是理论结构，本身不能直接跑代码。
+   * 核心创新：摒弃 RNN 循环机制，用 “自注意力机制” 全局捕捉上下文依赖
 
 2. 三大核心组件：
 
    * Query/Key/Value（QKV）权重矩阵：计算 token 间的关联程度
-   * 多头注意力：并行捕捉不同维度的语义关联
+   * 多头注意力（Multi-Head Attention）：并行捕捉不同维度的语义关联
    * 位置编码（Positional Encoding）：补充文本顺序信息（Transformer 本身无顺序感知）
 
 3. 应用（基于 Transformer架构的模型）
@@ -1887,6 +2241,8 @@ public static void main(String[] args) {
 4. 
 
 ## MoE
+
+## 扩散模型
 
 # 工具&平台
 
@@ -2161,7 +2517,7 @@ Github：[NousResearch/hermes-agent: The agent that grows with you](https://gith
 * [图解 Codex 的 Harness 架构（小林coding）](https://mp.weixin.qq.com/s/ZxhhQlgzm7j7bfesSect4w)
 * [图解 Codex 记忆机制（小林coding）](https://mp.weixin.qq.com/s/guh4mcFwnSaCWfP-2mqtNg)
 
-## DeepSeek
+## DeepSeek & Harness
 
 > R1是从“操作手册”到“使用手册”的转变
 
@@ -2316,6 +2672,130 @@ Github：[yetone/magpie: Every agent's model. One place. Codex on DeepSeek, Clau
 官网：[CC Switch 官方网站 - AI 编程工具统一管理平台](https://ccswitch.io/zh/)
 
 Github：[farion1231/cc-switch: A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode, OpenClaw, Grok Build & Hermes Agent. Only official website: ccswitch.io](https://github.com/farion1231/cc-switch)
+
+## HuggingFace
+
+官网：[Hugging Face – The AI community building the future.](https://huggingface.co/)
+
+镜像：https://hf-mirror.com
+
+transformers：https://github.com/huggingface/transformers
+
+注意事项：
+
+* [Hub 上的 Git 操作不再支持使用密码验证](https://huggingface.co/blog/zh/password-git-deprecation)
+
+1. 简介
+
+   * Huggingface是一个开源社区,它提供了先进的NLP模型,数据集等工具。
+   * `transformers` 是 HuggingFace 写的 Python 工具包（代码库），用域方便加载、运行各种基于 Transformer 架构实现的模型。
+     * 内置了 Transformer 变体的模型代码（BERT、GPT、T5 等网络结构实现）
+     * 配套对应的 **tokenizer**（分词器 + 词表）
+     * 封装好加载预训练权重、编码、推理、微调的 API
+     * 统一接口：不管是 BERT 还是 GPT，调用方式很像
+
+2. 核心概念
+
+   * 模型
+   * 数据集
+   * space
+   
+3. 相关包安装
+
+   ~~~shell
+   # 安装transformers
+   pip install transformers tokenizers datasets -i https://pypi.tuna.tsinghua.edu.cn/simple
+   
+   # 查看硬件信息
+   # CUDA 是 NVIDIA 给自家显卡（N 卡）做的一套编程平台，让代码可以跑在 GPU 上，而不是只跑在 CPU 上。
+   # 只有 NVIDIA 显卡支持 CUDA；AMD 显卡用 ROCm，Intel 显卡用 oneAPI。
+   nvidia-smi
+   
+   # 安装合适pytorch cuda版本
+   pip install torch torchvision torchaudio -i  https://download.pytorch.org/whl/cu124
+   
+   # 验证
+   import torch
+   print(torch.__version__)
+   print(torch.cuda.is_available())
+   
+   ~~~
+
+4. 开发基本流程：准备数据集-》定义模型-》训练-》评估
+
+### 开发工具/包
+
+1. 模型（`transformers`包使用）
+   * 词表（vocabulary）
+   * 编码器：将文本编码成数字
+   * 模型和编码器是成套使用的
+     * 示例：bert-base-chinese
+   * tokenizer = **分词器算法 + 专属词表 + 特殊标记规则**
+
+   +++
+
+   管道工具（Pipeline）
+
+   * transformers 库最高层的推理封装，它把：加载模型 + 预处理（tokenizer/feature_extractor）+ 模型前向推理 + 后处理格式化输出 全部打包成一行 API，专门用来推理（inference），不做训练
+   * 本质是各种 `XXXPipeline` 子类的工厂函数，根据你传入的 task 名字，自动实例化对应的子类：
+     *  `"sentiment-analysis"` → `TextClassificationPipeline` 
+     * `"ner"` → `TokenClassificationPipeline` `"text-`
+     * `generation"` → `TextGenerationPipeline`
+   * 支持task
+     * NLP 文本类
+       - `sentiment-analysis` / `text-classification`：文本分类、情感分析（你正在用）
+       - `ner` / `token-classification`：命名实体识别
+       - `fill-mask`：完形填空（BERT 类）
+       - `question-answering`：抽取式问答
+       - `summarization`：文本摘要
+       - `translation_xx_to_yy`：翻译，比如`translation_en_to_zh`
+       - `text-generation`：自回归文本生成（LLM，GPT/Qwen/Llama）
+       - `zero-shot-classification`：零样本分类，不需要微调，自己定义标签
+     * 图像
+       - `image-classification`、`object-detection`、`image-segmentation`
+     * 语音
+       - `automatic-speech-recognition`（Whisper 语音转文字）、`text-to-speech`
+     * 多模态
+       - `image-to-text`（看图说话）、`visual-question-answering`
+
+   ~~~python
+   pipeline(
+       task: str,                  # 任务名称，必填
+       model: str | AutoModel,     # 模型名称/本地路径/已经加载好的model对象
+       tokenizer: str | AutoTokenizer,
+       feature_extractor=None,
+       processor=None,
+       revision: str,              # 模型commit hash，生产环境固定版本（解决你看到的警告）
+       device: int | str,           # -1=CPU；0,1,2...=第N块GPU；"mps"苹果硅
+       device_map: str | dict,      # auto/balanced，大模型自动分层分到多卡、CPU内存
+       torch_dtype: torch.dtype,    # torch.float16 / bfloat16 / auto，节省显存
+       model_kwargs={},             # 传给from_pretrained的参数
+       pipeline_class=None,         # 手动指定Pipeline子类，高级自定义
+   )
+   
+   # 情感分类管道
+   classifier = pipeline("sentiment-analysis")
+   
+   #同一个 task 可以换任意同架构模型：情感分析不只是 distilbert，你可以换成中文模型：
+   classifier = pipeline("text-classification", model="uer/roberta-base-finetuned-dianping-chinese")
+   
+   res = classifier("I love this laptop!")
+   # [{'label': 'POSITIVE', 'score': 0.9997}]
+   
+   res = classifier([
+       "I love this laptop!",
+       "This GPU warning is annoying"
+   ])
+   ~~~
+
+2. 数据集（`datasets`包使用）
+
+   * 加载、过滤、切片、保存为其他格式等
+
+3. 模型指标评估（`evaluate`和`lighteval`包）
+
+   * `evaluate`：**基础指标库**（accuracy/f1/rouge/bleu），是轻量、原子化的指标实现，和 `Trainer` 配套，适合微调训练时的 eval 回调，是 `datasets` 生态里原来 `load_metric` 的替代品（`datasets >=2.0` 之后）
+   * `lighteval`：**完整 LLM 基准评测框架**（Hugging Face 排行榜官方用的），它**内部会依赖 evaluate 的指标**，封装了整套 benchmark 任务、prompt 模板、vLLM/TGI 多后端、few-shot、样本级日志、MMLU/GSM8K 等上千个标准任务，专门用来跑大模型 benchmark，不是简单给 Trainer 算个 accuracy 的工具
 
 # 实践
 

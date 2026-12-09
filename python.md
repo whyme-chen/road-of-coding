@@ -257,6 +257,77 @@ Python 的数据类型：数字类型、布尔型和字符串类型。
    * for循环语法
 
      ![img](https://cdn.aidaxue.com/courseactive/1455/17087/17089/74ed4459263946f5b14433cd0a74760d.jpg)
+     
+   * 推导式=简写版 for 循环，用来快速生成列表 / 字典 / 集合，代码更短、速度比普通 for 循环略快
+
+     * 一共 3 大类：**列表推导式、字典推导式、集合推导式**
+     * 通用模板：`[表达式 for 变量 in 可迭代对象 if 条件]`，先看 for，再算表达式，if 可选
+
+     ~~~python
+     ## 列表推导式
+     # 写法1：不带if
+     新列表 = [ 表达式 for 变量 in 可迭代对象 ]
+     
+     # 写法2：带if过滤
+     新列表 = [ 表达式 for 变量 in 可迭代对象 if 条件 ]
+     
+     # 写法3：if else（条件分支）
+     新列表 = [ 真值表达式 if 条件 else 假值表达式 for 变量 in 可迭代对象 ]
+     
+     # 普通for
+     nums = []
+     for i in range(5):
+         nums.append(i*2)
+     print(nums) # [0,2,4,6,8]
+     
+     # 等价列表推导式
+     nums = [i*2 for i in range(5)]
+     print(nums) # [0,2,4,6,8]
+     
+     # 带if：只保留偶数
+     nums = [i for i in range(10) if i % 2 == 0]
+     print(nums) # [0,2,4,6,8]
+     
+     # if else分支：偶数*2，奇数*10
+     nums = [i*2 if i%2==0 else i*10 for i in range(5)]
+     print(nums) # [0,10,4,30,8]
+     
+     
+     ## 字典推导式
+     新字典 = {key表达式: value表达式 for 变量 in 可迭代对象 if 条件}
+     
+     vocabulary = {'SOS':1, 'EOS':2, 'good':3}
+     # key和value互换
+     id2word = {v:k for k,v in vocabulary.items()}
+     print(id2word)
+     # {1: 'SOS', 2: 'EOS', 3: 'good'}
+     
+     ## 集合推导式
+     符号：`{}`，只有表达式，没有 `k:v`，自动去重
+     # 去重，拿到所有单词的长度
+     words = ["good","morring","good"]
+     word_len_set = {len(w) for w in words}
+     print(word_len_set)
+     
+     
+     ## 注意点
+     g = (i for i in range(5))
+     print(type(g)) # <class 'generator'>
+     圆括号是**生成器表达式**，不是元组；想要元组要套 `tuple()`
+     t = tuple(i for i in range(5))
+     
+     
+     ## 多层嵌套推导式
+     # 普通写法
+     res = []
+     for a in [1,2]:
+         for b in [3,4]:
+             res.append(a+b)
+     
+     # 推导式写法
+     res = [a+b for a in [1,2] for b in [3,4]]
+     
+     ~~~
 
 4. break和continue
 
@@ -1189,6 +1260,259 @@ Python中提供了JSON这个模块用来实现数据的序列化和反序列化�
 
 ## 虚拟环境venv
 
+参考：
+
+* [venv --- 虚拟环境的创建 — Python 3.15.2 文档](https://docs.python.org/zh-cn/3/library/venv.html)
+
+---
+
+### 简介
+
+1. 所有包都装在同一个地方
+
+   执行 `pip install requests`，默认会装到 Python 的全局 `site-packages` 目录里。机器上所有项目共用这一个目录。
+
+   于是出现下面的连锁反应：
+
+   **（1）版本冲突，而且只能有一个胜出**
+
+   ```
+   项目 A 需要 requests 2.25（老代码，依赖旧 API）
+   项目 B 需要 requests 2.31（要用新特性）
+   ```
+
+   全局只有一个位置，装了 2.31，A 就跑不起来；降回 2.25，B 又坏了。这就是常说的 **依赖地狱（dependency hell）**。而多个库之间的传递依赖冲突更复杂：A 要 `numpy<1.24`，B 要 `numpy>=1.24`，几乎无解。
+
+   **（2）污染系统环境，升级像拆弹**
+
+   如果直接修改系统 Python 环境里的包，万一哪天要升级某个包，或者某个包升级后把系统里的工具弄坏了（Linux 上尤其常见，很多系统工具依赖 Python），修复成本很高。
+
+   **（3）环境无法还原**
+
+   半年后你换电脑、或者同事要复现你的实验结果，你根本说不清“当时到底装了哪些包的哪些版本”。
+
+2. 解决思路
+
+   **既然全局只能有一份，那就给每个项目单独一份。**
+
+   这就是虚拟环境的核心思想：给项目准备一个**独立、可丢弃、互不干扰的 Python 包目录**。项目 A 用它的，项目 B 用自己的，谁也不影响谁，也不影响系统。
+
+---
+
+### 理解
+
+按 [Python 官方文档](https://docs.python.org/zh-cn/3/library/venv.html) 的定义，venv 创建的是“轻量的虚拟环境”，**每个环境拥有自己独立的 `site` 目录，用来安装包**。它建立在已有的 Python 安装之上，这个已有安装被称为**“基础”Python（base Python）**，默认与基础环境隔离。
+
+| 组成                       | 说明                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| 独立的 `site-packages`     | 你 pip 安装的包只进这里，不进全局                            |
+| 独立（或指向基础）的解释器 | 有一个 `python.exe` / `python` 入口                          |
+| `pyvenv.cfg`               | 一个小配置文件，记录基础 Python 的位置                       |
+| 独立的可执行脚本目录       | `Scripts/`（Windows）或 `bin/`，安装的命令行工具也隔离（比如 `pip`、`flask`） |
+
+但是需要注意，“隔离”的边界
+
+- ✅ **隔离的**：第三方包（`site-packages` 里的东西），以及由包提供的命令行程序。
+- ❌ **不隔离的**：标准库。所有 venv 共用基础 Python 的标准库，这就是“轻量”的含义：不用复制一整套 Python。
+- ❌ **不隔离的**：Python 版本。**venv 不能换 Python 版本**，你用什么版本的 Python 去创建，就是什么版本。要换版本得先装对应的 Python 解释器。
+
+如果把 Python 本体比作 **JDK**，那么 venv 就像**给每个 Maven/Gradle 项目准备一个独立的 `~/.m2` 依赖仓库**：编译器和 JDK 共用，依赖各自独立，互不污染。换项目时切换一下指向，就相当于激活环境。
+
+~~~
+┌──────────── 基础 Python（系统安装，只此一份）───────────—┐
+│  标准库（所有环境共享）                                 │
+└───────────────┬──────────────────┬──────────────────┘
+                │                  │
+        ┌───────▼───────┐  ┌───────▼───────┐
+        │  项目A/.venv  │  │  项目B/.venv  │
+        │ requests 2.25 │  │ requests 2.31 │
+        │ 独立的 site-   │  │ 独立的 site-   │
+        │ packages      │  │ packages      │
+        └───────────────┘  └───────────────┘
+~~~
+
+### 使用
+
+官方文档特意写了三点最佳实践，建议记住，能避掉很多错误操作：
+
+1. **不应提交到 Git** —— 要写进 `.gitignore`。
+2. **是可丢弃的** —— 坏了直接删掉重建，不要试图修复，也不要往里放项目代码。
+3. **不可移动、不可复制** —— 环境目录里写死了绝对路径，换路径就无效，应当在目标位置重新创建。
+
+#### 创建
+
+```bash
+# 进入项目根目录
+cd D:\workspace\my-project
+
+# 创建（推荐命名为 .venv）
+python -m venv .venv
+```
+
+说明：
+- `python -m venv` 是**通过模块方式调用**，比直接敲 `venv` 更可靠（不会被 PATH 里同名程序干扰）。
+- 目标目录不存在会自动创建。
+- 想指定解释器版本，就用那个版本的 Python 来执行，例如 `py -3.11 -m venv .venv`（Windows 的 py 启动器）。
+- 常用参数：`--upgrade-deps`（顺便把 pip 升到最新）、`--system-site-packages`（允许看到全局包，一般不要）。
+
+#### 激活
+
+**Windows CMD：**
+```
+.venv\Scripts\activate.bat
+```
+
+**Windows PowerShell：**
+```
+.venv\Scripts\Activate.ps1
+```
+
+**Git Bash / Linux / macOS：**
+```
+source .venv/bin/activate
+```
+
+激活成功的标志：命令行提示符前面多出 `(.venv)`。
+
+> **PowerShell 报错的常见解法**：如果提示 "无法加载文件 ... Activate.ps1，因为在此系统上禁止运行脚本"，执行一次下面这条，然后重开终端：
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+> ```
+> 这是 Windows 默认执行策略拦截了脚本，属于环境配置问题，与 venv 本身无关。
+
+不要只看提示符，要验证：
+
+```bash
+# Windows
+where python
+python -c "import sys; print(sys.prefix)"
+
+# Linux / macOS
+which python
+python -c "import sys; print(sys.prefix)"
+```
+
+`sys.prefix` 指向 `.venv` 目录，就说明生效了。如果还是指向全局路径，说明激活没成功，或者终端没刷新。
+
+#### 安装依赖
+
+```bash
+python -m pip install requests
+python -m pip list
+```
+
+建议用 `python -m pip` 而不是裸 `pip`。原因是 `pip` 可能在 PATH 里指向另一个 Python 的 pip，装到别处去了。`python -m pip` 永远用当前解释器对应的 pip，是更稳妥的写法。
+
+#### 导出与还原依赖
+
+```bash
+# 导出当前环境的精确版本
+python -m pip freeze > requirements.txt
+
+# 别人（或新机器）还原
+python -m pip install -r requirements.txt
+```
+
+`requirements.txt` 是**要提交到 Git 的**，`.venv/` 是**不提交的**。
+
+#### 退出与删除
+
+```bash
+deactivate          # 退出环境
+```
+
+删除就是直接删目录：`rm -rf .venv` 或 Windows 下 `rmdir /s .venv`。重建只要再跑一次 `python -m venv .venv`。
+
+#### 完整工作流（一次跑通）
+
+```bash
+cd D:\workspace\my-project
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install requests flask
+python -m pip freeze > requirements.txt
+# ... 开发 ...
+deactivate
+```
+
+再补一个 `.gitignore`：
+
+```
+.venv/
+__pycache__/
+*.pyc
+```
+
+#### IDE 集成
+
+- **VS Code**：`Ctrl+Shift+P` → "Python: Select Interpreter" → 选 `.venv\Scripts\python.exe`。
+- **PyCharm**：Settings → Project → Python Interpreter → Add → Existing → 指向 `.venv\Scripts\python.exe`。
+- **Jupyter**：如果想在 notebook 里用这个环境，先 `pip install ipykernel`，再 `python -m ipykernel install --user --name my-project`。
+
++++
+
+#### 常见误区对照表
+
+| 误区                         | 正确做法                                                     |
+| ---------------------------- | ------------------------------------------------------------ |
+| 提交 `.venv` 到 Git          | 写进 `.gitignore`，只提交 `requirements.txt`                 |
+| 把 venv 目录拷到另一台机器用 | 在新机器上重建；venv 里写死了绝对路径                        |
+| 把项目代码放进 `.venv` 里    | `.venv` 只放依赖，代码在外面                                 |
+| 环境出问题后尝试修依赖       | 直接删了重建，几秒钟的事                                     |
+| 只靠提示符判断是否激活       | 用 `sys.prefix` 验证                                         |
+| 用裸 `pip`                   | 用 `python -m pip` 或用裸 `venv` 创建后激活；最稳的是 `python -m pip` |
+
+#### 关于 uv（如果在意速度）
+
+`venv + pip` 的短板是**装包慢**。现在很多人改用 [uv](https://docs.astral.sh/uv/)，它是 Rust 写的，兼容 venv 的工作方式但速度快一个数量级，还能管理 Python 版本、生成 `uv.lock` 锁文件，且对 Docker 友好。
+
+给你的建议是：**先把 venv 的原理和基本命令吃透**，这是所有 Python 环境工具的底层模型（Pipenv、Poetry 都是基于 venv 建的）。等工作里确实被安装速度绊住了，再迁到 uv，迁移成本很低。
+
+#### 与 conda 的关系
+
+重点说清两者的定位差异——**它们不是替代关系，是不同层次的工具**：
+
+| 维度               | venv                           | conda                                    |
+| ------------------ | ------------------------------ | ---------------------------------------- |
+| 是否需要安装       | 否，Python 3.3+ 自带           | 需要装 Miniconda/Anaconda                |
+| 管理 Python 版本   | ❌ 不能                         | ✅ 能，每个环境独立安装                   |
+| 管理非 Python 依赖 | ❌ 不能                         | ✅ 能装 C 库、CUDA、MKL、R 等             |
+| 包来源             | PyPI（pip）                    | conda 频道（conda-forge 等），也可用 pip |
+| 环境位置           | 项目目录内 `.venv`             | 集中目录（`envs/<name>`），按名字激活    |
+| 依赖文件           | `requirements.txt`             | `environment.yml`                        |
+| 典型场景           | Web 后端、脚本、纯 Python 工具 | 数据科学、深度学习、需要编好的二进制包   |
+| 磁盘占用           | 很小（约几十 MB）              | 较大（几百 MB 起）                       |
+| 环境创建速度       | 极快                           | 中等                                     |
+
+**实用选择规则：**
+
+- 纯 Python 项目、Web 服务、CLI 工具、自动化脚本 → **venv**
+- 涉及 PyTorch、CUDA、NumPy/SciPy 编译库、需要切换 Python 版本 → **conda**
+- 两者可以共存：一个项目用 venv，另一个用 conda，互不影响。
+
+**特别提醒**：在 conda 环境里创建 venv 会得到一个"套娃"环境，容易出问题。原则是**一个项目只选一种**，不要在 conda 环境里再 `python -m venv`。
+
+激活环境只是把 `.venv/Scripts` 加到 PATH 前面。如果你用命令行工具、IDE、Docker、定时任务，很多是不会自动“激活”的，这时要显式指定解释器路径，例如：
+
+```bash
+D:\workspace\my-project\.venv\Scripts\python.exe app.py
+```
+
+Docker 里则直接：
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]
+```
+
+注意：**Docker 镜像本身就是隔离的，容器里通常不需要再建 venv**，直接装到镜像的全局环境才是正确做法。
+
 ## 多线程
 
 ### 基本概念
@@ -1433,11 +1757,11 @@ class NameTestCase(unittest.TestCase):
 
 # Web开发
 
+参考：https://mp.weixin.qq.com/s/ZvoKZdVNC82CRQxXDWYjlw
+
 ### Django
 
-### Flask
-
-文档：https://flask.palletsprojects.com/en/stable/
+文档：https://flask.palletsprojects
 
 # 数据分析
 
@@ -2033,6 +2357,8 @@ conda环境是一个被隔离的“Python世界”，有着特定版本的Python
 ## Poetry
 
 ## UV
+
+官网：https://docs.astral.sh/uv
 
 ## PDM
 
