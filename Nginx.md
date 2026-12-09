@@ -1,3 +1,9 @@
+---
+title: Nginx
+---
+
+# Nginx
+
 # Nginx
 
 官网：[nginx](https://nginx.org/)

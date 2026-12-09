@@ -1,3 +1,9 @@
+---
+title: Codex源码架构笔记
+---
+
+# Codex源码架构笔记
+
 # Codex 源码架构笔记（详尽版）
 
 > 定位：OpenAI Codex（编码智能体）的 Harness 架构与记忆机制速查。

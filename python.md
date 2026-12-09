@@ -1,3 +1,9 @@
+---
+title: python
+---
+
+# python
+
 # Python基础
 
 官网：https://www.python.org/

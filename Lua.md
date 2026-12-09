@@ -1,3 +1,9 @@
+---
+title: Lua
+---
+
+# Lua
+
 # Lua
 
 参考：

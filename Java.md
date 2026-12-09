@@ -1,3 +1,9 @@
+---
+title: Java
+---
+
+# Java
+
 # 简介
 
 Java：https://docs.oracle.com/en/java/index.html

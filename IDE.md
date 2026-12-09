@@ -1,3 +1,7 @@
+---
+title: IDE
+---
+
 # IntelliJ IDEA
 
 官方文档：[Getting started | IntelliJ IDEA Documentation (jetbrains.com.cn)](https://www.jetbrains.com/help/idea/getting-started.html)
