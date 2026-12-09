@@ -619,10 +619,36 @@ Spring程序开发步骤：
 
 > 主要内容为：如何实现将资源配置（以xml配置为例）通过加载，解析，生成BeanDefination并注册到IoC容器中的。
 
+1. 核心流程
+   * 核心源码`org.springframework.context.support.AbstractApplicationContext#refresh`
+
 ### 容器扩展
 
 1. `BeanPostProcessor`
-2. `BeanFacotoryPostProcessor`
+
+2. `BeanFacotoryPostProcessor`：
+
+   * 执行时机：在 Bean 定义加载之后、Bean 实例化之前 执行（即 Spring 容器初始化 refresh() 的早期阶段）
+
+   * 核心作用
+
+     * 修改 Bean 的定义（BeanDefinition），包括Bean属性值、作用域、名字等
+     * 动态修改配置文件中的属性值（如 PropertySourcesPlaceholderConfigurer）
+     * 注册额外的 Bean（如通过编程方式添加 BeanDefinition）
+
+   * 示例
+
+     ~~~java
+     @Component
+     public class CustomBeanFactoryPostProcessor implements BeanFactoryPostProcessor {
+         @Override
+         public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+             BeanDefinition bd = beanFactory.getBeanDefinition("dataSource");
+             bd.getPropertyValues().add("url", "jdbc:mysql://new-host:3306/db");
+         }
+     }
+     ~~~
+
 3. `FactoryBean`
 
 ### Bean生命周期管理
@@ -766,31 +792,127 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
 
 核心方法：org.springframework.beans.factory.support.AbstractBeanFactory#doGetBean
 
-#### 循环依赖
+### 循环依赖
+
+参考：
+
+* [彻底搞懂Spring之三级缓存解决循环依赖问题 - 知乎](https://zhuanlan.zhihu.com/p/610322151)
 
 > 特别说明：针对容器创建的作用域为单例的Bean讨论该问题。
+>
+> 即能解决的是单例 + setter/field 注入场景，而无法解决以下场景：
+>
+> * 构造器注入循环依赖（实例化阶段就卡死）
+> * 原型（prototype）Bean 循环依赖（每次创建新实例，无缓存）
+> * 多例 + 单例混合的部分场景
 
-Spring 框架使用三级缓存来解决循环依赖问题，本质就是三个Map。
-
-~~~java
-// 一级缓存
-/** Cache of singleton objects: bean name to bean instance. */
-private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>(256);
-
-// 二级缓存
-/** Cache of early singleton objects: bean name to bean instance. */
-private final Map<String, Object> earlySingletonObjects = new HashMap<>(16);
-
-// 三级缓存
-/** Cache of singleton factories: bean name to ObjectFactory. */
-private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(16);
-~~~
-
-1. 循环依赖支持
+1. 循环依赖
    * SpringBoot 2.6.x 以前是默认允许循环依赖的，2.6.x 以后官方不再推荐编写存在循环依赖的代码
    * 可通过全局配置`spring.main.allow-circular-references=true`设置允许循环依赖（简单粗暴但不推荐）
-   * 可通过`@Lazy`注解标识类是否需要懒加载/延迟加载或者配置全局懒加载（不建议），在一定程度上解决循环依赖，但是
-2. 基本流程
+   * 可通过`@Lazy`注解标识类是否需要懒加载/延迟加载或者配置全局懒加载（不建议），在一定程度上解决循环依赖，
+   
+2. 基本原理
+
+   Spring 框架使用三级缓存来解决循环依赖问题，本质就是三个Map。
+
+   ~~~java
+   //org.springframework.beans.factory.support.DefaultSingletonBeanRegistry
+   
+   // 一级缓存 完整单例Bean
+   /** Cache of singleton objects: bean name to bean instance. */
+   private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>(256);
+   
+   // 二级缓存 半成品Bean引用，循环依赖时临时存放，保证引用唯一
+   /** Cache of early singleton objects: bean name to bean instance. */
+   private final Map<String, Object> earlySingletonObjects = new HashMap<>(16);
+   
+   // 三级缓存 ObjectFactory 延迟生成早期引用，支持AOP代理
+   /** Cache of singleton factories: bean name to ObjectFactory. */
+   private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(16);
+   
+   protected Object getSingleton(String beanName, boolean allowEarlyReference) {
+       // 1. 先查一级缓存（成品）
+       Object singletonObject = this.singletonObjects.get(beanName);
+       // 2. 一级无，且 Bean 正在创建中（可能循环依赖）
+       if (singletonObject == null && isSingletonCurrentlyInCreation(beanName)) {
+           synchronized (this.singletonObjects) {
+               // 3. 查二级缓存（半成品）
+               singletonObject = this.earlySingletonObjects.get(beanName);
+               // 4. 二级无，且允许早期引用（循环依赖场景）
+               if (singletonObject == null && allowEarlyReference) {
+                   // 5. 查三级缓存（工厂）
+                   ObjectFactory<?> singletonFactory = this.singletonFactories.get(beanName);
+                   if (singletonFactory != null) {
+                       // 6. 调用工厂生成早期对象（可能是代理）
+                       singletonObject = singletonFactory.getObject();
+                       // 7. 放入二级缓存，删除三级（避免重复创建）
+                       this.earlySingletonObjects.put(beanName, singletonObject);
+                       this.singletonFactories.remove(beanName);
+                   }
+               }
+           }
+       }
+       return singletonObject;
+   }
+   ~~~
+
+   以 `A → B → A` 为例，Spring 6.2 完整执行链路：
+
+   ~~~
+   getBean(beanName)
+     → doGetBean
+       → getSingleton(beanName, true)  // 查三级缓存
+       → 未命中 → createBean
+         → doCreateBean
+           → 实例化 Bean（反射构造）
+           → addSingletonFactory  // 放入三级缓存
+           → populateBean  // 属性填充，触发依赖 Bean 的 getBean
+           → initializeBean  // 初始化
+           → addSingleton  // 移入一级缓存
+   ~~~
+
+   **阶段 1：创建 A（半成品）**
+
+   1. `getBean("a")` → 一级缓存无，标记 `a` 为创建中（加入 `singletonsCurrentlyInCreation`）。
+   2. 反射调用构造器实例化 `A`（原始对象，属性 `b = null`）。
+   3. **提前暴露**：调用 `addSingletonFactory("a", () -> getEarlyBeanReference(...))`，将工厂放入**三级缓存**。
+   4. 属性填充 `populateBean("a")` → 发现依赖 `b`，触发 `getBean("b")`。
+
+   **阶段 2：创建 B（半成品）**
+
+   1. `getBean("b")` → 一级缓存无，标记 `b` 为创建中。
+   2. 反射实例化 `B`（属性 `a = null`）。
+   3. 提前暴露：`addSingletonFactory("b", ...)` → 三级缓存存入 `b` 的工厂。
+   4. 属性填充 `populateBean("b")` → 发现依赖 `a`，触发 `getBean("a")`。
+
+   **阶段 3：B 获取 A 的早期引用（循环依赖核心）**
+
+   1. `getBean("a")` → 一级无，`a` 正在创建中 → 进入 `getSingleton("a", true)`。
+   2. 一级无 → 二级无 → 查三级缓存，拿到 `a` 的 `ObjectFactory`。
+   3. 调用 `factory.getObject()` → 执行 `getEarlyBeanReference`：
+      - 若 `A` 需 AOP 代理（如 `@Transactional`），创建并返回**代理对象**；
+      - 否则返回**原始 `A` 对象**。
+   4. 将早期对象放入**二级缓存**，删除三级缓存的 `a` 工厂。
+   5. 返回 `A` 的早期引用给 `B`，`B` 完成属性注入（`b.a = 早期A`）。
+   6. `B` 执行初始化（`initializeBean`），完成创建 → 调用 `addSingleton("b", 完整B)` → 移入**一级缓存**，清空二、三级。
+
+   **阶段 4：A 完成创建**
+
+   1. `A` 拿到完整的 `B`（来自一级缓存），完成属性注入（`a.b = 完整B`）。
+   2. `A` 执行初始化 → 调用 `addSingleton("a", 完整A)` → 移入**一级缓存**，清空二、三级。
+   3. 循环依赖解决，`A`、`B` 均为完整单例。
+
+   +++
+
+   若只用二级缓存（直接存半成品对象），普通场景可行，但AOP 代理场景会破坏单例：
+
+   - 提前暴露的是原始对象；
+   - 后续 AOP 又创建代理对象 → 容器中出现**两个对象**（原始 + 代理），违反单例原则。
+
+   三级缓存存**工厂**而非对象，**延迟到真正需要时才生成早期引用**。
+
+   循环依赖时才触发 `getEarlyBeanReference`，**统一创建代理 / 原始对象**，保证容器中只有一个实例。二级缓存仅做临时过渡，避免重复创建
+
 3. `@Lazy`解决循环依赖（代理对象的使用）
 
 ## 注解开发
@@ -1081,6 +1203,36 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
        }
    }
    ```
+   
+3. `@DeclareParents`
+
+   * **Introductions（引入）** 是 AOP（面向切面编程）中 AspectJ 的核心特性（AspectJ 中也叫**inter-type declarations 类型间声明**），核心作用是**为目标对象动态实现指定接口，并由切面为这些对象提供该接口的实现逻辑**，无需修改目标对象的源码，实现了**无侵入的接口实现扩展**
+
+   * Spring AOP 中通过`@DeclareParents`注解实现 Introductions，注解核心作用是**声明匹配的目标类型拥有一个 “新的父接口”**（即动态实现该接口），关键属性 + 规则：
+
+     * **注解标注位置**：标注在切面类的**静态字段**上；
+     * **字段类型**：决定了目标对象要动态实现的**接口类型**；
+     * **value 属性**：AspectJ 类型匹配表达式，指定**哪些目标类需要动态实现该接口**（例：`com.xyz.service.*+` 表示 com.xyz.service 包下所有类及其子类）；
+     * **defaultImpl 属性**：指定接口的**默认实现类**，由这个类为目标对象提供接口方法的具体逻辑。
+
+     ~~~
+     // 核心逻辑是让所有服务层类动态实现 UsageTracked 接口，实现接口的 “使用次数统计” 能力
+     
+     @Aspect
+     public class UsageTracking {
+         // 核心：引入声明
+         @DeclareParents(value="com.xyz.service.*+", defaultImpl=DefaultUsageTracked.class)
+         public static UsageTracked mixin; // 字段类型=要实现的接口：UsageTracked
+     
+         // 通知：调用服务层方法时，执行接口的统计逻辑
+         @Before("execution(* com.xyz..service.*.*(..)) && this(usageTracked)")
+         public void recordUsage(UsageTracked usageTracked) {
+             usageTracked.incrementUseCount(); // 调用接口实现类的统计方法
+         }
+     }
+     ~~~
+
+     
 
 ### 切入点表达式
 
@@ -1144,7 +1296,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
    }
    ```
 
-### 通知获取数据
+#### 通知获取数据
 
 1. 获取参数
 
@@ -1159,17 +1311,6 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
    ![image-20230216210630874](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162106648.png)
 
 ![image-20230216204057235](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162040119.png)
-
-### 工作流程
-
-1. Spring容器启动
-2. 读取所有切面配置中的切入点
-3. 初始化bean ,判定bean对应的类中的方法是否匹配到任意切入点
-   * 匹配失败 ,创建对象
-   * 匹配成功 ,创建原始对象(目标对象)的代理对象
-4. 获取bean执行方法
-   * 获取bean ,调用方法并执行,完成操作
-   * 获取的bean是代理对象时 , 根据代理对象的运行模式运行原始方法与增强的内容,完成操作
 
 ### 代理模式
 
@@ -1296,13 +1437,126 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
    * `MethodInterceptor`
    * `Enhancer`
 
+### 工作流程&原理
+
+**原理核心是 动态代理（Dynamic Proxy），结合 责任链模式 和 反射机制，在运行时对目标对象的方法调用进行拦截和增强。**
+
+Spring 根据目标 Bean 是否实现接口，自动选择代理方式：有接口 → JDK 代理；无接口 → CGLIB 代理。
+
+核心组件：
+
+* Advisor：包装了 Pointcut（切入点） + Advice（通知），决定“在哪些方法上应用什么逻辑
+* Pointcut：定义匹配规则（如 execution(* com.service.*.*(..))）
+* Advice：通知类型：@Before, @After, @Around 等
+* ProxyFactory：负责创建代理对象（内部选择 JDK 或 CGLIB）
+* DefaultAopProxyFactory
+* BeanPostProcessor：在 Bean 初始化后，自动为其创建代理（如 AnnotationAwareAspectJAutoProxyCreator）
+* AdviseSupport：
+* JdkDynamicAopProxy：JDK代理实现
+* CglibAopProxy：CGLIB代理实现
+
+#### 核心执行流程
+
+Spring AOP 的执行流程分为两大阶段：初始化阶段（代理对象创建） 和运行时阶段（代理方法执行 + 通知链执行）。
+
+**阶段 1：初始化阶段 —— 代理对象的创建（项目启动时，Bean 初始化阶段）**
+
+核心目标：扫描切面、解析切点和通知、为目标类创建代理对象并纳入 Spring 容器，关键触发点是 Spring 的Bean 后置处理器（`AnnotationAwareAspectJAutoProxyCreator`是核心的 Bean 后置处理器）。
+
+具体步骤
+
+1. Bean 扫描与注册：Spring 容器扫描所有组件，将`@Aspect`、目标类的 Bean 定义注册到 BeanFactory；
+2. AOP 后置处理器初始化：`AnnotationAwareAspectJAutoProxyCreator`（简称AAJAPC）作为 Bean 后置处理器被初始化，它实现了`BeanPostProcessor`，会在所有 Bean 的初始化前后执行；
+3. 目标 Bean 初始化：Spring 容器创建目标类的原始实例（如`UserService`），完成属性注入和`@PostConstruct`等初始化；
+4. 切面解析：AAJAPC 扫描 BeanFactory 中所有加`@Aspect`的 Bean，通过`AspectJAdvisorFactory`（默认`ReflectiveAspectJAdvisorFactory`）解析：
+   - 解析`@Pointcut`注解，生成`AspectJExpressionPointcut`（切点实例）；
+   - 解析`@Before`/`@Around`等通知注解，将切点 + 通知组合为`AspectJPointcutAdvisor`（切面实例，即 Advisor）；
+   - 将所有 Advisor 存入`AdvisedSupport`（代理配置类）；
+5. 切点匹配：AAJAPC 判断目标类的方法是否匹配任意 Advisor 的切点：
+   - 若不匹配：直接将目标类原始实例纳入 Spring 容器，无代理；
+   - 若匹配：进入代理对象创建流程；
+6. 代理方式选择：AAJAPC 调用`DefaultAopProxyFactory`，根据目标类特性自动选择代理方式：
+   - 目标类实现接口→创建`JdkDynamicAopProxy`；
+   - 目标类未实现接口→创建`CglibAopProxy`；
+7. 代理对象创建：通过`AopProxy`的`getProxy()`方法创建代理对象，代理对象封装了`AdvisedSupport`（包含切点、通知、目标对象等配置）；
+8. 代理对象注册：Spring 容器将代理对象替代目标类的原始实例，纳入 Spring 单例池（`singletonObjects`），后续获取 Bean 时，拿到的都是代理对象。
+
+> 关键：代理对象的创建发生在 Bean 初始化的后置处理阶段，是 Spring AOP 的自动代理核心，开发者无需手动创建代理。
+
+**阶段 2：运行时阶段 —— 代理方法执行 + 通知链执行（项目运行时，调用目标方法时）**
+
+核心目标：通过代理对象执行目标方法，按顺序执行所有匹配的通知逻辑，最终调用原始目标方法，核心是通知链的执行，由`ReflectiveMethodInvocation`的`proceed()`方法驱动。
+
+具体步骤（以`userService.save()`方法调用为例）
+
+1. 调用代理对象方法：开发者调用 Spring 容器中的代理对象方法（如`proxyUserService.save()`），而非原始目标对象；
+
+2. 方法调用封装：代理对象（JDK/CGLIB）将方法调用封装为`ReflectiveMethodInvocation`实例，包含目标对象、目标方法、方法参数、代理对象、AdvisedSupport等核心信息；
+
+3. 通知链生成：通过`AdvisedSupport`的`getInterceptorsAndDynamicInterceptionAdvice()`方法，完成两个核心操作：
+
+   - 切点精准匹配：根据当前执行的目标方法（如`save()`），从所有 Advisor 中筛选出方法级别的匹配 Advisor；
+
+   - 通知适配：通过`AdvisorAdapter`将不同类型的通知（如`MethodBeforeAdvice`
+
+     、`AfterReturningAdvice`）统一适配为`MethodInterceptor`（方法拦截器）
+
+     ，生成有序的通知链（MethodInterceptor []）；
+
+     > 关键：Spring 6.2 会根据`@Order`注解或`Ordered`接口对通知链排序，保证通知的执行顺序符合预期（如 @Before 先执行，@Around 可控制顺序）。
+
+4. 通知链执行入口：调用`ReflectiveMethodInvocation`的 `proceed()`方法 ，开始执行通知链，这是 AOP 执行的核心入口；
+
+5. 按顺序执行通知链：`proceed()`方法通过递归遍历通知链数组，按顺序执行每个`MethodInterceptor`，核心执行逻辑（以前置→环绕→目标→后置→最终→异常为例）：
+
+   ```
+   // 伪代码：proceed()核心逻辑
+   public Object proceed() throws Throwable {
+       if (当前通知链执行完毕) {
+           return 调用目标对象的原始方法; // 最后执行目标方法
+       }
+       // 获取下一个通知拦截器
+       MethodInterceptor interceptor = 通知链[当前索引];
+       当前索引++;
+       // 执行拦截器，递归调用proceed()
+       return interceptor.invoke(this);
+   }
+   ```
+
+   具体执行顺序（Spring 6.2 默认）：
+
+   - 前置通知（@Before）：先执行，如参数校验、日志记录；
+   - 环绕通知（@Around）：执行`proceed()`前的逻辑（可控制目标方法是否执行）；
+   - 目标方法执行：通知链执行完毕后，调用原始目标对象的方法（如`userService.save()`）；
+   - 环绕通知（@Around）：执行`proceed()`后的逻辑（可处理返回值、修改返回结果）；
+   - 后置返回通知（@AfterReturning）：目标方法正常返回后执行，可获取方法返回值；
+   - 最终通知（@After）：无论目标方法是否抛出异常，一定会执行，如资源释放；
+   - 异常通知（@AfterThrowing）：目标方法抛出异常时执行，可捕获并处理异常；
+
+6. 返回执行结果：通知链和目标方法执行完成后，将结果返回给调用者，整个 AOP 执行流程结束。
+
+### 代理失效
+
+1. 只能拦截 Spring 管理的 Bean
+   * 自己 new 的对象无法被代理
+   * 同一类内方法调用（this.method()）不会触发 AOP（因为绕过了代理）
+2. 代理只对 public 方法生效
+   * protected/private 方法无法被代理（JDK 代理限制）
+3. CGLIB 无法代理 final 类/方法
+4. 异步方法（@Async）需注意代理链
+   * @Async 和 @Transactional 可能互相干扰（因代理顺序）
+   * @Async 和 @Transactional 不应标注在同一个方法上。异步任务中的数据库操作，应显式管理事务（如 TransactionTemplate），而非依赖声明式事务。
+
 ### Filter vs Intercepter  vs AOP
 
 参考：[SpringBoot实战：深度剖析 Filter、Interceptor、AOP请求三剑客 | 高并发系统设计必修课](https://mp.weixin.qq.com/s?__biz=MzU1MjAwODAzOA==&mid=2247484339&idx=1&sn=e17c9b29fcbadf49611444030135286a&chksm=fb89e3baccfe6aac4be935acca682d7b378245b99df17231ab2c4ad9b1fbd2ec39b02acbe044&exptype=unsubscribed_card_recommend_article_u2i_mainprocess_coarse_sort_pcfeeds&ranksessionid=1745393159_1#rd)
 
 ## Spring事务
 
-参考：https://www.bilibili.com/video/BV1WZ4y1P7Bp?p=138&spm_id_from=pageDriver&vd_source=fabefd3fabfadb9324761989b55c26ea
+参考：
+
+* https://www.bilibili.com/video/BV1WZ4y1P7Bp?p=138&spm_id_from=pageDriver&vd_source=fabefd3fabfadb9324761989b55c26ea
+* https://mp.weixin.qq.com/s/Sv4M_UMxl08020ubNVX7EA
 
 1. 事务的作用：在数据层保障一系列的数据库操作同成功同失败。
 
@@ -1329,7 +1583,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
      ![image-20230217111439817](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171114547.png)
 
-5. 相关对象
+5. 核心组件
 
    * **`PlatformTransactionManager`**：（平台）事务管理器，Spring 事务策略的核心。
 
@@ -1344,6 +1598,8 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
      ![image-20230218113330404](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302181133185.png)
 
    * **`TransactionStatus`**：事务运行状态。
+
+   * `TransactionInterceptor`
 
 6. 事务属性
 
@@ -1361,6 +1617,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
        * 事务管理员：发起事务方,在Spring中通常指代业务层开启事务的方法。
        * 事务协调员：加入事务方,在Spring中通常指代数据层方法,也可以是业务层方法。
      * 事务协调员对事务管理员所携带事务的处理态度
+     * 当一个带事务的方法，调用另一个带事务的方法时，事务该怎么用
      
      ![image-20230217115236161](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302171152993.png)
      
@@ -1380,7 +1637,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
      * 默认情况下，事务在遇到运行期异常（`RuntimeException` 的子类）和`Error`时事务回滚，但是，在遇到检查型（Checked）异常时不会回滚。
 
-7. 注解`@Transactional`使用
+7. 注解`@Transactional`
 
    * 使用范围
 
@@ -1394,10 +1651,16 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
    * 原理：基于AOP实现
 
+     * 参考：
+    * [手撕@Transactional实现原理！Spring-tx源码全面解析！最近写了好几篇关于Spring事务控制的文章， - 掘金](https://juejin.cn/post/7523073231448834094)
+       * [61 张图，剖析 Spring 事务源码，就是要钻到底！大家好，我是楼仔！ 我终于知道为什么很少有博主愿意写源码系列的文 - 掘金](https://juejin.cn/post/7160485887489343501)
+     * 核心源码：`org.springframework.transaction.interceptor.TransactionAspectSupport#invokeWithinTransaction`
+   
    * 失效场景
-
+   
      * 同一个类中调用 @Transactional 注解的方法，会导致事务失效
      * @Transactional 注解只有作用到 public 方法上事务才生效
+     * 未指定回滚异常时，抛出受检查异常
 
 ## 数据访问
 
@@ -1421,6 +1684,11 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 Spring Event是Spring的事件通知机制，可以将相互耦合的代码解耦，从而方便功能的修改与添加。Spring Event是监听者模式的一个具体实现。
 
 监听者模式包含了监听者Listener、事件Event、事件发布者EventPublish，过程就是EventPublish发布一个事件，被监听者捕获到，然后执行事件相应的方法。
+
+1. 基本组成：基于 **观察者模式**
+   * 事件（ApplicationEvent）：表示 Spring 容器中的特定事件。
+   *  事件发布者（ApplicationEventPublisher）：用于发布事件。 
+   * 事件监听器（ApplicationListener）：用于监听和处理事件。
 
 ## 定时&异步任务
 
@@ -2683,6 +2951,8 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
 
 7. 多环境开发
 
+   参考：[SpringBoot之多环境配置全解析_springboot多环境配置-CSDN博客](https://blog.csdn.net/aa_hdkf_vg/article/details/149788305)
+
    ![image-20230525221702051](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305252217588.png)
 
    ![image-20230525221957097](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202305252219487.png)
@@ -3246,6 +3516,84 @@ Github：[GitHub - apache/rocketmq-spring: Apache RocketMQ Spring Integration](h
 #### 整合Kafka
 
 ## 原理分析
+
+### 启动过程
+
+参考：
+
+* https://juejin.cn/post/7487574488381440039
+
+1. 核心流程
+
+   ~~~java
+   // org.springframework.boot.SpringApplication#run(java.lang.String...
+   public ConfigurableApplicationContext run(String... args) {
+   		Startup startup = Startup.create();
+   		if (this.properties.isRegisterShutdownHook()) {
+   			SpringApplication.shutdownHook.enableShutdownHookAddition();
+   		}
+   		DefaultBootstrapContext bootstrapContext = createBootstrapContext();
+   		ConfigurableApplicationContext context = null;
+   		configureHeadlessProperty();
+   		SpringApplicationRunListeners listeners = getRunListeners(args);
+   		listeners.starting(bootstrapContext, this.mainApplicationClass);
+   		try {
+   			ApplicationArguments applicationArguments = new DefaultApplicationArguments(args);
+   			ConfigurableEnvironment environment = prepareEnvironment(listeners, bootstrapContext, applicationArguments);
+   			Banner printedBanner = printBanner(environment);
+   			context = createApplicationContext();
+   			context.setApplicationStartup(this.applicationStartup);
+   			prepareContext(bootstrapContext, context, environment, listeners, applicationArguments, printedBanner);
+   			refreshContext(context);
+   			afterRefresh(context, applicationArguments);
+   			startup.started();
+   			if (this.properties.isLogStartupInfo()) {
+   				new StartupInfoLogger(this.mainApplicationClass, environment).logStarted(getApplicationLog(), startup);
+   			}
+   			listeners.started(context, startup.timeTakenToStarted());
+   			callRunners(context, applicationArguments);
+   		}
+   		catch (Throwable ex) {
+   			throw handleRunFailure(context, ex, listeners);
+   		}
+   		try {
+   			if (context.isRunning()) {
+   				listeners.ready(context, startup.ready());
+   			}
+   		}
+   		catch (Throwable ex) {
+   			throw handleRunFailure(context, ex, null);
+   		}
+   		return context;
+   	}
+   ~~~
+
+   * 准备阶段：创建启动计时器、引导上下文，获取运行监听器
+   * 环境准备：配置环境变量、打印 Banner、创建应用上下文
+   * 上下文刷新：调用 refreshContext() 完成 Bean 的加载、实例化和初始化
+   * 启动完成：执行回调（CommandLineRunner/ApplicationRunner），发布就绪事件
+
+2. 常见启动问题
+
+   * 循环依赖
+   * 配置加载异常
+   * 数据源/中间件连接失败/超时
+   * 端口占用
+
+3. 启动提速
+
+   - 使用 `@ConditionalOnMissingBean`、`@ConditionalOnProperty` 等条件注解，按需加载 Bean。
+   - 合理配置 `spring.main.lazy-initialization=true` 进行懒加载。
+
+   - 使用 `spring.autoconfigure.exclude` 排除不需要的自动配置类。
+   - 使用 `META-INF/spring.factories` 定义精简的自动配置类。
+
+   - 利用 Spring Boot 3 的 Ahead-of-Time (AOT) 编译，减少启动时的类加载和反射操作。
+
+   - 使用 HikariCP 等高性能数据库连接池。
+   - 使用 Caffeine 或 Redis 缓存，减少数据库查询压力。使用 Caffeine 或 Redis 缓存，减少数据库查询压力。使用 Caffeine 或 Redis 缓存，减少数据库查询压力。
+
+   - 在合适的场景下通过异步任务加快 Bean 初始化。
 
 ### 自定义starter
 

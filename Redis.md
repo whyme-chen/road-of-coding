@@ -4,6 +4,7 @@
 
 * https://www.bilibili.com/video/BV1cr4y1671t/?p=1&vd_source=fabefd3fabfadb9324761989b55c26ea
 * https://www.bilibili.com/video/BV13R4y1v7sP?spm_id_from=333.788.player.switch&vd_source=fabefd3fabfadb9324761989b55c26ea&p=19
+* 《Redis 高手心法》
 
 ## 基础
 
@@ -100,6 +101,13 @@ Redis源码：https://github.com/redis/redis
 6. key的层级
 
    ![image-20230221150559429](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302211506149.png)
+   
+7. Redis vs Memcached
+
+   * 数据类型：Memcached 仅支持字符串类型，而 Redis 支持五种不同的数据类型，可以更灵活地解决问题。
+   * 持久化：Redis 支持两种持久化策略：RDB 快照和 AOF 日志，而 Memcached 不支持持久化。
+   * 分布式：Memcached 不支持分布式，只能通过在客户端使用一致性哈希来实现分布式存储，这种方式在存储和查询时都需要先在客户端计算一次数据所在的节点。Redis Cluster 实现了分布式的支持。
+   * 内存管理：在 Redis 中，并不是所有数据都一直存储在内存中，可以将一些很久没用的 value 交换到磁盘，而 Memcached 的数据则会一直在内存中。
 
 ### 数据类型及常用命令
 
@@ -173,6 +181,8 @@ flushall
    * `setnx`
    * `setex`
    * `getset`
+3. 常用场景
+   * 计数器
 
 ![image-20230221114914932](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302211149092.png)
 
@@ -251,8 +261,6 @@ flushall
    
    ~~~
 
-   
-
 3. 应用场景
 
    * 交友软件附近的人
@@ -277,7 +285,7 @@ flushall
 
 1. 说明
    * 用于做基数统计的算法
-   * 有点在于输入元素数量或体积非常非常大时，计算基础所需的空间总是固定且小的
+   * 优点在于输入元素数量或体积非常非常大时，计算基础所需的空间总是固定且小的
    * 在Redis中，每个HyperLogLog键只需要12KB内存，就可以计算接近2^64个不同元素的基数
 2. 常用命令
 3. 应用场景
@@ -597,6 +605,10 @@ redis的java客户端很多，官方推荐有三种：
 
    ![image-20230221200923748](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302212009785.png)
 
+### Redisson
+
+Github：https://github.com/redisson/redisson
+
 ### SpringDataRedis
 
 1. 简介
@@ -705,6 +717,108 @@ redis的java客户端很多，官方推荐有三种：
    Spring默认提供了一个StringRedisTemplate类，它的key和value的序列化方式默认就是String方式。省去了我们自定义RedisTemplate的过程：
 
 ## 架构模式与设计
+
+Redis通过以下相关设计保证高并发和高可用。
+
+### 单线程执行模型
+
+1. 核心理解：
+
+   * Redis 的**单线程仅针对「客户端命令的核心执行阶段」**（即从队列取命令、执行命令、操作内存数据的过程），而 Redis 的其他辅助操作，都是**多线程异步执行**的，目的是**不阻塞核心的命令执行线程**。
+
+   * **全局命令队列**：所有客户端的请求会被 Redis 网络层接收后，放入一个全局的先进先出队列；
+
+     **单线程串行执行**：Redis 的**主线程**从队列中逐个取出命令，执行完一个再执行下一个，执行过程**无中断、无切换**；
+
+     **执行结果返回**：单个命令执行完成后，将结果返回给对应客户端，再处理下一个命令。
+
+2. 操作
+
+   | 执行阶段                   | 线程模型 | 具体操作举例                             |
+   | :------------------------- | :------- | :--------------------------------------- |
+   | **核心命令执行**           | 单线程   | `GET/SET/HSET`、Lua 脚本执行、集合运算等 |
+   | 网络 IO（请求接收 / 返回） | 多线程   | 客户端连接建立、数据收发（Redis6.0+）    |
+   | 持久化操作                 | 多线程   | RDB 文件生成、AOF 文件刷盘 / 重写        |
+   | 异步删除                   | 多线程   | `DEL bigkey`、过期键清理                 |
+   | 集群同步 / 复制            | 多线程   | 主从节点数据同步、集群槽位迁移           |
+
+   **Redis6.0 的关键优化**：之前的 Redis 网络 IO 也是单线程，6.0 引入了**IO 多线程**，专门处理「请求接收和结果返回」，但**命令的执行环节依然是单线程**—— 相当于银行新增了「取号、引导」的辅助人员，但是办业务的窗口还是只有一个，核心处理逻辑不变。
+
+3. 底层支撑（为什么用敢单线程）
+
+   我们都知道「单线程处理高并发会瓶颈」，但 Redis 却能基于单线程实现**十万级 QPS**的超高性能，核心原因是**Redis 的核心操作是「纯内存操作」，且单线程规避了线程切换的开销**，这两个点让单线程的效率远高于多线程：
+
+   * **纯内存操作，速度极快**
+
+     Redis 的所有数据都存在内存中，执行`GET/SET`等命令时，无需像数据库那样读写磁盘，**内存操作的耗时是纳秒级**，单个命令的执行时间几乎可以忽略不计。
+
+     这意味着：Redis 主线程处理一个命令的时间极短，即便串行执行，也能在 1 秒内处理数万个命令。
+
+   * **单线程规避了「线程切换和锁竞争」的巨大开销**
+
+     多线程模型中，为了保证数据一致性，多个线程操作共享内存时需要加锁（如互斥锁），而**加锁、解锁、线程上下文切换**都是非常耗时的操作（毫秒级），远大于 Redis 内存操作的耗时。
+
+     对于 Redis 来说，多线程的「锁和切换开销」会远大于多线程的并发收益，反而会降低性能 ——**单线程从根源上避免了锁竞争和线程切换，这是 Redis 高性能的关键原因之一**。
+
+   * **IO 多路复用，处理多客户端连接**
+
+     Redis 的网络层基于**IO 多路复用模型**（epoll/kqueue/select）实现，能在单线程下高效处理**数万甚至数十万的客户端并发连接**，不会因为连接多而阻塞。
+
+   简单说：IO 多路复用让 Redis「单线程能同时监听大量客户端的网络请求」，结合纯内存操作，实现了「单线程处理高并发连接 + 高并发命令」。
+
+4. 优势
+
+   * 天然的原子性
+   * 数据一致性无忧
+   * 实现简单，维护成本低，代码逻辑可读性高
+   * 性能损耗小，充分利用硬件资源
+
+5. 弊端
+
+   * 无法利用多核CPU算力
+
+     * 部署Redis集群/主从架构，水平扩展利用多核
+     * Redis7.0 引入了**函数多线程**，但核心命令执行仍为单线程。
+
+   * 耗时操作会阻塞整个 Redis
+
+     * 只要有一个命令执行耗时过长，后续所有命令都会被阻塞，整个 Redis 服务会暂时不可用，这是 Redis 单线程的最大坑点
+
+     - 典型的耗时操作：
+       - 操作大 Key（如`DEL 一个百万元素的Hash`、`HGETALL bigkey`）；
+       - 执行复杂的集合运算（如`SUNION`多个大集合）；
+       - Lua 脚本中写循环、睡眠等逻辑；
+       - 慢查询（如无索引的`KEYS *`命令）。
+     - 解决方案：避免大 Key、禁用`KEYS *`改用`SCAN`、Lua 脚本保证轻量、异步删除大 Key（`UNLINK`替代`DEL`）
+
+Redis 的**单线程**是 **「针对核心命令执行的单串行线程」**，基于**纯内存操作 + IO 多路复用**实现超高性能，天然保证操作原子性和数据一致性，规避了多线程的锁和切换开销；同时 Redis 通过**多线程处理辅助操作 **（网络 IO、持久化、异步删除），避免辅助操作阻塞核心线程，最终形成「核心单线程，辅助多线程」的高效模型。
+
+和传统多线程数据库（如 MySQL）的核心区别：
+
+| 特性             | Redis（核心单线程）            | MySQL（多线程）                  |
+| :--------------- | :----------------------------- | :------------------------------- |
+| 核心存储         | 纯内存                         | 磁盘为主，内存为缓存             |
+| 线程模型设计初衷 | 规避锁开销，最大化内存操作效率 | 利用多核 CPU，处理磁盘 IO 的耗时 |
+| 原子性保障       | 单线程串行执行，天然原子性     | 基于锁（行锁、表锁）+ 事务隔离级 |
+| 并发瓶颈         | 单 CPU 核心，耗时操作阻塞      | 锁竞争、磁盘 IO 瓶颈             |
+
+简单说，两者的线程模型设计，都是**适配自身的存储介质和操作特性**——Redis 是内存数据库，单线程性价比最高；MySQL 是磁盘数据库，多线程能利用多核掩盖磁盘 IO 的耗时。
+
+#### 文件事件处理器
+
+参考：
+
+* [Redis 和 Memcached 的区别 | advanced-java](https://java.doocs.org/high-concurrency/redis-single-thread-model)
+
+1. 结构
+   * 多个 socket
+   * IO 多路复用程序
+   * 文件事件分派器
+   * 事件处理器（连接应答处理器、命令请求处理器、命令回复处理器）
+
+#### I/O多路复用模型
+
+具体参考：[I/O多路复用模型](.java.md#/O多路复用模型)
 
 ### 主从模式（Replica）
 
@@ -824,6 +938,7 @@ redis的java客户端很多，官方推荐有三种：
    **相关问题**
 
    * 从机可以进行写操作吗？
+
    * 主机shutdown后，从机会变为主机吗？主机重启后，从机是否可以顺利同步？
    * 从机shutdown后重启，是否可以从主机中正常同步复制？
 
@@ -837,6 +952,8 @@ redis的java客户端很多，官方推荐有三种：
    * **加载RDB文件**：从服务器清空旧数据，载入 RDB 文件恢复主服务器快照状态。
    * **发送缓冲命令**：主服务器将复制缓冲区中的写命令发送给从服务器执行。
    * **持续同步**：进入稳定阶段，主服务器实时推送新写命令给从服务器（基于长连接）。
+
+   ![Redis-master-slave-replication](https://java.doocs.org/assets/redis-master-slave-replication.DjXBNfdF.png)
 
 4. 缺点
 
@@ -854,7 +971,7 @@ redis的java客户端很多，官方推荐有三种：
 
    * 主从监控
    * 消息通知
-   * 故障转移
+   * 故障转移（failover）
    * 配置中心
 
 3. 架构
@@ -949,9 +1066,9 @@ redis的java客户端很多，官方推荐有三种：
 
 ### 集群模式（Cluster）
 
-1. 定义：
-   * Redis 提供的一种分布式架构方式，用于实现数据的分片（sharding）和高可用性（high availability）。
-   * 在 Redis 集群中，数据会分布在多个 Redis 节点上，并且集群能够自动管理节点之间的故障转移。即一个提供在多个Redis节点间共享数据的程序集
+1. 简介：
+   * Redis 提供的一种分布式架构方式，用于实现数据的分片（sharding）和高可用性（high availability）。主要是针对**海量数据+高并发+高可用**的场景。
+   * 在 Redis 集群中，数据会分布在多个 Redis 节点上，并且集群能够自动管理节点之间的故障转移。即一个提供在多个Redis节点间共享数据的程序集。每个节点通常开放两个端口，6379用于客户端连接处理，16379用于节点间通信，比如故障检测、配置更新、故障转移授权。
 2. 特点
    * **数据分片**：
      - Redis集群通过**哈希槽**（hash slots）将数据分布在不同的节点上，Redis 集群有 16384 个哈希槽，所有的数据键（key）通过通过CRC16校验后通过哈希算法映射到某个哈希槽，再将哈希槽映射到集群中的节点。（建议1000个）
@@ -982,8 +1099,6 @@ redis的java客户端很多，官方推荐有三种：
      * 哈希槽实质就是一个数组，数组[0,2^14-1]形成hash slot空间。
    * 为什么槽位个数的16384个？
 
-### 多级缓存
-
 ### 发布订阅
 
 1. 简介
@@ -998,6 +1113,26 @@ redis的java客户端很多，官方推荐有三种：
    * **消息队列**：Redis 的发布/订阅可以用于构建简单的消息队列系统，多个客户端订阅同一个频道，然后可以消费和处理消息。
    * **实时数据同步**：多个系统或客户端可以通过 Redis Pub/Sub 进行实时数据同步。例如，多个用户在一个共享文件或数据表上进行操作时，系统可以推送更新给所有订阅者。
    * **缓存失效通知**：当缓存数据更新或失效时，可以发布通知消息，其他系统或应用程序订阅并获取这些变化，进行相应的数据更新或重新加载。
+
+### 过期策略&内存淘汰
+
+1. 过期策略：**定期删除+惰性删除**
+
+   * 定期删除：Redis 默认是每隔 100ms 就随机抽取一些设置了过期时间的 key，检查其是否过期，如果过期就删除。
+   * 惰性删除：Redis获取某个 key 的时候，会进行检查 ，若这个 key 设置了过期时间且过期，则会删除该key，不返回任何数据。
+
+2. 内存淘汰
+
+   > 对于以下场景通过内存淘汰策略进行兜底：若定期删除漏掉了很多过期 key，且该期间也未进行查询触发惰性删除，此时仍然存在大量过期 key 堆积在内存中，导致 Redis 内存块耗尽。
+
+   Redis 内存淘汰机制有以下几个：
+
+   - noeviction: 当内存不足以容纳新写入数据时，新写入操作会报错。（基本不适用）
+   - allkeys-lru：当内存不足以容纳新写入数据时，在键空间中，移除最近最少使用的 key（最常用的）。
+   - allkeys-random：当内存不足以容纳新写入数据时，在键空间中，随机移除某个 key。
+   - volatile-lru：当内存不足以容纳新写入数据时，在设置了过期时间的键空间中，移除最近最少使用的 key。
+   - volatile-random：当内存不足以容纳新写入数据时，在设置了过期时间的键空间中，随机移除某个 key。
+   - volatile-ttl：当内存不足以容纳新写入数据时，在设置了过期时间的键空间中，有更早过期时间的 key 优先移除。
 
 ## 应用场景实践
 
@@ -1272,716 +1407,118 @@ github：https://github.com/alibaba/canal
    * 用户签到小案例（BitMap数据统计功能）
    * UV统计（HyperLogLog的统计功能）
    * 附近的商户（GEO实现）
-2. 
 
 ### 分布式锁
 
 1. 典型场景
+   
    * 秒杀
+   
+2. 基本实现
 
-### 缓存防护方案
+   * 加锁使用`SETNX` 命令实现互斥，如果 key 不存在的话，设置 key 的值。如果 key 已经存在， `SETNX` 啥也不做。
 
-1. 目标：
+   * 释放锁，直接通过 `DEL` 命令删除对应的 key 即可。
 
-   * 高效、稳定、可维护、可扩展
-   * 代码清晰、设计模式合理、易于测试与监控
+     * 为了防止误删到其他的锁和保证解锁操作的原子性，通常会使用 Lua 脚本通过 key 对应的 value（唯一值）来判断。因为 Redis 在执行 Lua 脚本时，可以以原子性的方式执行，从而保证了锁释放操作的原子性。
 
-2. 基本架构概览
-
-   ~~~
-   [Client]
-      ↓ HTTPS
-   [Nginx] ——> [Web Server (Spring Boot)]
-                     ↓
-          [Multi-Level Cache Layer]
-           ┌───────────────┐
-           │   L1: Caffeine  │ ← Local Cache（本地内存）
-           └───────────────┘
-                    ↓
-           ┌─────────────────┐
-           │   L2: Redis Cluster │ ← Distributed Cache
-           └─────────────────┘
-                    ↓
-            ▼ Only if miss ▼
-           ┌─────────────────┐
-           │     Database      │ ← MySQL / PostgreSQL
-           └─────────────────┘
-   
-   🛠 Support Components:
-   - Bloom Filter Service
-   - Distributed Lock Manager (Redis-based)
-   - Async Refresh Scheduler
-   - Metrics & Alert System (Prometheus + Grafana)
-   ~~~
-
-3. 核心模块
-
-   **Module 1️⃣ 多级缓存策略（L1 + L2）**
-
-   | 层级 | 类型                 | TTL          | 作用                   | 应对问题        |
-   | :--- | :------------------- | :----------- | :--------------------- | :-------------- |
-   | L1   | Caffeine（堆内缓存） | 1~2 min      | 减少远程调用，提升吞吐 | 减轻 Redis 压力 |
-   | L2   | Redis Cluster        | 逻辑过期控制 | 共享缓存，分布式一致性 | 防止击穿/雪崩   |
-
-   ```java
-   @Service
-   public class ProductService {
-   
-       private final Cache<String, Product> localCache = 
-   
-           Caffeine.newBuilder()
-   
-                   .expireAfterWrite(90, TimeUnit.SECONDS)
-   
-                   .maximumSize(1000)
-   
-                   .build();
-   
-       @Autowired
-       private StringRedisTemplate redisTemplate;
-   
-       public Product getProduct(Long id) {
-   
-           String key = "product:" + id;
-   
-           // Step 1: Try L1
-   
-           Product cached = localCache.getIfPresent(key);
-   
-           if (cached != null && !isLogicallyExpired(cached)) {
-   
-               return cached; // Fastest path
-   
+       * 本地线程持有的**value 值**是**每个线程加锁时动态生成的唯一标识**，加锁时由当前线程**实时生成**，生成后直接存在**本地线程上下文**中（如`ThreadLocal`），释放锁时从本地取出即可，无需跨进程 / 跨机器传递。
+     
+       * 主流的生成方案
+     
+         * UUID + 线程 ID（最常用，实现简单）
+     
+           示例：
+     
+         ```
+           UUID.randomUUID().toString() + "-" + Thread.currentThread().getId()
+         ```
+     
+         * 雪花算法（适合有分布式 ID 生成组件的场景，性能更高）
+     
+         * 机器 IP + 进程 ID + 线程 ID + 时间戳（兜底方案，确保唯一性）
+     
+       ~~~java
+       // 释放锁时，先比较锁对应的 value 值是否相等，避免锁的误释放
+       if redis.call("get",KEYS[1]) == ARGV[1] then
+           return redis.call("del",KEYS[1])
+       else
+           return 0
+       end
+           
+       
+       // 全局ThreadLocal，存储当前线程持有的分布式锁value
+       private static final ThreadLocal<String> LOCK_VALUE_HOLDER = new ThreadLocal<>();
+       
+       // 加锁时：生成唯一value，存入ThreadLocal，再执行redis加锁
+       public boolean lock(String lockKey, long expireTime) {
+           String uniqueValue = UUID.randomUUID().toString() + "-" + Thread.currentThread().getId();
+           // redis加锁：SET lockKey uniqueValue EX expireTime NX（原子操作）
+           Boolean success = stringRedisTemplate.opsForValue().setIfAbsent(lockKey, uniqueValue, expireTime, TimeUnit.SECONDS);
+           if (Boolean.TRUE.equals(success)) {
+               LOCK_VALUE_HOLDER.set(uniqueValue); // 加锁成功，本地存储value
+               return true;
            }
-   
-           // Step 2: Try Logic-Expired Load from Redis
-   
-           return loadFromRedisWithLogicalExpiration(key, id);
-       }
-   
-       private Product loadFromRedisWithLogicalExpiration(String cacheKey, Long dbId) {
-           String json = redisTemplate.opsForValue().get(cacheKey);
-           if (json == null) {
-               // Cold Miss: Must query DB and rebuild
-               return forceRefreshCache(dbId, cacheKey);
-           }
-   
-           LogicalCacheEntry<Product> entry = parse(json); // 包含data和expireTime字段
-           long now = System.currentTimeMillis();
-   
-           if (entry.getLogicalExpireTime() < now) {
-               // 已逻辑过期 → 触发后台刷新，仍返回旧数据
-               asyncRefreshService.submit(() -> forceRefreshCache(dbId, cacheKey));
-           }
-   
-           return entry.getData(); // 返回旧值，保证可用性
-   
-       }
-   
-   }
-   ```
-
-   ------
-
-   **Module 2️⃣ 布隆过滤器防穿透**
-
-   - 所有查询先过 BloomFilter
-   - 若 BF 返回 false → 直接拒绝，不查缓存也不查DB
-
-   ```java
-   @Autowired
-   private BloomFilter<String> productBloomFilter;
-   
-   public Product getProductSafe(Long id) {
-       String key = "product:" + id;
-   
-       if (!productBloomFilter.mightContain(id.toString())) {
-           return null; // 明确不存在
+           return false;
        }
        
-       return getProduct(id); // 进入缓存链路
-   
-   }
-   ```
-
-   > ✅ 建议：定时任务每日凌晨加载全量ID重建BF
-
-   ------
-
-   **Module 3️⃣ 异步刷新 + 分布式锁防竞争**
-
-   避免多个节点同时刷新同一key：
-
-   ```java
-   public void asyncRefreshProductCache(Long id) {
-   
-       String lockKey = "lock:refresh:product:" + id;
-   
-       boolean acquired = redisTemplate.opsForValue()
-                                      .setIfAbsent(lockKey, "1", Duration.ofSeconds(10));
-   
-       if (acquired) {
-           try {
-               Product freshData = productMapper.selectById(id);
-               LogicalCacheEntry<Product> entry = new LogicalCacheEntry<>(
-                   freshData,
-                   System.currentTimeMillis() + calculateNextExpireTime() // 如 + 5分钟
-               );
-               redisTemplate.opsForValue().set("product:" + id, toJSON(entry), TIMEOUT_FOREVER);
-           } finally {
-               redisTemplate.delete(lockKey);
+       // 释放锁时：从ThreadLocal取出value，执行对比+删除（必须原子操作，用Lua脚本）
+       public void unlock(String lockKey) {
+           String uniqueValue = LOCK_VALUE_HOLDER.get();
+           if (uniqueValue == null) {
+               return; // 未持有锁，直接返回
            }
+           // Lua脚本：确保“获取value-对比-删除”原子性，避免并发误删
+           String luaScript = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+           stringRedisTemplate.execute(new DefaultRedisScript<>(luaScript, Long.class), Collections.singletonList(lockKey), uniqueValue);
+           LOCK_VALUE_HOLDER.remove(); // 释放后清除ThreadLocal，防止内存泄漏
        }
-   
-       // else: 放弃刷新，让别人做即可
-   
-   }
-   ```
+       ~~~
+     
+     * 为了保证锁的释放，通常会给对应的key设置一个过期时间。
+     
+     * 但是因为锁内操作处理时间不易评估，设置过期时间过长，导致操作完成时锁还未释放，设置过期时间过短，锁提前释放，会通过Redission中的看门狗机制来实现锁续期。
 
-   ------
+3. 看门狗机制
 
-   **Module 4️⃣ 错峰过期策略（抗雪崩）**
+   * 未指定锁超时时间，使用 Watch Dog 自动续期机制
+   * 默认情况下，每过 10 秒，看门狗就会执行续期操作，将锁的超时时间设置为 30 秒
 
-   即使采用逻辑过期，也需要避免批量同步刷新。因此：
+4. 可重入分布式锁
 
-   ```java
-   private long calculateNextExpireTime() {
-   
-       long base = 5 * 60 * 1000; // 5分钟基础TTL
-   
-       long randomOffset = ThreadLocalRandom.current().nextLong(60 * 1000); // ±1分钟扰动
-   
-       return base + randomOffset; // 实际有效时间为 5~6 分钟之间
-   
-   }
-   ```
+   * 核心是为每个锁关联一个可重入计数器和一个占有它的线程
+   * 现有方案：Redission内置多种类型的锁比如可重入锁（Reentrant Lock）、自旋锁（Spin Lock）、公平锁（Fair Lock）、多重锁（MultiLock）、 红锁（RedLock）、 读写锁（ReadWriteLock）。
 
-   ------
+5. 集群情况下分布式锁的可靠性
 
-   **Module 5️⃣ 全链路监控指标**
+   * 问题：由于 Redis 集群数据同步到各个节点时是异步的，如果在 Redis 主节点获取到锁后，在没有同步到其他节点时，Redis 主节点宕机了，此时新的 Redis 主节点依然可以获取锁，所以多个应用服务就可以同时获取到锁。
+   * 解决方案：[RedLock](https://redis.io/topics/distlock)
+     * Redlock 实现比较复杂，性能比较差，发生时钟变迁的情况下还存在安全性隐患。
+     * 实际项目中不建议使用 Redlock 算法，成本和收益不成正比，可以考虑基于 Redis 主从复制+哨兵模式实现分布式锁。
 
-   集成 Prometheus 暴露关键指标：
+### 多级缓存
 
-   | 指标                  | 说明                               |
-   | :-------------------- | :--------------------------------- |
-   | `cache_hit_rate{l1}`  | L1 缓存命中率（期望 > 90%）        |
-   | `cache_hit_rate{l2}`  | L2 命中率（期望 > 80%）            |
-   | `cache_null_ratio`    | 空值比例（异常升高说明可能被攻击） |
-   | `db_query_per_second` | 数据库QPS（突增说明缓存失灵）      |
-
-   告警规则示例（Grafana Alert）：
-
-   > ❗ 当 `l2_cache_hit_rate < 50% for 1m` → 立即触发企业微信/Webhook 警报
-
-   ------
-
-   **Module 6️⃣ 熔断降级（兜底机制）**
-
-   使用 Sentinel 实现流量整形与保护：
-
-   ```java
-   @SentinelResource(
-       value = "getProduct",
-       blockHandler = "onBlockFallback",
-       fallback = "onErrorFallback"
-   )
-   public Product getProduct(Long id) { ... }
-   
-   public Product onErrorFallback(Long id, Throwable t) {
-       // 返回默认值或静态缓存副本
-       return DEFAULT_PRODUCT;
-   
-   }
-   ```
-
-#### 代码模板示例
-
-项目结构：
-
-```
-/src
-  /main
-    /java
-      /com/example/cache
-        CacheConfiguration.java          # 配置类
-        BloomFilterManager.java          # 布隆过滤器管理
-        LogicalExpireEntry.java          # 逻辑过期结构体
-        MultiLevelCacheTemplate.java     # 多级缓存访问模板（核心）
-        AsyncRefreshScheduler.java       # 异步刷新任务
-        FallbackControllerAdvice.java    # 全局降级处理
-    /resources
-      application.yml                    # 配置文件示例
-      bootstrap.properties
-```
-
-基本文件清单：
-
-| 文件                           | 功能             |
-| ------------------------------ | ---------------- |
-| `LogicalExpireEntry.java`      | 逻辑过期包装类   |
-| `BloomFilterManager.java`      | 防穿透前置过滤   |
-| `MultiLevelCacheTemplate.java` | 核心缓存访问入口 |
-| `AsyncRefreshScheduler.java`   | 异步安全刷新机制 |
-| `CacheConfiguration.java`      | 自动装配         |
-| `application.yml`              | 推荐配置         |
-| 整套方案文档+说明              | 易于交接和维护   |
-
-✅ 1. `LogicalExpireEntry.java` —— 逻辑过期数据结构
-
-```java
-package com.example.cache;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
-import java.time.LocalDateTime;
-
-/**
- * 支持逻辑过期的缓存实体包装类
- */
-public class LogicalExpireEntry<T> {
-    private T data;
-  
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime expireTime; // 过期时间点
-
-    public LogicalExpireEntry() {}
-
-    public LogicalExpireEntry(T data, long expireMillis) {
-        this.data = data;
-        this.expireTime = LocalDateTime.now().plusMillis(expireMillis);
-    }
-
-    // Getters and Setters
-    public T getData() { return data; }
-    public void setData(T data) { this.data = data; }
-
-    public LocalDateTime getExpireTime() { return expireTime; }
-    public void setExpireTime(LocalDateTime expireTime) { this.expireTime = expireTime; }
-
-    public boolean isExpired() {
-        return LocalDateTime.now().isAfter(expireTime);
-    }
-}
-```
-
----
-
-✅ 2. `BloomFilterManager.java` —— 布隆过滤器管理（使用 Google Guava 示例）
-
-```java
-package com.example.cache;
-
-import com.google.common.hash.BloomFilter;
-import com.google.common.hash.Funnels;
-import org.springframework.stereotype.Component;
-
-import javax.annotation.PostConstruct;
-import java.nio.charset.StandardCharsets;
-
-/**
- * 布隆过滤器统一管理组件
- * 实际生产中推荐使用 RedisBloom 或 RediSearch 模块支持动态BF
- */
-@Component
-public class BloomFilterManager {
-
-    private BloomFilter<String> productBloomFilter;
-
-    @PostConstruct
-    public void init() {
-        // 初始容量10万，误判率0.1%
-        productBloomFilter = BloomFilter.create(
-            Funnels.stringFunnel(StandardCharsets.UTF_8),
-            100_000,
-            0.001
-        );
-
-        // TODO: 从数据库加载所有 productId 并 put 进 BF
-        // mockData();
-    }
-
-    public boolean mightContainProduct(String productId) {
-        return productBloomFilter.mightContain(productId);
-    }
-
-    // 模拟预热
-    private void mockData() {
-        for (int i = 1; i <= 50000; i++) {
-            productBloomFilter.put("P" + i);
-        }
-    }
-}
-```
-
-> 🔔 生产建议：将布隆过滤器托管到 Redis（如 RedisBloom 插件），实现跨节点共享和持久化。
-
----
-
-✅ 3. `MultiLevelCacheTemplate.java` —— 多级缓存访问模板（核心）
-
-```java
-package com.example.cache;
-
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Service;
-
-import javax.annotation.Resource;
-import java.time.Duration;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
-
-@Service
-public class MultiLevelCacheTemplate {
-
-    @Resource
-    private StringRedisTemplate redisTemplate;
-
-    @Resource
-    private ObjectMapper objectMapper;
-
-    @Resource
-    private AsyncRefreshScheduler refreshScheduler;
-
-    @Resource
-    private BloomFilterManager bloomFilterManager;
-
-    private final com.github.benmanes.caffeine.cache.Cache<String, Object> localCache =
-        com.github.benmanes.caffeine.cache.Caffeine.newBuilder()
-            .maximumSize(1000)
-            .expireAfterWrite(Duration.ofSeconds(90))
-            .build();
-
-    /**
-     * 通用多级缓存读取方法（带逻辑过期控制）
-     *
-     * @param cacheKey       缓存键
-     * @param domainId       领域ID（用于DB查询）
-     * @param dataClass      数据类型 Class
-     * @param dbQuery        数据库查询函数
-     * @param ttlMillisBase  基础TTL（ms）
-     * @param <T>            泛型数据类型
-     * @return 查询结果
-     */
-    public <T> T getWithProtection(
-            String cacheKey,
-            String domainId,
-            Class<T> dataClass,
-            Supplier<T> dbQuery,
-            long ttlMillisBase) {
-
-        // Step 1: Bloom Filter Check (防穿透)
-        if (!bloomFilterManager.mightContainProduct(domainId)) {
-            return null;
-        }
-
-        // Step 2: L1 Cache (本地缓存)
-        @SuppressWarnings("unchecked")
-        T local = (T) localCache.getIfPresent(cacheKey);
-        if (local != null) {
-            return local;
-        }
-
-        // Step 3: L2 Redis with Logic Expire
-        try {
-            String json = redisTemplate.opsForValue().get(cacheKey);
-            if (json == null) {
-                // 冷启动：必须查DB重建
-                return forceRefresh(cacheKey, dbQuery, ttlMillisBase, dataClass);
-            }
-
-            LogicalExpireEntry<T> entry = parseEntry(json, dataClass);
-            if (entry.isExpired()) {
-                // 异步刷新后台数据，返回旧值（解决击穿）
-                CompletableFuture.runAsync(() ->
-                    refreshScheduler.scheduleRefresh(cacheKey, domainId, dbQuery, ttlMillisBase, dataClass)
-                );
-            }
-
-            // 更新L1
-            localCache.put(cacheKey, entry.getData());
-            return entry.getData();
-
-        } catch (Exception e) {
-            // 发生异常仍尝试走DB兜底
-            return dbQuery.get();
-        }
-    }
-
-    private <T> T forceRefresh(
-            String cacheKey,
-            Supplier<T> dbQuery,
-            long ttlMillisBase,
-            Class<T> dataClass) {
-
-        T result = dbQuery.get();
-        if (result == null) {
-            // 缓存空对象防穿透
-            redisTemplate.opsForValue().set(cacheKey, "{}", Duration.ofMinutes(1));
-            return null;
-        }
-
-        LogicalExpireEntry<T> entry = new LogicalExpireEntry<>(result, randomizeTTL(ttlMillisBase));
-        try {
-            String json = objectMapper.writeValueAsString(entry);
-            redisTemplate.opsForValue().set(cacheKey, json, Duration.ofHours(24 * 3)); // 永不过期由逻辑控制
-            localCache.put(cacheKey, result);
-        } catch (Exception e) {
-            e.printStackTrace(); // 实际使用SLF4J
-        }
-        return result;
-    }
-
-    private <T> LogicalExpireEntry<T> parseEntry(String json, Class<T> dataClass) throws Exception {
-        var typeRef = new TypeReference<LogicalExpireEntry<Object>>() {};
-        LogicalExpireEntry<Object> raw = objectMapper.readValue(json, typeRef);
-      
-        // 手动转换泛型（Jackson反序列化限制）
-        String dataJson = objectMapper.writeValueAsString(raw.getData());
-        T typedData = objectMapper.readValue(dataJson, dataClass);
-
-        LogicalExpireEntry<T> entry = new LogicalExpireEntry<>();
-        entry.setData(typedData);
-        entry.setExpireTime(raw.getExpireTime());
-        return entry;
-    }
-
-    private long randomizeTTL(long base) {
-        long jitter = (long) (Math.random() * 60_000); // ±1分钟扰动
-        return base + jitter;
-    }
-}
-```
-
----
-
-✅ 4. `AsyncRefreshScheduler.java` —— 异步刷新调度器（防竞争）
-
-```java
-package com.example.cache;
-
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Service;
-
-import javax.annotation.Resource;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
-
-@Service
-public class AsyncRefreshScheduler {
-
-    private static final String LOCK_PREFIX = "lock:refresh:";
-    private static final long LOCK_TIMEOUT_SECONDS = 10;
-
-    @Resource
-    private StringRedisTemplate redisTemplate;
-
-    @Resource
-    private MultiLevelCacheTemplate cacheTemplate;
-
-    public <T> void scheduleRefresh(
-            String cacheKey,
-            String domainId,
-            Supplier<T> dbQuery,
-            long ttlMillisBase,
-            Class<T> dataClass) {
-
-        String lockKey = LOCK_PREFIX + cacheKey;
-        Boolean locked = redisTemplate.opsForValue()
-                .setIfAbsent(lockKey, "1", java.time.Duration.ofSeconds(LOCK_TIMEOUT_SECONDS));
-
-        if (Boolean.TRUE.equals(locked)) {
-            try {
-                // 重新查询数据库并更新缓存
-                T freshData = dbQuery.get();
-                if (freshData != null) {
-                    LogicalExpireEntry<T> entry = new LogicalExpireEntry<>(freshData,
-                            cacheTemplate.randomizeTTL(ttlMillisBase));
-                    try {
-                        String json = new com.fasterxml.jackson.databind.ObjectMapper()
-                                .writeValueAsString(entry);
-                        redisTemplate.opsForValue().set(cacheKey, json, java.time.Duration.ofDays(1));
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-            } finally {
-                redisTemplate.delete(lockKey); // 主动释放锁
-            }
-        }
-        // else: 锁已被其他进程持有，放弃本次刷新
-    }
-}
-```
-
----
-
-✅ 5. `CacheConfiguration.java` —— 自动装配配置
-
-```java
-package com.example.cache;
-
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.core.StringRedisTemplate;
-
-@Configuration
-public class CacheConfiguration {
-
-    @Bean
-    public StringRedisTemplate stringRedisTemplate(RedisConnectionFactory factory) {
-        StringRedisTemplate template = new StringRedisTemplate();
-        template.setConnectionFactory(factory);
-        return template;
-    }
-
-    @Bean
-    public ObjectMapper objectMapper() {
-        return new com.fasterxml.jackson.databind.ObjectMapper();
-    }
-}
-```
-
----
-
-✅ 6. `FallbackControllerAdvice.java` —— 熔断降级处理（集成 Sentinel）
-
-```java
-package com.example.cache;
-
-import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-
-@ControllerAdvice
-public class FallbackControllerAdvice {
-
-    public Product defaultFallback(Long id, Throwable t) {
-        System.out.println("熔断触发，返回默认产品");
-        return Product.defaultProduct(); // 构造一个静态默认值
-    }
-}
-```
-
-> ⚠️ 注意：需引入 Sentinel 依赖并在 `application.yml` 中配置规则
-
----
-
-✅ 7. `application.yml` 示例配置
-
-```yaml
-server:
-  port: 8080
-
-spring:
-  redis:
-    host: localhost
-    port: 6379
-    lettuce:
-      pool:
-        max-active: 20
-        max-idle: 10
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: prometheus,health,info
-  metrics:
-    export:
-      prometheus:
-        enabled: true
-
-# Sentinel config (optional)
-sentinel:
-  transport:
-    dashboard: localhost:8080
-```
-
----
-
-✅ 8. 使用示例：在 Service 中调用
-
-```java
-@Service
-public class ProductService {
-
-    @Resource
-    private MultiLevelCacheTemplate cacheTemplate;
-
-    @Resource
-    private ProductMapper productMapper;
-
-    public Product getById(String productId) {
-        String cacheKey = "product:" + productId;
-
-        return cacheTemplate.getWithProtection(
-            cacheKey,
-            productId,
-            Product.class,
-            () -> productMapper.selectById(productId), // DB查询
-            5 * 60 * 1000  // 基础TTL：5分钟
-        );
-    }
-}
-```
-
----
-
-✅ 9. Maven 依赖片段（pom.xml）
-
-```xml
-<dependencies>
-    <!-- Spring Boot -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-data-redis</artifactId>
-    </dependency>
-
-    <!-- Caffeine -->
-    <dependency>
-        <groupId>com.github.ben-manes.caffeine</groupId>
-        <artifactId>caffeine</artifactId>
-    </dependency>
-
-    <!-- Jackson -->
-    <dependency>
-        <groupId>com.fasterxml.jackson.core</groupId>
-        <artifactId>jackson-databind</artifactId>
-    </dependency>
-
-    <!-- Guava (for BloomFilter) -->
-    <dependency>
-        <groupId>com.google.guava</groupId>
-        <artifactId>guava</artifactId>
-        <version>32.1.2-jre</version>
-    </dependency>
-
-    <!-- Sentinel (Optional) -->
-    <dependency>
-        <groupId>com.alibaba.csp</groupId>
-        <artifactId>sentinel-core</artifactId>
-        <version>1.8.7</version>
-    </dependency>
-    <dependency>
-        <groupId>com.alibaba.csp</groupId>
-        <artifactId>sentinel-spring-webmvc-adapter</artifactId>
-        <version>1.8.7</version>
-    </dependency>
-
-    <!-- Prometheus Metrics -->
-    <dependency>
-        <groupId>io.micrometer</groupId>
-        <artifactId>micrometer-registry-prometheus</artifactId>
-    </dependency>
-</dependencies>
-```
+具体见：[多级缓存](./系统架构设计.md#多级缓存案例)
 
 ## 原理&问题分析
+
+### 底层数据结构
+
+#### SDS
+
+Redis 的 String 类型的底层实现并不是 C 语言中的字符串（即以空字符 `\0` 结尾的字符数组），而是自己编写了 [SDS](https://github.com/antirez/sds)（Simple Dynamic String，简单动态字符串）来作为底层实现。Redis7.0 SDS源码：https://github.com/redis/redis/blob/7.0/src/sds.h
+
+#### 字典
+
+#### 跳跃表
+
+参考：[Redis为什么用跳表实现有序集合 | JavaGuide](https://javaguide.cn/database/redis/redis-skiplist.html)
+
+### 为什么快
+
+参考：https://twitter.com/alexxubyte/status/1498703822528544770
+
+![why-redis-so-fast](https://oss.javaguide.cn/github/javaguide/database/redis/why-redis-so-fast.png)
 
 ### 单线程 vs 多线程
 
@@ -1993,7 +1530,7 @@ public class ProductService {
    * 单线程问题（为什么使用多线程）
      * 大key删除问题（解决方案：惰性删除，将某些高耗时操作交给子线程处理，极大地减少主线程的阻塞问题）
 2. 相关配置
-   * Redis6.0及以后，多线程机制默认时关闭的
+   * Redis6.0及以后，多线程机制默认是关闭的
 
 ### bigkey问题
 
@@ -2101,102 +1638,9 @@ public class ProductService {
 
       它会提供 Redis 性能的实时监控数据，包括内存占用。
 
-### 缓存命中性问题
-
-缓存命中性问题的本质是**数据未被缓存有效保护，导致大量请求直接打到数据库，引发系统性能下降甚至雪崩崩溃。**这三类问题往往不会单独出现。实际项目中应做到：
-
-1. **预防为主**：设计阶段就考虑缓存策略（TTL 设置、是否为空处理）
-2. **监控告警**：监控缓存命中率、DB QPS、Redis load
-3. **容灾演练**：模拟缓存宕机测试系统健壮性
-4. **代码规范**：统一封装缓存访问模板，内置防穿透/击穿逻辑
-
-| 问题     | 场景特征         | 影响范围    | 关键特征        | 核心应对策略                       |
-| -------- | ---------------- | ----------- | --------------- | ---------------------------------- |
-| 缓存穿透 | 查询不存在的数据 | 局部 → 全局 | 请求绕过缓存    | 布隆过滤器 + 缓存空值 + 参数校验   |
-| 缓存击穿 | 单个热点key过期  | 局部热点    | 并发穿透单个key | 互斥锁 / 逻辑过期                  |
-| 缓存雪崩 | 大量key同时失效  | 全局        | 整体缓存失效    | 错峰TTL + 多级缓存 + 高可用 + 熔断 |
-
-#### 缓存击穿
-
-1. **缓存击穿（Cache Breakdown）**：某个热点 key（如首页配置、热门商品）在**过期瞬间**，大量并发请求同时发现缓存失效，全部涌入数据库，造成瞬时高负载。
-
-2. 原因
-
-   * 热点数据缓存设置了**固定过期时间**
-   * 失效瞬间无任何保护机制
-   * 并发读请求集中爆发
-
-3. 解决方案
-
-   * 永不过期（慎用）：热点数据设置为永不过期，通过后台定时任务主动刷新缓存。适用于极少变动的核心配置。
-   * 互斥锁：第一个发现缓存失效的线程去查 DB 并重建缓存，其他线程等待。可用 Redis 的 `SET NX` 实现分布式锁。
-   * 逻辑过期：缓存中不设物理 TTL，而是存储一个“逻辑过期时间”。读取时判断是否过期，若过期则异步更新缓存，当前仍返回旧值。实现“无感刷新”。
-
-4. 逻辑过期
-
-   | 类型       | 描述                                                         | 问题                                               |
-   | ---------- | ------------------------------------------------------------ | -------------------------------------------------- |
-   | 💣 物理过期 | 使用 Redis 的 TTL 机制，在键到期时由 Redis 主动删除          | 高并发下热点 key 到期 → 全部请求穿透到 DB（击穿）  |
-   | ✅ 逻辑过期 | 不依赖 Redis TTL，而是把“过期时间”作为数据的一部分写入缓存中，由应用层判断是否失效 | 即使数据“旧了”，也不立即丢弃；可异步刷新，避免击穿 |
-
-   * 核心思想：缓存不直接删，*当发现缓存已“过期”，不阻塞用户请求，而是启动一个***后台线程去更新**，当前请求仍使用旧值。
-
-   * 示例：
-
-     ~~~json
-     {
-       "data": {
-         "id": 1001,
-         "name": "iPhone 15 Pro",
-         "price": 8999,
-         "stock": 987
-       },
-       "logicalExpireTime": 1717123456000  // 时间戳：2024-06-01 10:17:36
-     }
-     
-     1. 用户请求商品 ID = 1001
-     2. 从 Redis 获取数据
-     3. 解析出 logicalExpireTime
-     4. 当前时间 > logicalExpireTime ?
-          是 → 触发异步刷新（不影响响应）
-          否 → 直接返回 data 给用户
-     5. 返回商品信息（即使是稍旧的版本）
-     ~~~
-
-   * 注意事项：
-
-     * 数据有短暂不一致风险（最终一致性），适用于对实时性要求不高的场景
-     * 必须配合互斥标志或分布式锁防止多个实例重复刷新
-     * 推荐用于：首页 Banner、配置项、热门商品等**高读低改**场景
-
-#### 缓存雪崩
-
-1. **缓存雪崩（Cache Avalanche）**：大量缓存 key **在同一时间集体失效**，导致整个系统的请求几乎全部落到数据库上，犹如“雪崩”般压垮系统。
-2. 原因
-   * 缓存 key 设置了**相同过期时间**
-   * 缓存实例宕机或网络中断（缓存层整体不可用）
-   * 运维误操作导致批量删除
-3. 解决方案
-   * 错峰过期：在原始过期时间基础上增加随机值，例如 TTL = 30min + random(0~30min)，避免集中失效。
-   * 多级缓存：引入本地缓存（如 Caffeine）作为 L1，Redis 为 L2，即使 Redis 失效，本地仍有缓存兜底。
-   * 服务熔断与降级：使用 Hystrix、Sentinel 等组件，在数据库压力过大时拒绝部分非核心请求，防止雪崩传导。
-   * 预热机制：系统启动或高峰期前主动加载热点数据进缓存，避免冷启动冲击。
-   * 高可用架构：使用 Redis Cluster、主从复制、哨兵机制保障缓存服务高可用。
-
-#### 缓存穿透
-
-1. **缓存穿透（Cache Penetration）**： 指当针对某个特定的 key，无论是缓存还是后端存储中都不存在，恶意请求可以绕过缓存直接访问后端存储，导致大量请求直接落到数据库或其他存储系统上，引起数据库压力过大甚至宕机。
-2. **缓存穿透攻击**： 缓存穿透攻击是一种利用缓存穿透漏洞进行的恶意攻击。攻击者会故意发送一些缓存中肯定不存在的数据请求，以绕过缓存系统直接查询数据库，从而消耗系统资源或者获取敏感信息。这种攻击可能导致系统负载过高、数据库压力增大甚至拖垮整个系统。
-3. 造成原因：缓存穿透通常是由恶意请求或者程序错误引起的。
-4. 解决方法：
-   * 缓存空对象：通常是对于不存在的 key 值也进行缓存
-   * 布隆过滤器：使用**布隆过滤器**等数据结构来过滤非法请求
-   * 限流与参数校验：对请求参数进行校验与限流
-
 ### 性能问题分析
 
 Redis性能主要存在三个方面：CPU、内存、网络
 
-Redis常见数据类型的底层结构
 Redis通信模型
 Redis的内存策略

@@ -800,7 +800,7 @@ html使用<!---->表示注释
 
 * https://blog.csdn.net/Augenstern_QXL/article/details/119249534
 
-## JavaScript概述
+## 简介
 
 1. JavaScript
    
@@ -875,11 +875,11 @@ ECMAScript中一切变量区分大小写
 
 1. 输出
 
-   > 1.使用window.alert()弹出警告框
-   > 2.使用document.write()方法将内容写到HTML文档中
-   > 3.使用innerHTML写入到HTML元素
-   > 4.使用console.log()写入到浏览器控制台
-   > 注意：在 HTML 文档完全加载后使用 document.write() 将删除所有已有的 HTML ：
+   * 使用window.alert()弹出警告框
+   * 使用document.write()方法将内容写到HTML文档中
+   * 使用innerHTML写入到HTML元素
+   * 使用console.log()写入到浏览器控制台
+   * 注意：在 HTML 文档完全加载后使用 document.write() 将删除所有已有的 HTML ：
 
 2. 输出
 
@@ -1035,6 +1035,44 @@ function doSomething(){
   | <<     | 零填充左位移 | 5 << 1  | 0101 << 1    | 1010 | 10     |
   | >>     | 有符号右位移 | 5 >> 1  | 0101 >> 1    | 0010 | 2      |
   | >>>    | 零填充右位移 | 5 >>> 1 | 0101 >>> 1   | 0010 | 2      |
+  
++ 展开运算符
+
+  ~~~javascript
+  // 把对象里所有键值对，平铺复制到新对象里
+  const item = {
+    json: { name: "小明", age: 20 }
+  };
+  
+  // 展开 + 加新字段
+  const newItem = {
+    ...item.json,
+    address: "北京"
+  };
+  
+  // 结果
+  { name:"小明", age:20, address:"北京" }
+  ~~~
+
++ 可选链
+
+  ~~~javascript
+  // 如果前面的对象不存在，不报错，直接返回 undefined
+  // 安全访问属性，等同于 Java 多层非空判断，防空指针
+  // JS 里叫 Cannot read property 'xxx' of undefined）
+  
+  // 正常情况
+  const user = { address: { city: "上海" } };
+  user?.address?.city; // "上海"
+  
+  // 没有 address
+  const user = { name: "小红" };
+  user?.address?.city; // undefined（不报错！）
+  
+  // 没有 user
+  const user = null;
+  user?.address?.city; // undefined（不报错！）
+  ~~~
 
 ### 表达式和语句
 
@@ -1056,13 +1094,21 @@ function doSomething(){
      > 找到跟小括号里数据全等的case值，并执行里面对应的代码。若没有全等===的则执行default里的代码
    
    * 三元运算符
+   
 3. 循环结构
    * do-while
    * while
    * for
      * for-in：常用语循环对象的属性
+   
+   ~~~js
+   for (let item of items) { }
+   ~~~
+   
 4. label语句
+
 5. break和continue语句
+
 6. with语句
 
 ### 数据类型
@@ -1230,28 +1276,40 @@ const x = (x, y) => x * y;
 箭头函数没有自己的 this。它们不适合定义对象方法。
 箭头函数未被提升。它们必须在使用前进行定义。
 使用 const 比使用 var 更安全，因为函数表达式始终是常量值。
+
+// 立即执行
+(()=>{ /*代码*/ })()
 ~~~
+
+#### 闭包
+
+可以简单理解为函数套函数能读外层变量
 
 ### 对象
 
-> ECMAScript中，引用类型时一种数据结构，用于将数据和功能组织在一起。引用类型有时也被称为对象定义，因为他们描述的是一类对象所具有的属性和方法。
->
-> 对象是某个特定引用类型的实例，新对象使用new操作符后跟一个构造函数来创建。构造函数本身是一个函数，只是该函数出于创建新对象的目的而定义。
+ECMAScript中，引用类型是一种数据结构，用于将数据和功能组织在一起。引用类型有时也被称为对象定义，因为他们描述的是一类对象所具有的属性和方法。
+
+对象是某个特定引用类型的实例，新对象使用new操作符后跟一个构造函数来创建。构造函数本身是一个函数，只是该函数出于创建新对象的目的而定义。
 
 #### 自定义对象
 
 1. 对象创建方式
 
-```javascript
-//使用对象字面量
-var 对象名={属性1:属性值1,属性2:属性值2}
-//使用new关键字
-var 对象名=new Object();
-```
+   ~~~javascript
+   //使用对象字面量
+   var 对象名={属性1:属性值1,属性2:属性值2}
+   //使用new关键字
+   var 对象名=new Object();
+   const user = { name:"n8n", age:3 };
+   
+   
+   user.name; // 点调用
+   user["name"]; // 键调用
+   ~~~
 
 2. for ....in循环
 
-   ```
+   ```javascript
    var person = {fname:"Bill", lname:"Gates", age:62}; 
    
    for (x in person) {
@@ -1266,18 +1324,25 @@ var 对象名=new Object();
    delete person.age;   // 或 delete person["age"];
    ```
 
+#### 内置对象
+
+1. **JSON**：`JSON.parse()` / `JSON.stringify()`（n8n 请求 / 响应必用）
+2. **String**：`split/includes/indexOf/replace`
+3. **Math**：`Math.round/Math.random`
+4. **Date**：`new Date()` 时间处理
+
 #### this关键字
 
 #### Object
 
-> Object类型所具有的任何属性和方法都存在于更具体的对象中。Object的每个实例都具有下列属性和方法：
->
-> * Constructor：保存着用于创建当前对象的函数
-> * hasOwnProperty(propertyName)：用于检查给定的属性在当前对象实例中是否存在（不是实例的原型中）
-> * _sPrototypeOf(object)：用于检查传入对象是否是另一个对象的原型
-> * propertyIsEnumberable(propertyName)：用于检查给定的属性是否能够使用for~in语句来枚举
-> * toLocalString()：返回对象的字符串表示
-> * valueOf()：返回对象字符串、数值或布尔值表示
+Object类型所具有的任何属性和方法都存在于更具体的对象中。Object的每个实例都具有下列属性和方法：
+
+* Constructor：保存着用于创建当前对象的函数
+* hasOwnProperty(propertyName)：用于检查给定的属性在当前对象实例中是否存在（不是实例的原型中）
+* _sPrototypeOf(object)：用于检查传入对象是否是另一个对象的原型
+* propertyIsEnumberable(propertyName)：用于检查给定的属性是否能够使用for~in语句来枚举
+* toLocalString()：返回对象的字符串表示
+* valueOf()：返回对象字符串、数值或布尔值表示
 
 * 实例化方式
 
@@ -1292,7 +1357,7 @@ var 对象名=new Object();
   }
   ~~~
 
-#### 字符串
+### 字符串
 
 ~~~ javascript
 //常用属性和方法
@@ -1313,7 +1378,7 @@ var 对象名=new Object();
 15.split() 将字符串转换为数组：
 ~~~
 
-##### 常用转义字符
+#### 常用转义字符
 
 | 代码 | 结果       |
 | :--- | :--------- |
@@ -1346,22 +1411,29 @@ let arr=new Array(1,2);//数组元素是1,2
 
 3. JS数组的常用属性/方法
 
-   > * length 数组长度
-   > * toString()将所有数组元素以逗号分隔装换为字符串
-   > * join() 将所有数组元素以指定分隔符进行连接
-   > * pop() 删除并返回数组的最后一个元素
-   > * push() 向数组的末尾添加一个或更多元素，并返回新长度
-   > * shift()删除首个数组元素，并把所有其他元素“位移”到更低的索引
-   > * unshift()在开头向数组添加新元素，并“反向位移”旧元素
-   > * delete
-   > * splice()
-   > * concat()通过合并（连接）现有数组来创建一个新数组：
-   > * slice()用数组的某个片段切出新数组。
-   > * 排序
-   >   * sort()
-   > * reverse() 颠倒数组中元素的顺序
-   > * 查找最值
-   > * 
+   * length 数组长度
+   * toString()将所有数组元素以逗号分隔装换为字符串
+   * join() 将所有数组元素以指定分隔符进行连接
+   * pop() 删除并返回数组的最后一个元素
+   * push() 向数组的末尾添加一个或更多元素，并返回新长度
+   * shift()删除首个数组元素，并把所有其他元素“位移”到更低的索引
+   * unshift()在开头向数组添加新元素，并“反向位移”旧元素
+   * delete
+   * splice()
+   * concat()通过合并（连接）现有数组来创建一个新数组：
+   * slice()用数组的某个片段切出新数组。
+   * sort()
+   * reverse() 颠倒数组中元素的顺序
+   * 查找最值
+
+   ~~~js
+   const arr = [1,2,3];
+   arr.push(4);     // 末尾添加
+   arr.map(x=>x*2); // 映射（最常用）
+   arr.filter(x=>x>1); // 过滤
+   arr.find(x=>x===2); // 找第一个
+   arr.forEach(console.log); // 遍历
+   ~~~
 
 ### 正则对象
 
@@ -1468,6 +1540,25 @@ HTML 事件是发生在 HTML 元素上的“事情”。
 }
 </script>
 ```
+
+### 请求
+
+### 异步
+
+~~~javascript
+// 标准写法
+// 发 HTTP 请求 + 等待结果 + 解析 JSON
+async function getApiData() {
+  // 发送请求 → 等待响应（不阻塞流程）
+  let response = await fetch("https://api.example.com/data");
+  
+  // 把响应转成JS对象（和Java的Map/Bean一样）
+  let jsonData = await response.json();
+  
+  return jsonData;
+}
+
+~~~
 
 ## 面向对象程序设计
 
@@ -3007,7 +3098,7 @@ bootstrap是基于HTML、CSS、javaScript的前端框架。
    * 安装webpack相关包
 
      ~~~ 
-  npm install webpack@5.42.1 webpack-cli@4.7.2 -D
+    npm install webpack@5.42.1 webpack-cli@4.7.2 -D
      ~~~
 * 配置webpack
   

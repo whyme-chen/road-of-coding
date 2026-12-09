@@ -110,6 +110,69 @@ JavaEE（Java Platform, Enterprise Edition）：**Java EE** 是 Java 平台的�
    | **功能**               | 包含标准OpenJDK功能外，可能有商业功能（如JFR、Mission Control） | 包含标准Java SE功能，通常不包含Oracle JDK的商业特性   |
    | **更新频率和安全补丁** | 提供商业支持客户定期的安全和功能更新                         | 开源社区提供安全补丁和更新，由Linux发行版提供打包发布 |
    | **使用场景**           | 适合需要商业支持和附加功能的企业客户或特定功能需求的开发者   | 大多数开发者和组织，注重免费和开源性质的使用场景      |
+   
+6. 类路径
+
+   * 类路径（Classpath）是 Java 运行时环境（JRE）用来查找类文件（.class）、资源文件（如.properties）和第三方库（.jar）的搜索路径
+
+   * 可以使用`java -cp`命令指定
+
+     ~~~shell
+     # Windows 用分号 ; 分隔路径
+     java -cp "lib\my.jar;./classes" com.example.Main
+     
+     # inux/Mac 用冒号 : 分隔路径
+     java -cp "lib\my.jar;./classes" com.example.Main
+     
+     # 同时指定目录和 jar 文件
+     java -cp "bin:lib/*:config" com.example.App
+     
+     1. 通配符 *：
+     lib/* 会加载 lib 目录下所有 .jar 文件（不包括子目录）。不能写成 lib/*.jar（Java 不支持这种语法）。
+     2. 路径顺序：
+      JVM 按 -cp 中的路径顺序查找类，先找到的类优先加载。
+     3. 空格或特殊字符：
+      如果路径包含空格或特殊字符（如 Program Files），需要用引号包裹
+     ~~~
+
+7. 命令行超长处理
+
+   当 Java 项目依赖很多 JAR 时，运行命令可能会非常长，例如：
+
+   ```
+   java -cp a.jar;b.jar;c.jar;...;z.jar com.example.Main
+   ```
+
+   Windows 的命令行长度有限制（8191 字符），Linux 虽然限制更高，但依然可能超长。
+
+   | 模式               | 原理                                | 优点                 | 缺点            | 适用场景               |
+   | ------------------ | ----------------------------------- | -------------------- | --------------- | ---------------------- |
+   | **none**           | 直接展开 classpath                  | 简单透明             | 命令行可能超长  | 小项目                 |
+   | **JAR manifest**   | 用临时 JAR 的 manifest 存 classpath | JVM 原生支持，兼容好 | manifest 有限制 | 中大型项目（默认推荐） |
+   | **classpath file** | 用文件存 classpath + wrapper 启动   | 最稳定，不怕超长     | 依赖 wrapper    | 超大型项目、Windows    |
+
+   **Manifest（清单文件）** 是 JAR 包里的一个特殊文件，路径固定为：
+
+   ```
+   META-INF/MANIFEST.MF
+   ```
+
+   它是一个 **键值对配置文件**，用于告诉 JVM 或构建工具一些元信息，例如：
+
+   - `Main-Class`：程序入口类
+   - `Class-Path`：运行时依赖的其他 JAR
+   - `Version`：版本信息
+   - `Created-By`：构建工具信息
+
+   一个典型的 manifest 文件可能是：
+
+   ```
+   Manifest-Version: 1.0
+   Main-Class: com.example.Main
+   Class-Path: lib/a.jar lib/b.jar lib/c.jar
+   ```
+
+
 
 # 基础语法 
 
@@ -1113,7 +1176,7 @@ java中一共定义由四种访问控制权限分别为：public、default（不
      * “-v”：得到一个详细输出
      * “-f”：设置生成的jar文件名称，本处定义为chen.jar
 
-3. jar包的使用：每一个jar包都是一个独立的程序路径，若要在java程序中使用此路径，则需要通过CLASSPATHj进行配置“SET CLASSPATH=.;C:\Users\hp\Desktop\排序测试\chen.jar”
+3. jar包的使用：每一个jar包都是一个独立的程序路径，若要在java程序中使用此路径，则需要通过CLASSPATH进行配置“SET CLASSPATH=.;C:\Users\hp\Desktop\排序测试\chen.jar”
 
 参考文档：https://docs.oracle.com/en/java/javase/16/docs/specs/jar/jar.html
 
@@ -2607,6 +2670,35 @@ public class PropertiesDemo {
 
 UNIX 系统下， IO 模型一共有 5 种：**同步阻塞 I/O**、**同步非阻塞 I/O**、**I/O 多路复用**、**信号驱动 I/O** 和**异步 I/O**。
 
+### IO 多路复用模型
+
+1. 简介
+
+   * 属于操作系统网络 IO 模型+高性能中间件底层原理知识，是 Redis/Nginx/Netty 等高性能框架的核心底层支撑‘，核心解决单线程 / 单进程高效处理大量网络连接的问题。
+   * 传统**阻塞 IO（BIO）** 处理网络连接时，**一个连接对应一个线程**，高并发下（如 10w 个连接）会创建大量线程，导致**线程上下文切换开销暴增、内存耗尽**，系统性能急剧下降。
+   * **通过操作系统提供的底层接口（select/poll/epoll），让一个进程可以同时监控多个文件描述符（FD，网络连接对应一个 FD），当某个 FD 发生 IO 事件时，系统通知进程对该 FD 进行读写操作，实现单进程高效处理多连接**。（文件描述符 FD 是操作系统对文件 / 网络连接等资源的唯一标识）
+
+2. 实现
+
+   IO 多路复用的底层实现由操作系统提供，主流有**select、poll、epoll**三种，epoll 是目前最优方案（Linux 2.6 + 支持），Redis/Nginx 均采用 epoll。
+
+   | 特性                  | select                  | poll                  | epoll（推荐）                          |
+   | --------------------- | ----------------------- | --------------------- | -------------------------------------- |
+   | **FD 存储结构**       | 数组（固定 1024 个）    | 链表（无数量限制）    | 红黑树 + 事件链表                      |
+   | **FD 遍历方式**       | 轮询（全量遍历）        | 轮询（全量遍历）      | 事件驱动（只处理就绪 FD）              |
+   | **触发方式**          | 水平触发（LT）          | 水平触发（LT）        | 水平触发（LT）+ 边缘触发（ET，更高效） |
+   | **内核 / 用户态拷贝** | 每次调用都拷贝          | 每次调用都拷贝        | 仅初始化拷贝一次                       |
+   | **性能**              | 连接越多越慢（O (n)）   | 连接越多越慢（O (n)） | 连接数不影响性能（O (1)）              |
+   | **最大连接数**        | 受系统限制（默认 1024） | 无硬限制（受内存）    | 无硬限制（受内存）                     |
+
+   执行流程（以 epoll 为例）
+
+   * 创建 epoll 实例：进程调用epoll_create，内核创建一个 epoll 对象（包含红黑树 + 就绪事件链表），用于管理待监控的 FD；
+   * 注册 FD 事件：进程调用epoll_ctl，将需要监控的 FD（如 Redis 的客户端连接）和关注的事件（可读 / 可写）注册到 epoll 对象的红黑树中；
+   * 阻塞等待事件：进程调用epoll_wait，内核阻塞该进程，直到红黑树中有 FD 发生就绪事件；
+   * 处理就绪事件：内核将就绪的 FD 从红黑树移到就绪事件链表，并唤醒进程，进程只需遍历就绪链表，对就绪 FD 进行读写操作；
+   * 重复循环：处理完事件后，进程再次调用epoll_wait，继续阻塞等待下一批就绪事件。
+
 ### Java BIO
 
 ### Java NIO
@@ -3479,9 +3571,82 @@ public class Test04 {
 
 1. 为什么需要代理：实现无侵入式的给对象增强功能
 
-2. 代码实现
+2. 作用
    
-   ![image-20230216231907501](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162319458.png)
+   * 功能增强：常用于日志记录、性能监控、事务管理、权限校验、缓存处理、异常处理
+   * 方法拦截
+   * 延迟加载
+   * 远程调用封装：将本地方法调用转换为网络请求（如 Dubbo、Feign 的底层实现）。
+   
+3. 实现
+
+   * JDK（基于接口）
+
+     * 要求目标类必须实现至少一个接口
+     * 通过 `java.lang.reflect.Proxy` 创建代理
+     * 代理逻辑写在 `InvocationHandler` 中
+     * 优点是jdk内置，无需引入依赖，缺点是只能代理接口，不能代理类。
+
+     ~~~java
+     // 1. 定义接口
+     public interface UserService {
+         void save(String name);
+     }
+     
+     // 2. 实现类
+     public class UserServiceImpl implements UserService {
+         public void save(String name) {
+             System.out.println("保存用户: " + name);
+         }
+     }
+     
+     // 3. 创建代理
+     UserService target = new UserServiceImpl();
+     UserService proxy = (UserService) Proxy.newProxyInstance(
+         target.getClass().getClassLoader(),
+         target.getClass().getInterfaces(),
+         (proxyObj, method, args) -> {
+             // 前置增强
+             long start = System.currentTimeMillis();
+             
+             // 执行原方法
+             Object result = method.invoke(target, args);
+             
+             // 后置增强
+             System.out.println("耗时: " + (System.currentTimeMillis() - start) + "ms");
+             return result;
+         }
+     );
+     
+     proxy.save("Alice"); // 自动打印耗时
+     ~~~
+
+     ![image-20230216231907501](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202302162319458.png)
+
+   * CGLIB（基于继承）
+
+     * 通过继承目标类生成子类作为代理
+     * 不要求实现接口，可代理普通类
+     * 需要引入 CGLIB 库（Spring 已内置）
+     * 优点是可以代理无接口的类，缺点是不能代理final类或方法且性能略低于JDK代理
+
+     ~~~java
+     Enhancer enhancer = new Enhancer();
+     enhancer.setSuperclass(UserService.class); // 注意：这里是类，不是接口
+     enhancer.setCallback((MethodInterceptor) (obj, method, args, proxy) -> {
+         System.out.println("【CGLIB】方法开始: " + method.getName());
+         Object result = proxy.invokeSuper(obj, args); // 调用父类方法
+         System.out.println("【CGLIB】方法结束");
+         return result;
+     });
+     UserService proxy = (UserService) enhancer.create();
+     ~~~
+
+4. 典型应用场景
+
+   * Spring事务管理
+   * MyBatis Mapper接口
+   * RPC框架：代理对象将方法调用序列化并发送到远程服务。
 
 ### 代理模式
 
@@ -3815,7 +3980,39 @@ public class TcpServer {
 
 ## WebSocket
 
-# java Web概述
+# Java Web
+
+1. web：一种基于 HTTP 协议的客户端-服务器通信方式。
+
+   * 协议层：HTTP / TCP / IP
+     - 浏览器或客户端通过 HTTP 请求服务器
+     - 服务器返回 HTTP 响应
+     - 这是所有 Web 技术的共同基础
+   *  运行时层：服务器模型，不同语言、不同框架的差异，主要来自“服务器如何处理请求”
+     * 阻塞式（线程独立处理每个请求）
+     * 非阻塞式（事件驱动）
+   * 框架层：开发者使用的 API
+
+   协议层解决“怎么通信”，运行时层解决“怎么执行”，框架层解决“怎么开发”。
+
+2. Java语言的web技术栈
+
+   * Spring 是 Java Web 的主流，但绝不是唯一选择。
+   * 按模型
+     * 基于Servlet的传统阻塞式子、技术栈（最广泛）
+       * Spring MVC
+       * Jakart EE
+     * 非阻塞 / 响应式技术栈（现代高并发）
+       * Spring WebFlux
+       * Vet.x
+       * Netty
+     * 微服务/云原生方向
+       * Spring Boot + Cloud
+       * Quarkus
+       * Micronaut
+     * 轻量级框架
+       * Javalin
+       * [Spark Java]([Spark Framework: An expressive web framework for Kotlin and Java](https://sparkjava.com/))
 
 1. 相关技术栈
    * 数据库相关

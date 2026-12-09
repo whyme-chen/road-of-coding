@@ -303,6 +303,7 @@ $f_y'(x_0,y_0)$：表示曲面被平面 $x=x_0$ 所截得的曲线，在点 $(x_
 ## 认知树立
 
 1. AI并不会抢走你的饭碗，时代只会淘汰不会使用AI的人。
+2. 我们应该提升自己的系统设计与架构能力以应对AI时代的冲击，针对特定业务场景的权衡（Trade-off）、对高可用高并发系统的宏观把控、对线上复杂故障的敏锐嗅觉是AI在短时间内无法替代的。
 
 # 自然语言处理（NLP）
 
@@ -334,40 +335,7 @@ Github：https://github.com/huggingface/transformers
 
 # 深度学习（DL）
 
-参考：
-
-* [A friendly introduction to Recurrent Neural Networks](https://www.youtube.com/watch?v=UNmqTiOnRfg)
-
-## 概述
-
-1. 行业应用
-   * 视觉：人脸识别技术
-   * 语音：语音识别、舆情分析
-
-## 框架
-
-### PyTorch
-
-官网：http://pytorch.org/
-
-PyTorch由 Facebook开发，以其直观 的API和动态计算图而受到研究人员的青睐。它支持 GPU加速，适用于快速原型开发。
-PyTorch以其易用性和灵活性而著称，特别适合于研究和开发，当需要频繁更改模型时尤其有用。
-
-### Tensorflow
-
-官网：http://tensorflow.org/
-
-1. 简介：TensorFlow由Google开发，以其强大的扩展性和生产环境的支持而广泛应用于工业界。
-   * TensorFlow不仅支持深度学习，还支持广泛的机器学习算法。
-   * TensorFlow适用需要高效的模型服务和分布式训练的生产环境大规模部署。
-
-## 应用
-
-### 图像识别
-
-### 自然语言处理（NLP）
-
-### 推荐系统
+> 具体见：[深度学习](./深度学习.md)
 
 # 大模型
 

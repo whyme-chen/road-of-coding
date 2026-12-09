@@ -3,6 +3,7 @@
 ## Linux简介
 
 1. 不同应用领域的主流操作系统
+
    * 桌面操作系统
    * 服务器操作系统
      * UNIX
@@ -13,8 +14,18 @@
      * IOS
    * 嵌入式操作系统
      * Linux
-   
-2. 发展历史
+
+   > 端设备：树莓派 （Raspberry Pi） 与香蕉派 （Banana Pi）
+
+2. Linux
+
+   * 操作系统
+   * 向下控制和管理硬件资源（内核），向上提供系统调用
+   * 相关规范：
+     * [FHS: http://www.pathname.com/fhs/](http://www.pathname.com/fhs/)
+     * [LSB: http://www.linuxbase.org/](http://www.linuxbase.org/)
+
+3. 发展历史
 
    Unix 操作系统是由贝尔实验室于1969年开发的一个操作系统，最初由汇编语言实现，在1973年的时候用 C 语言重写，更加方便移植到不同的平台上去。
 
@@ -22,15 +33,15 @@
 
    由于贝尔实验室授权撤回，阿姆斯特丹自由大学的“Andy”教授为了教学，在完全不使用 Unix 的代码的情况下开发出了 Minix。
 
-   Linux 则是由 Linus Torvalds 在1991年于赫尔辛基大学上学时，出于对操作系统的好奇，而开发的。起初他在他新购买的计算机上安装 Minix,但是后来他逐渐为自己的计算机写了很多驱动程序，也认识到 Minix 作为一个教学用的操作系统有许多不足，然后逐步形成了 Linux 操作系统。
+   Linux 则是由 **Linus Torvalds** 在1991年于赫尔辛基大学上学时，出于对操作系统的好奇，而开发的。起初他在他新购买的计算机上安装 Minix,但是后来他逐渐为自己的计算机写了很多驱动程序，也认识到 Minix 作为一个教学用的操作系统有许多不足，然后逐步形成了 Linux 操作系统。
 
-3. Linux版本
+4. Linux版本
 
    * 内核版
      * 由Linus Torvalds及其团队开发、维护
      * 免费、 开源
      * 负责控制硬件
-   * 发行版
+   * 发行版（套件）
      * 基于Linux内核版进行扩展
      * 由各个Linux厂商开发、维护
      * 有收费版本和免费版本
@@ -42,7 +53,7 @@
        * Fedora: 功能完备、快速更新、免费
        * 红旗Linux: 北京中科红旗软件技术有限公司开发
 
-4. Linux&GNU&GPL
+5. Linux&GNU&GPL
 
    * **GNU**：GNU是一个递归缩写，代表“GNU's Not Unix”。它是一个由Richard Stallman发起的自由软件运动的项目，旨在创建一个完全自由的操作系统，其设计类似于Unix操作系统，但不是Unix的衍生物。GNU项目开始于1983年，并且开发了许多基本的系统工具和应用程序，如GCC编译器、Emacs编辑器等。尽管GNU项目开发了许多组件，但在完成操作系统内核方面遇到了挑战。
    * **GPL**：GPL是GNU通用公共许可证（GNU General Public License）的简称。它是由Richard Stallman为GNU项目创建的自由软件许可证，目的是确保软件的自由和开放性。GPL是一种“copyleft”许可证，意味着任何使用、修改或分发GPL许可的软件的衍生作品也必须使用相同的许可证并开源其源代码。GPL确保了自由软件的继续传播和共享。
@@ -50,7 +61,7 @@
 
    这三者之间的关系是，GNU项目提供了大量的自由软件组件，GPL许可证确保了这些软件的自由和开放性，而Linux内核是GNU项目中缺失的最后一个部分，使得GNU项目的愿景得以实现。因此，通常我们所说的“Linux操作系统”是指GNU工具与Linux内核的结合体。
 
-5. Linux安装
+6. Linux安装
 
    * 虚拟机方式：（https://blog.csdn.net/huaijiu123/article/details/82083452）
 
@@ -60,15 +71,45 @@
 
    * WSL
 
+   * docker
+
+     ~~~shell
+     # 拉取 CentOS 7 镜像（最推荐，最稳定，企业常用）
+     docker pull centos:7
+     
+     # 查看下载镜像
+     docker images
+     
+     # 运行 CentOS 7 容器，直接进入系统终端
+     # CentOS 镜像默认是静默运行，必须加 -it 参数才能交互式登录系统
+     # -it：开启交互式终端（必须加，否则无法操作 CentOS）
+     # --name my-centos7：给容器起个名字，方便管理
+     # /bin/bash：进入 CentOS 的命令行终端
+     docker run -it --name my-centos7 centos:7 /bin/bash
+     
+     # 查看 CentOS 版本
+     cat /etc/redhat-release
+     ~~~
+
    * SSH连接工具
 
      ![image-20221118224300935](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211182252792.png)
 
-6. Linux目录结构简介
+7. 命令说明与帮助文档
+
+   * `--help`'
+
+   * `man`
+
+     * 数字含义
+
+     ![image-20260603225243554](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/image-20260603225243554.png)
+
+8. Linux目录结构简介
 
    ![image-20221118225310965](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211182253030.png)
 
-7. 服务
+9. 服务
 
    * 概念：服务的英文为 service ，服务顾名思义是就是能为系统或者用户提供某种特殊的服务的程序，只不过**一般这种程序是常驻后台，不是直接运行的**，这种程序一般叫做守护进程daemon。
 
@@ -90,7 +131,7 @@
      | systemctl disable crond | 移除某个服务开机启动 |
      | systemctl restart crond | 重启某个服务         |
 
-8. 日志
+10. 日志
 
    日志由程序在运行过程中打印出来的一些执行流程或者记录信息的文本。Systemd 同样也提供了对日志访问的方式。
 
@@ -113,6 +154,14 @@
 ## 常用发行版
 
 * [DistroWatch.com: Put the fun back into computing. Use Linux, BSD.](https://distrowatch.com/)
+* [Red Hat: http://www.redhat.com](http://www.redhat.com/)
+* [SuSE: https://www.suse.com](https://www.suse.com/)
+* [Fedora: https://getfedora.org/](https://getfedora.org/)
+* [CentOS: http://www.centos.org/](http://www.centos.org/)
+* [Debian: http://www.debian.org/](http://www.debian.org/)
+* [Ubuntu: http://www.ubuntu.com/](http://www.ubuntu.com/)
+* [Gentoo: http://www.gentoo.org/](http://www.gentoo.org/)
+* [Arch Linux](https://archlinux.org/)
 
 ### Debian系
 
@@ -352,7 +401,6 @@ Alibaba Cloud Linux 2(原Aliyun Linux 2)是阿里云官方操作系统，为云�
      | ---- | ------------------------------------------------------------ |
      | -l   | 输出后面装置名称的所有的分区内容。若仅有 fdisk -l时， 则系统将会把整个系统内能够搜寻到的装置的分区均列出来。 |
 
-   * 
 
 ### 文件目录操作命令
 
@@ -742,6 +790,19 @@ Alibaba Cloud Linux 2(原Aliyun Linux 2)是阿里云官方操作系统，为云�
       cat output.txt  # 输出：5
       ```
 
+### 时间语言命令
+
+1. `locale`
+
+2. `date`
+
+   ~~~shell
+   # 格式化
+   date +'%Y-%m-%d %H:%M'
+   ~~~
+
+3. `cal/calendar`
+
 ### 其他
 
 1. `clear`：清屏命令
@@ -928,7 +989,7 @@ Linux中一切皆文件。
 
 1. 基本目录结构
 
-   > Linux系统中的基本目录结构通常遵循Filesystem Hierarchy Standard（FHS）标准，这是一种用于定义Linux操作系统中文件和目录布局的约定。不同的Linux发行版可能会有一些细微的差异，但大多数情况下都会遵循类似的结构。
+   Linux系统中的基本目录结构通常遵循Filesystem Hierarchy Standard（FHS）标准，这是一种用于定义Linux操作系统中文件和目录布局的约定。不同的Linux发行版可能会有一些细微的差异，但大多数情况下都会遵循类似的结构。
 
    ~~~
    /
@@ -950,7 +1011,7 @@ Linux中一切皆文件。
    ├── srv                 # 存放服务相关的数据
    ├── sys                 # 虚拟文件系统，包含系统信息
    ├── tmp                 # 存放临时文件
-   ├── usr                 # 存放用户和系统的应用程序和文件
+   ├── usr                 # unix system resoures放用户和系统的应用程序和文件
    │   ├── bin             # 用户和系统命令（二进制可执行文件）
    │   ├── include         # C/C++头文件
    │   ├── lib             # 存放用户和系统的共享库文件
@@ -964,37 +1025,42 @@ Linux中一切皆文件。
        └── spool           # 存放应用程序的数据文件，比如邮件和打印队列
    
    ~~~
-   
+
 2. 挂载
 
-   * **文件系统**：文件系统是指用于在存储设备（如硬盘、SSD等）上组织和存储数据的结构和规则。它定义了文件和目录的布局方式，以及如何在存储设备上存储和检索数据。常见的文件系统包括Ext4、NTFS、FAT32等。
+   * **文件系统**：文件系统是指用于在存储设备（如硬盘、SSD等）上组织和存储数据的结构和规则。它定义了文件和目录的布局方式，以及如何在存储设备上存储和检索数据。分区只是划分空间，**格式化写入文件系统**后才能存储文件。常见的文件系统：
+     * **XFS**：CentOS7 + 默认，大文件、高并发服务器首选
+     * **EXT4**：老牌稳定，兼容性最强，Ubuntu 常用
+  * **SWAP**：专属交换分区格式
+     * **tmpfs**：内存临时文件系统，速度最快
+  * **vfat/ntfs**：Windows 互通格式，Linux 默认只读
    * **挂载点**：挂载点是文件系统在Linux系统中被安装（或挂载）到的位置。在Linux中，一切皆文件，包括硬盘、光盘、USB驱动器等存储设备也被视为文件。当你将一个存储设备连接到Linux系统时，你需要将其挂载到文件系统的某个目录下才能访问其中的数据。这个目录就是挂载点。例如，你可以将一个外部硬盘挂载到`/mnt/external_drive`目录下，这样就可以通过`/mnt/external_drive`来访问外部硬盘中的数据。
    * **挂载过程**：挂载过程是将一个文件系统连接到文件系统目录树的过程。在Linux中，你可以使用`mount`命令来手动挂载一个文件系统，也可以通过编辑`/etc/fstab`文件实现开机自动挂载。当你挂载一个文件系统时，Linux系统会将该文件系统的根目录与挂载点建立关联，使得你可以通过挂载点来访问该文件系统中的数据。
-
-   假设你有一台运行Linux的计算机，上面有两块硬盘：一块是系统硬盘，另一块是外部硬盘。你想要将外部硬盘挂载到系统中，并在系统中访问外部硬盘中的数据。
-
+   
+假设你有一台运行Linux的计算机，上面有两块硬盘：一块是系统硬盘，另一块是外部硬盘。你想要将外部硬盘挂载到系统中，并在系统中访问外部硬盘中的数据。
+   
    1. **连接外部硬盘**：首先，你将外部硬盘连接到计算机上，这可以是通过USB接口连接的外部硬盘。当你插入外部硬盘时，Linux系统会检测到这个新的存储设备。
    2. **查看存储设备**：接下来，你可以使用`lsblk`命令查看系统中的存储设备情况。这个命令会列出系统中的所有块设备（包括硬盘、分区等），以及它们之间的关系。
-   3. **选择挂载点**：在将外部硬盘挂载到系统中之前，你需要选择一个挂载点。挂载点通常是一个空目录，用于将外部硬盘的数据映射到系统中。你可以选择一个已经存在的目录，或者创建一个新的目录作为挂载点。例如，你可以在`/mnt`目录下创建一个名为`external_drive`的目录作为挂载点。
-
-   ```
+3. **选择挂载点**：在将外部硬盘挂载到系统中之前，你需要选择一个挂载点。挂载点通常是一个空目录，用于将外部硬盘的数据映射到系统中。你可以选择一个已经存在的目录，或者创建一个新的目录作为挂载点。例如，你可以在`/mnt`目录下创建一个名为`external_drive`的目录作为挂载点。
+   
+```
    bashCopy Codesudo mkdir /mnt/external_drive
    ```
-
-   1. **挂载外部硬盘**：现在，你可以使用`mount`命令将外部硬盘挂载到刚刚创建的挂载点上。
-
-   ```
+   
+1. **挂载外部硬盘**：现在，你可以使用`mount`命令将外部硬盘挂载到刚刚创建的挂载点上。
+   
+```
    bashCopy Codesudo mount /dev/sdb1 /mnt/external_drive
-   ```
-
+```
+   
    其中，`/dev/sdb1`是外部硬盘的设备文件，`/mnt/external_drive`是挂载点。
-
-   1. **访问外部硬盘数据**：一旦挂载完成，你就可以通过挂载点`/mnt/external_drive`来访问外部硬盘中的数据了。例如，你可以使用`ls`命令列出外部硬盘中的文件和目录。
-
+   
+1. **访问外部硬盘数据**：一旦挂载完成，你就可以通过挂载点`/mnt/external_drive`来访问外部硬盘中的数据了。例如，你可以使用`ls`命令列出外部硬盘中的文件和目录。
+   
    ```
    bashCopy Codels /mnt/external_drive
    ```
-
+   
    通过这个例子，你可以理解挂载点的概念：挂载点是一个目录，用于将存储设备中的数据映射到Linux系统中，从而方便访问和管理这些数据。
 
 ### FHS
@@ -1343,7 +1409,15 @@ make 是一个用于控制程序编译过程的工具，它通过读取一个名
 * https://blog.csdn.net/freeking101/article/details/53691481/
 * [Linux curl命令最全详解-CSDN博客](https://blog.csdn.net/angle_chen123/article/details/120675472)
 
+### 常用软件
+
+1. 文本编辑器
+   * Vim
+   * nano
+
 ## 连接Linux
+
+1. 提示符：在Linux当中，默认root的提示字符为 # ，而一般身份使用者的提示字符为 $
 
 ### SSH
 
@@ -1397,6 +1471,224 @@ make 是一个用于控制程序编译过程的工具，它通过读取一个名
 
 ## 磁盘管理
 
+参考：
+
+Linux所有设备都被抽象为一个文件，保存在/dev目录下。
+
+设备名称一般为 hd[a-z]或sd[a-z]（[a-z]为分区号），hda一般是指IDE接口的硬盘，sda一般是指SATA接口的硬盘，示例如下：
+
+* SATA / 机械硬盘：`/dev/sda`、`/dev/sdb`…
+* 分区命名：`sda1`第一硬盘第一分区、`sda2`第二分区
+* NVMe 固态：`/dev/nvme0n1`
+
+磁盘使用通常分为三步： 
+
+* **分区**：用 MBR/GPT 把硬盘切分（fdisk/parted）
+  * 磁盘出厂：厂商提前划分好所有磁道、扇区
+  * 分区操作：fdisk/parted 就是**划定占用哪一段柱面、哪些扇区**
+  * 写入分区表：MBR/GPT 记录分区起始柱面、结束柱面、大小
+* **格式化**：给分区创建文件系统（ext4/xfs）
+  * 格式化：在分区内划分 Block 块，创建文件系统（ext4/xfs）
+* **挂载**：绑定分区和目录
+  * 挂载使用：系统通过块读写存入文件
+
+### 分区
+
+1. 磁盘分区（partition）
+
+   * 作用
+     * **数据隔离（最核心）**：系统盘、软件盘、用户数据盘分开，重装系统只格式化`/`分区，**个人数据不丢失**。
+     * **故障隔离**：某一个分区损坏、爆满，不会影响整块硬盘所有数据。
+     * **权限精细化管理**：Linux 可给不同分区设置**不同权限、只读、配额**，比如`/tmp`限制最大空间。
+     * **优化读写性能**：日志、数据库、普通文件拆分分区，减少 IO 争抢。
+     * **满足系统启动规则**：Linux 必须有**系统分区、交换分区**才能正常开机运行。
+     * **方便磁盘管理**：大容量硬盘拆分后，挂载不同目录，业务划分更清晰。
+   * 分区表：磁盘开头的一张地图/目录，记录所有分区位置、大小、起始位置。
+
+2. 分区表格式
+
+   * MRB主引导记录（老式）
+     * Master Boot Record，主引导记录，仅适配 Legacy BIOS 启动
+     * 占用磁盘前 512 字节：446B 引导程序 + 64B 分区表 + 2B 校验位
+     * 最大支持**2TB**磁盘
+     * 16 字节存 1 个分区，最多 4 个主分区，3 主 + 1 扩展分区，扩展分区内建逻辑分区
+     * 分区表仅 1 份，损坏易丢数据
+   * GPT（新式）
+     * GUID Partition Table，全局唯一标识分区表，UEFI 新式启动专用，支持 EFI 系统引导
+     * 分区表多份备份（磁盘开头备份分区表，中部正式分区表，磁盘末尾再备份一份），带 CRC 校验，安全性高
+     * 支持超大容量磁盘（9.4ZB）
+     * 默认 128 个主分区，无扩展 / 逻辑分区概念
+     * 原生 4K 对齐，固态性能更佳
+     * CentOS7+、Ubuntu16+、Win10/11 全支持
+
+   | 对比项   | MBR            | GPT              |
+   | -------- | -------------- | ---------------- |
+   | 容量上限 | 2TB            | 无上限           |
+   | 分区数量 | 4 主分区上限   | 128 主分区       |
+   | 启动模式 | Legacy BIOS    | UEFI             |
+   | 数据安全 | 单分区表易损坏 | 多备份防损坏     |
+   | 适用场景 | 老机器、小硬盘 | 新服务器、大硬盘 |
+
+3. 磁盘连接的方式与设备文件名
+
+4. 开机过程与开机程序
+
+   * CMOS是记录各项硬件参数且嵌入在主板上面的储存器
+   * BIOS：
+     * 一个写入到主板上的一个固件（ 固件就是写入到硬件上的一个软件程序）。
+     * 在开机的时，计算机系统会主动执行的第一个程序
+   * BIOS & UEFI
+
+5. Linux分区类型
+
+   * 主分区：可直接引导系统，独立使用
+   * 扩展分区（仅 MBR 有）：容器分区，不能存数据
+   * 逻辑分区：建立在扩展分区内，用于扩容分区数量
+   * Linux系统必备分区
+     - `/boot`：存放系统内核、开机引导文件，一般 200M 足够
+     - `swap`：交换分区（虚拟内存），物理内存不够时，临时当内存使用
+       - 内存≤2G：swap=2 倍内存
+       - 2G < 内存≤8G：swap = 等同内存
+       - 内存＞8G：swap=8G 即可
+     - `EFI`分区：UEFI+GPT 必备，大小 100M~500M，存放 UEFI 引导文件
+     - 根分区`/`：系统核心分区
+     - `/home`：用户数据独立分区
+
+6. 主流分区方案
+
+   ~~~shell
+   # 虚拟机/测试机
+   / 根分区：全盘所有空间
+   swap：交换分区
+   
+   # 生产服务器
+   /boot ：200M
+   /     ：系统分区 50G
+   /home ：用户数据分区（剩余大部分空间）
+   swap  ：按需分配
+   
+   # 企业高安全，防日志炸盘
+   拆分独立分区：/var（日志）、/usr、/tmp，避免日志爆满导致系统崩溃。
+   ~~~
+
+7. 常用分区命令
+
+   ~~~shell
+   # 最简查看磁盘分区结构
+   lsblk
+   
+   # 查看分区挂载与使用率
+   df -h
+   # 查看目录文件占用大小
+   df -sh
+   
+   # 查看分区文件系统、UUID
+   blkid
+   
+   # 查看磁盘CHS参数，能直接看到：柱面数、磁头数、每磁道扇区数
+   fdisk -l /dev/sda
+   # 查看swap交换分区使用情况
+   free -h
+   
+   # MBR分区工具
+   fdisk /dev/sda
+   
+   # GPT大硬盘分区工具
+   parted /dev/sda
+   ~~~
+
+   `lbslk`信息解释
+
+   | 列名         | 含义                                                         |
+   | ------------ | ------------------------------------------------------------ |
+   | `NAME`       | 设备名称：`sdX` 是 SATA/SCSI 磁盘，`loopX` 是回环设备（挂载镜像文件用） |
+   | `MAJ:MIN`    | 内核识别设备的主次编号，`8` 开头代表 SCSI 磁盘               |
+   | `RM`         | 是否为可移动设备：`0=固定盘`，`1=U盘/移动盘`                 |
+   | `SIZE`       | 设备总大小                                                   |
+   | `RO`         | 是否只读：`0=可读写`，`1=只读`                               |
+   | `TYPE`       | 设备类型：`disk=物理磁盘`，`loop=回环设备`                   |
+   | `MOUNTPOINT` | 挂载到系统的目录（无内容表示未挂载）                         |
+
+### 格式化
+
+分区只是划地盘，**必须格式化写入文件系统才能存文件**。
+
+1. 常见文件系统格式
+
+   * **xfs**：CentOS7/8/9 默认，企业服务器首选，大文件高性能
+   * **ext4**：老牌稳定，Ubuntu 常用，兼容性最强
+   * **tmpfs**：内存临时文件系统
+   * **swap**：交换分区专用格式
+
+2. 扇区 vs Linux 块 (block)
+
+   - 扇区：硬件底层最小单位，固定 512B/4K，硬盘说了算
+
+   - Block 块：
+
+     系统逻辑最小读写单位，格式化时划分。Linux 默认 1block=4KB = 8 个 512B 物理扇区
+
+   - 系统读写文件，不会直接操作扇区，只操作 Block 块
+
+3. 常用命令
+
+   ~~~shell
+   mkfs.xfs /dev/sdb1    # 格式化为xfs
+   mkfs.ext4 /dev/sdb1   # 格式化为ext4
+   mkswap /dev/sda3      # 格式化为交换分区
+   ~~~
+
+### 挂载（mount）
+
+1. 挂载：
+
+   * 把「磁盘分区」和「Linux 系统里的一个文件夹」做绑定。绑定之后，你访问这个文件夹，就是在读写这个磁盘分区里的数据。
+   * Windows分区格式化后，系统自动分配 C 盘 / D 盘 / E 盘（盘符），直接用，不需要手动绑定。Linux没有C盘D盘，只有一颗倒立的目录树，所有东西都在根目录 `/` 下面。磁盘分区是硬件，系统看不到它；必须把它挂到一个目录上，才能读写数据。
+
+2. 两个必备要素
+
+   * **被挂载的设备**（磁盘分区）：Linux 里硬件都在 `/dev` 目录下，比如：
+     - `/dev/sda1` 系统第一个硬盘的第一个分区
+     - `/dev/sdb1` 第二个硬盘的第一个分区
+   * **挂载点**（空目录）：你自己创建的文件夹，比如：
+     - `/boot` （系统默认挂载引导分区）
+     - `/home` （挂载用户数据分区）
+     - `/data` （自己新建的挂载目录）
+
+3. 类型
+
+   * **临时挂载**：直接用 `mount` 命令，重启电脑就失效
+   * **永久挂载**：写配置文件 `/etc/fstab`，开机自动挂载（生产必备）
+
+4. 常用操作
+
+   ~~~shell
+   mount /dev/sdb1 /data        # 临时挂载
+   umount /data                 # 卸载挂载
+   swapon /dev/sda3             # 启用交换分区
+   swapoff /dev/sda3            # 关闭交换分区
+   
+   fsck /dev/sdb1    # 文件系统错误修复（不可挂载状态执行）
+   
+   # 永久挂载
+   设备路径/UUID  挂载点  文件系统  权限参数  自检  排序
+   UUID=xxxx-xxxx  /data  xfs  defaults  0 0
+   ~~~
+
+5. 挂载示例
+
+   ~~~shell
+   # 假设你加了一块新硬盘 /dev/sdb，分了区 /dev/sdb1
+   # 创建一个空目录（挂载点）
+   mkdir /data
+   
+   # 执行挂载命令
+   mount /dev/sdb1 /data
+   
+   # 解除绑定，卸载后，/data 文件夹变空，数据还在分区里，重新挂载就恢复。
+   umount /data
+   ~~~
+
 ## 系统配置
 
 ### 防火墙
@@ -1404,6 +1696,17 @@ make 是一个用于控制程序编译过程的工具，它通过读取一个名
 ### service服务管理
 
 ### 日志管理
+
+## 服务管理
+
+1. 常见服务：
+   * NAT（实现IP分享器功能）
+   * Mail邮件服务器
+   * Web服务器
+   * DHCP服务器
+   * FTP服务器
+
+## 虚拟化
 
 # Shell
 
@@ -2371,6 +2674,8 @@ Shell 支持数组 (Array)，组是若干数据的集合，其中的每一份数
 
 # Linux内核
 
+Kernel：http://www.kernel.org/
+
 # 服务器
 
 ## 基本理论
@@ -2455,7 +2760,6 @@ GitHub地址：https://link.zhihu.com/?target=https%3A//github.com/1Panel-dev/1P
 * [GNU](https://www.gnu.org)
 * [鳥哥私房菜 - 鳥哥的首頁](https://linux.vbird.org/) & [鸟哥的Linux私房菜简体首页](http://cn.linux.vbird.org/)
 * [Linux 用户必备的 8 大网站 | Linux 中国 (qq.com)](https://mp.weixin.qq.com/s/5HyldkHH7snATWzIkpgYuQ)
-* [Arch Linux](https://archlinux.org/)
 * [DistroWatch.com: Put the fun back into computing. Use Linux, BSD.](https://distrowatch.com/)
 * https://www.bilibili.com/video/BV1WY4y1H7d3?p=12&vd_source=fabefd3fabfadb9324761989b55c26ea
 * https://developer.aliyun.com/graph/linux?spm=a2c6h.21110250.J_3487140370.5.31583789uLfplz
@@ -2471,7 +2775,7 @@ GitHub地址：https://link.zhihu.com/?target=https%3A//github.com/1Panel-dev/1P
 
 ### 书籍
 
-* [《鸟哥的Linux私房菜：基础学习篇》]([鸟哥的Linux私房菜：基础学习篇 第四版 | 鸟哥的 Linux 私房菜：基础学习篇 第四版](https://wizardforcel.gitbooks.io/vbird-linux-basic-4e/content/))& [《鸟哥的Linux私房菜——服务器架设篇》]([鸟哥的Linux私房菜：服务器架设篇 第三版 | 鸟哥的Linux私房菜：服务器架设篇 第三版](https://wizardforcel.gitbooks.io/vbird-linux-server-3e/content/index.html))
+* [鸟哥的Linux私房菜：基础学习篇 第四版](https://wizardforcel.gitbooks.io/vbird-linux-basic-4e/content/)& [鸟哥的Linux私房菜：服务器架设篇 第三版](https://wizardforcel.gitbooks.io/vbird-linux-server-3e/content/index.html)
 
 ## 学习路线
 

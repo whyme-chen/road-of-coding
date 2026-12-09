@@ -39,8 +39,7 @@ build/
 ### vuepress 临时文件 ###
 .vuepress/.temp
 .vuepress/.cache
-.vuepress/dist  
+.vuepress/dist
 
 ### npm 依赖 ###
 node_modules
-package-lock.json
