@@ -149,30 +149,17 @@ title: 编码之路
 站点基于 VuePress 2 + vuepress-theme-hope 构建，源码在 `site` 分支，部署地址：
 `https://whyme-chen.github.io/road-of-coding/`
 
-### 首次上线步骤
+### 站点状态（已上线 ✅）
 
-1. **推送源码到 GitHub**
-   ```bash
-   git push github site
-   ```
-
-2. **确认仓库可见性**
-   进入 https://github.com/whyme-chen/road-of-coding → Settings → General，
-   把仓库设为 **Public**（GitHub Free 账号的私有仓库无法启用 Pages）。
-
-3. **开启 Pages**
-   Settings → Pages → Build and deployment：
-   - Source 选择 **GitHub Actions**
-
-4. **等待部署**
-   推送后 Actions 会自动构建（约 2 分钟）。在 Actions 页签确认 workflow 运行成功。
-
-5. **访问站点**
-   `https://whyme-chen.github.io/road-of-coding/`
+- 仓库已设为 **Public**，Pages 已开启，构建方式为 **GitHub Actions**
+- 线上地址：`https://whyme-chen.github.io/road-of-coding/`
+- 部署分支：`site`，每次 push 自动构建发布
+- `github-pages` 环境已允许 `site` 分支部署（Settings → Environments → github-pages → Deployment branches）
 
 ### 日常更新
 
-在 `site` 分支修改笔记后，push 到 GitHub 即自动部署，无需手动操作。
+在 `site` 分支修改笔记后执行 `git push github site`，约 2 分钟后自动上线。
+可在 https://github.com/whyme-chen/road-of-coding/actions 查看部署状态。
 
 ### 本地预览
 
