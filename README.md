@@ -141,3 +141,50 @@ title: 编码之路
 
 ## 许可证
 本项目采用MIT许可证，详见LICENSE文件。
+
+---
+
+## 个人站点部署说明（GitHub Pages）
+
+站点基于 VuePress 2 + vuepress-theme-hope 构建，源码在 `site` 分支，部署地址：
+`https://whyme-chen.github.io/road-of-coding/`
+
+### 首次上线步骤
+
+1. **推送源码到 GitHub**
+   ```bash
+   git push github site
+   ```
+
+2. **确认仓库可见性**
+   进入 https://github.com/whyme-chen/road-of-coding → Settings → General，
+   把仓库设为 **Public**（GitHub Free 账号的私有仓库无法启用 Pages）。
+
+3. **开启 Pages**
+   Settings → Pages → Build and deployment：
+   - Source 选择 **GitHub Actions**
+
+4. **等待部署**
+   推送后 Actions 会自动构建（约 2 分钟）。在 Actions 页签确认 workflow 运行成功。
+
+5. **访问站点**
+   `https://whyme-chen.github.io/road-of-coding/`
+
+### 日常更新
+
+在 `site` 分支修改笔记后，push 到 GitHub 即自动部署，无需手动操作。
+
+### 本地预览
+
+```bash
+npm install
+npm run docs:dev      # 本地开发预览
+npm run docs:build    # 本地构建验证，产物在 .vuepress/dist
+```
+
+### 内容维护注意事项
+
+- 新增笔记时避免使用裸 `<script>`、`<style>`、`<tagname>` 等尖括号写法，需要写成代码块或转义为 `&lt;...&gt;`
+- 图片使用相对路径 `./assets/xxx.assets/`，不要用本机绝对路径
+- `script/fix-*.cjs` 是内容规范化脚本，遇到构建报错时可按需运行
+- 若将来要绑定自定义域名（如 `whymechen.cn`），需把 `.vuepress/config.ts` 的 `base` 改为 `/`、追加 `public/CNAME` 文件，并在 DNS 配置 CNAME 记录指向 `whyme-chen.github.io`
