@@ -6,7 +6,7 @@ layout: Blog # 博客布局
 # heroImage: home.jpg # logo
 heroText: Whymechen 的编码之路 # 主标题
 tagline: 用心记录，用笔思考，记录编程知识与实践经验 # 副标题
-bgImage: /home_bg.jpg # 背景图
+bgImage: /road-of-coding/home_bg.jpg # 背景图（base 模式下需带前缀）
 heroFullScreen: true
 breadcrumbExclude: true
 actions:
@@ -14,7 +14,7 @@ actions:
     link: /article/
     type: primary
   - text: 关于我
-    link: /about/
+    link: /About.html
 features:
   - title: 💡 实战导向
     details: 从理论到实践，每篇文章都提供可应用的解决方案
