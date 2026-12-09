@@ -409,3 +409,9 @@ path/to/file merge=ours // path/to/file 是要排除的文件的相对路径
 5. 查看某个远程仓库：git remote show [remote-name]
 
 > 注意：如果当前本地仓库不是从远程仓库克隆，而是本地创建的仓库，并且仓库中存在文件，此时再从远程仓库拉取文件的时候会报错(fatal: refusing to merge unrelated histories )解决此问题可以在git pull命令后加入参数--allow-unrelated-histories
+
+### .gitKeep
+
+.gitkeep 是一个约定俗成的占位文件，它本身没有任何内容、也没有特殊语法。文件名是任意的，叫 `.gitkeep` 只是社区习惯，不是 Git 的保留名。
+
+唯一作用就是：让 Git 能够跟踪（保存）一个原本为空的目录。
