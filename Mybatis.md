@@ -129,10 +129,10 @@
    >
    > * mapper标签：该标签的作用是加载映射，加载方式有如下几种
    >
-   >   * 使用相对于类路径的资源引用， 例如: <mapper resource=" org/mybatis/builder/AuthorMapper.xml"/>
-   >   * 使用完全限定资源定位符(URL) ，例如: <mapper url=”file://var/mappers/AuthorMapper.xml"/>
-   >   * 使用映射器接口实现类的完全限定类名，例如: <mapper class= "org.mybatis.builder.AuthorMapper"/>
-   >   * 将包内的映射器接口实现全部注册为映射器, 例如: <package name=" org.mybatis.builder"/>
+   >   * 使用相对于类路径的资源引用， 例如: &lt;mapper resource=" org/mybatis/builder/AuthorMapper.xml"/&gt;
+   >   * 使用完全限定资源定位符(URL) ，例如: &lt;mapper url=”file://var/mappers/AuthorMapper.xml"/&gt;
+   >   * 使用映射器接口实现类的完全限定类名，例如: &lt;mapper class= "org.mybatis.builder.AuthorMapper"/&gt;
+   >   * 将包内的映射器接口实现全部注册为映射器, 例如: &lt;package name=" org.mybatis.builder"/&gt;
    >
    > * properties标签
    >
@@ -492,7 +492,7 @@
    
    4. @Select注解：实现查询功能
    @Select("Select * from user")
-   List<User> queryAllUser();
+   List&lt;User&gt; queryAllUser();
    
    
    1. @Result注解。
@@ -505,7 +505,7 @@
        @Result(column="name", property="name", jdbcType=JdbcType.VARCHAR),
        @Result(column="class_id ", property="classId", jdbcType=JdbcType.INTEGER)
    })
-   List<Student> selectAll();
+   List&lt;Student&gt; selectAll();
    
    @Select({"select id, name, class_id from student where id = #{id}"})
    @ResultMap(value="studentMap")
@@ -516,10 +516,10 @@
    >
    > ```xml
    > <!--加载映射关系-->
-   > <mappers>
+   > &lt;mappers&gt;
    >  <!--指定接口所在包-->
-   >  <package name="com.chen.dao"/>
-   > </mappers>
+   >  &lt;package name="com.chen.dao"/&gt;
+   > &lt;mappers&gt;
    > ```
 
 ## 拦截器

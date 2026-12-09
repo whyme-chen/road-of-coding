@@ -102,12 +102,12 @@ SpringBoot提供了MongoTemplate和MongoRepository两种方式访问MongoDB。
 1. 创建SpringBoot项目
 2. 引入依赖
 ~~~xml
-<dependencies>
+&lt;dependencies&gt;
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-data-mongodb</artifactId>
     </dependency>
-</dependencies>
+&lt;dependencies&gt;
 ~~~
 2. 配置数据源
 ~~~yaml

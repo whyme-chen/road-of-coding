@@ -751,7 +751,7 @@ JVM 调优的核心是基于底层机制（内存结构、类加载、编译器�
 2. 基本使用
 
    * 线程状态：RUNNABLE：正在执行（或可运行）。WAITING：等待唤醒（Object.wait() / LockSupport.park()）。BLOCKED：等待获取锁（竞争 synchronized）。TIMED_WAITING：带超时的等待（如 Thread.sleep()）。
-   * 锁信息：locked <xxx>：线程持有该锁。waiting on <xxx>：线程等待该锁（或调用 wait() 释放后等待唤醒）。
+   * 锁信息：locked &lt;xxx&gt;：线程持有该锁。waiting on &lt;xxx&gt;：线程等待该锁（或调用 wait() 释放后等待唤醒）。
    * 常见线程：
      * Finalizer：对象终结线程（finalize()）。
      * Reference Handler：处理弱引用、软引用等。

@@ -15,6 +15,13 @@ export default defineUserConfig({
   ],
   public: "./.vuepress/public",
 
+  // 将 assets/xxx 这类非标准相对路径按相对路径处理，避免被误判为别名
+  markdown: {
+    assets: {
+      aliasSupport: false,
+    },
+  },
+
   // 页面匹配模式 - 用于排除不需要打包部署的目录或文件
   // 默认模式: ['**/*.md', '!.vuepress', '!node_modules']
   // 使用 ! 前缀排除特定目录或文件
@@ -72,9 +79,7 @@ export default defineUserConfig({
 
 
     // 页脚
-    // footer: "感谢你的访问,欢迎订阅与分享!<br/>© 2026 Whymechen. All rights reserved.",
     displayFooter: true,
-    copyright: false,
 
     // 其他配置
     darkmode: "auto",

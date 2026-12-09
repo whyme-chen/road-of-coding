@@ -327,7 +327,7 @@ Spring程序开发步骤：
        * value属性：注入的普通属性名称
        * ref属性：注入的对象引用值
        * `<list>`标签
-       * \<map>标签
+       * \&lt;map&gt;标签
        * `<properties>`标签
      * `<constructor-arg>`标签 
    * `<import>`标签：导入其他的spring的分文件
@@ -772,11 +772,11 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
 
 | 扩展方式                       | 核心接口 / 配置                                                                     | 执行时机                                                                                                | 作用范围           | 核心目标                                                                   | 典型场景                                                                                              |
 | -------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **xxxAware 接口**            | `BeanNameAware`、`BeanFactoryAware`、`ApplicationContextAware` 等                | Bean 属性填充完成后，初始化方法（`init-method`/`afterPropertiesSet`）执行前                                           | **单个 Bean 实例** | 让当前 Bean 主动获取 Spring 容器的核心组件（Bean 名称、BeanFactory、ApplicationContext 等） | 1. 获取当前 Bean 在容器中的 id；<br><br>2. 通过 `BeanFactory` 手动获取其他 Bean；<br><br>3. 获取容器的环境变量（`Environment`） |
-| **`InitializingBean` 接口**  | `afterPropertiesSet()` 方法                                                     | Bean 属性填充完成后，`init-method` 执行前                                                                      | **单个 Bean 实例** | 对当前 Bean 进行初始化校验或逻辑处理（依赖 Spring 容器的属性注入已完成）                            | 1. 校验 Bean 必要属性是否为空；<br><br>2. 基于注入的属性初始化资源（如连接池参数校验）                                             |
-| **`init-method` 方法**       | XML `<bean init-method="xxx">` 或注解 `@Bean(initMethod = "xxx")`                | `afterPropertiesSet()` 执行后                                                                          | **单个 Bean 实例** | 和 `afterPropertiesSet` 功能一致，属于**无侵入式**的初始化方法（无需实现 Spring 接口）           | 1. 对第三方类进行初始化（无法修改源码实现 `InitializingBean`）；<br><br>2. 希望代码和 Spring 框架解耦                           |
-| **`BeanPostProcessor` 接口** | `postProcessBeforeInitialization()`<br><br>`postProcessAfterInitialization()` | - `before`：所有 Bean 的初始化方法（`afterPropertiesSet`/`init-method`）执行前<br><br>- `after`：所有 Bean 的初始化方法执行后 | **容器内所有 Bean** | 对 Bean 实例进行**前置 / 后置加工**（如动态代理、属性增强）                                   | 1. Spring AOP 的核心实现（生成代理对象）；<br><br>2. 统一给所有 Bean 添加日志监控逻辑；<br><br>3. 对 Bean 的属性进行全局修改            |
-| **`FactoryBean` 接口**       | `getObject()`、`isSingleton()`、`getObjectType()`                               | Bean 实例化阶段（优先于普通 Bean 的创建逻辑）                                                                        | **单个目标 Bean**  | 封装**复杂的实例化逻辑**（替代 XML 冗长配置），负责目标 Bean 的创建                              | 1. 复杂资源的创建（如 Hibernate `SessionFactory`、MyBatis `SqlSessionFactory`）；<br><br>2. 动态生成代理对象或特殊实例     |
+| **xxxAware 接口**            | `BeanNameAware`、`BeanFactoryAware`、`ApplicationContextAware` 等                | Bean 属性填充完成后，初始化方法（`init-method`/`afterPropertiesSet`）执行前                                           | **单个 Bean 实例** | 让当前 Bean 主动获取 Spring 容器的核心组件（Bean 名称、BeanFactory、ApplicationContext 等） | 1. 获取当前 Bean 在容器中的 id；&lt;br&gt;&lt;br&gt;2. 通过 `BeanFactory` 手动获取其他 Bean；&lt;br&gt;&lt;br&gt;3. 获取容器的环境变量（`Environment`） |
+| **`InitializingBean` 接口**  | `afterPropertiesSet()` 方法                                                     | Bean 属性填充完成后，`init-method` 执行前                                                                      | **单个 Bean 实例** | 对当前 Bean 进行初始化校验或逻辑处理（依赖 Spring 容器的属性注入已完成）                            | 1. 校验 Bean 必要属性是否为空；&lt;br&gt;&lt;br&gt;2. 基于注入的属性初始化资源（如连接池参数校验）                                             |
+| **`init-method` 方法**       | XML `<bean init-method="xxx">` 或注解 `@Bean(initMethod = "xxx")`                | `afterPropertiesSet()` 执行后                                                                          | **单个 Bean 实例** | 和 `afterPropertiesSet` 功能一致，属于**无侵入式**的初始化方法（无需实现 Spring 接口）           | 1. 对第三方类进行初始化（无法修改源码实现 `InitializingBean`）；&lt;br&gt;&lt;br&gt;2. 希望代码和 Spring 框架解耦                           |
+| **`BeanPostProcessor` 接口** | `postProcessBeforeInitialization()`&lt;br&gt;&lt;br&gt;`postProcessAfterInitialization()` | - `before`：所有 Bean 的初始化方法（`afterPropertiesSet`/`init-method`）执行前&lt;br&gt;&lt;br&gt;- `after`：所有 Bean 的初始化方法执行后 | **容器内所有 Bean** | 对 Bean 实例进行**前置 / 后置加工**（如动态代理、属性增强）                                   | 1. Spring AOP 的核心实现（生成代理对象）；&lt;br&gt;&lt;br&gt;2. 统一给所有 Bean 添加日志监控逻辑；&lt;br&gt;&lt;br&gt;3. 对 Bean 的属性进行全局修改            |
+| **`FactoryBean` 接口**       | `getObject()`、`isSingleton()`、`getObjectType()`                               | Bean 实例化阶段（优先于普通 Bean 的创建逻辑）                                                                        | **单个目标 Bean**  | 封装**复杂的实例化逻辑**（替代 XML 冗长配置），负责目标 Bean 的创建                              | 1. 复杂资源的创建（如 Hibernate `SessionFactory`、MyBatis `SqlSessionFactory`）；&lt;br&gt;&lt;br&gt;2. 动态生成代理对象或特殊实例     |
 
 **核心选择原则**
 
@@ -1166,18 +1166,18 @@ Spring 提供了多种扩展点来干预 Bean 的创建流程，这些扩展点�
    > 使用注解方式需要额外引入AspectJ依赖，xml方式Spring本身支持无需额外依赖
 
    ~~~xml
-   <dependency>
+   &lt;dependency&gt;
      <groupId>org.springframework</groupId>
      <artifactId>spring-aspects</artifactId>
      <version>${spring.version}</version>
-   </dependency>
+   &lt;dependency&gt;
    
-   <dependency>
+   &lt;dependency&gt;
      <groupId>org.springframework</groupId>
      <artifactId>spring-aop</artifactId>
      <version>6.1.0</version>
      <scope>compile</scope>
-   </dependency>
+   &lt;dependency&gt;
    ~~~
 
 2. 代码实现
@@ -2019,16 +2019,16 @@ SpringMVC是一种**基于Java的实现MVC设计模型的请求驱动类型的�
        >   >
        >   > ```xml
        >   > <!--配置处理器映射器-->
-       >   > <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
-       >   >  <property name="messageConverters">
-       >   >      <list>
-       >   >          <bean class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter"></bean>
-       >   >      </list>
-       >   >  </property>
-       >   > </bean>
+       >   > &lt;bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter"&gt;
+       >   >  &lt;property name="messageConverters"&gt;
+       >   >      &lt;list&gt;
+       >   >          &lt;bean class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter"&gt;&lt;/bean&gt;
+       >   >      &lt;/list&gt;
+       >   >  &lt;/property&gt;
+       >   > &lt;/bean&gt;
        >   > ```
        >
-       > * 方式二：使用mvc的注解驱动来代替格式转换器的配置<mvc:annotion-driven/>
+       > * 方式二：使用mvc的注解驱动来代替格式转换器的配置&lt;mvc:annotion-driven/&gt;
 
 2. 代码示例及配置
 
@@ -3113,7 +3113,7 @@ Spring Boot 选用 SLF4J + Logback 的组合来搭建日志系统。
            <appender-ref ref="stdout"/>
            <appender-ref ref="appLogAppender"/>
        </root>
-   </configuration> 
+   &lt;configuration&gt; 
    ~~~
 
    Spring Boot 推荐用户使用 logback-spring.xml等带有 spring 标识的配置文件。该类配置文件不会直接被日志框架加载，而是由 Spring Boot 对它们进行解析。这样就可以使用 Spring Boot 的高级功能 Profile，实现在不同的环境中使用不同的日志配置。
@@ -3127,8 +3127,8 @@ Spring Boot 选用 SLF4J + Logback 的组合来搭建日志系统。
 1. 导入依赖
 
    ~~~xml
-   <dependency>
-   <groupId>org.springframework.boot</groupId><artifactId>spring-boot-devtools</artifactId></dependency>
+   &lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.boot&lt;groupId&gt;&lt;artifactId&gt;spring-boot-devtools&lt;artifactId&gt;&lt;dependency&gt;
    ~~~
 
 2. 重新编译（在IDEA中点击Build Project重新构建项目）
@@ -3680,7 +3680,7 @@ Spring Boot自动配置涉及到如下几个关键步骤：
 |**并发能力**|中等，高并发下线程数膨胀，资源消耗高|高，适合高 QPS 轻量请求场景|
 |**依赖规范 / 容器**|依赖 Servlet 规范，需部署在 Servlet 容器（Tomcat、Jetty、JBoss）|不依赖 Servlet 规范，默认基于 Netty 运行，也可适配 Servlet 3.1+ 容器|
 |**编程范式**|命令式编程，代码编写简单直观|响应式编程（基于 Reactor 框架），代码有一定学习成本|
-|**适用场景**|1. 团队熟悉传统 Spring MVC 开发<br><br>2. 业务含大量阻塞操作（同步 DB、同步调用）<br><br>3. 中等并发的常规 Web 应用|1. 高并发轻量接口（如微服务 API、网关）<br><br>2. 实时数据流场景（如 WebSocket、SSE）<br><br>3. 非阻塞生态整合（R2DBC、异步消息队列）|
+|**适用场景**|1. 团队熟悉传统 Spring MVC 开发&lt;br&gt;&lt;br&gt;2. 业务含大量阻塞操作（同步 DB、同步调用）&lt;br&gt;&lt;br&gt;3. 中等并发的常规 Web 应用|1. 高并发轻量接口（如微服务 API、网关）&lt;br&gt;&lt;br&gt;2. 实时数据流场景（如 WebSocket、SSE）&lt;br&gt;&lt;br&gt;3. 非阻塞生态整合（R2DBC、异步消息队列）|
 |**生态兼容性**|兼容绝大多数 Java 库（同步库为主）|需适配响应式库，部分同步库会阻塞事件循环|
 |**资源利用率**|较低，高并发下需更多服务器资源|较高，用更少线程和内存支撑更高并发|
 
@@ -3748,10 +3748,10 @@ Spring Boot自动配置涉及到如下几个关键步骤：
 
 ~~~java
 // 1. 查用户信息：不阻塞，返回“未来结果”（类似“煮咖啡的提醒”）
-Mono<User> userMono = userDao.findByIdReactive(1L); 
+Mono&lt;User&gt; userMono = userDao.findByIdReactive(1L); 
 
 // 2. 查订单：依赖用户ID，但不用等用户结果，而是“注册回调”
-Flux<Order> orderFlux = userMono
+Flux&lt;Order&gt; orderFlux = userMono
     .flatMapMany(user -> orderDao.findByUserIdReactive(user.getId())); 
 
 // 3. 组合结果：等用户和订单都就绪后，再处理（全程线程不阻塞，可处理其他请求）

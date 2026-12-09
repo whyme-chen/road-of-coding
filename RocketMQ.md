@@ -169,11 +169,11 @@ consumer.setSuspendCurrentQueueTimeMillis(5000);
 
 ~~~xml
 <!-- RocketMQ核心依赖 -->
-<dependency>
+&lt;dependency&gt;
     <groupId>org.apache.rocketmq</groupId>
     <artifactId>rocketmq-client</artifactId>
     <version>4.9.4</version> <!-- 推荐稳定版本 -->
-</dependency>
+&lt;dependency&gt;
 ~~~
 
  生产者核心配置（Java）

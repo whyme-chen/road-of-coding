@@ -328,7 +328,7 @@ flushall
    
    # Save the DB to disk.
    #
-   # save <seconds> <changes> [<seconds> <changes> ...]
+   # save &lt;seconds&gt; &lt;changes&gt; [&lt;seconds&gt; &lt;changes&gt; ...]
    #
    # Redis will save the DB if the given number of seconds elapsed and it
    # surpassed the given number of write operations against the DB.

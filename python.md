@@ -593,7 +593,7 @@ print(name_inter)
    * 立即结束本函数的执行，将程序的执行控制权交还给调用者。
    * 返回数据给调用者。
    
-   Python中有一个特殊的字面量: None,其类型是: <class 'NoneType'>。无返回值的函数，实际上就是返回了: None这个字面量，也就是说函数都是有返回值的，只不过没有显示返回值时返回的是None。
+   Python中有一个特殊的字面量: None,其类型是: &lt;class 'NoneType'&gt;。无返回值的函数，实际上就是返回了: None这个字面量，也就是说函数都是有返回值的，只不过没有显示返回值时返回的是None。
    
    同时python中的支持一次返回多个值，只需在接收返回值时对应使用多个变量进行接收即可。
    
@@ -1216,7 +1216,7 @@ Python 中的包实现了对模块分组管理的功能。从物理上看，包�
    con.close()
    ~~~
 
-### <a id= 'json'>操作json数据</a>
+### &lt;a id= 'json'&gt;操作json数据&lt;/a&gt;
 
 ~~~python
 import json
@@ -1729,7 +1729,7 @@ class NameTestCase(unittest.TestCase):
 
 ## 办公自动化
 
-### <a id= 'excel'>Excel</a>
+### &lt;a id= 'excel'&gt;Excel&lt;/a&gt;
 
 参考：
 
@@ -1773,7 +1773,7 @@ class NameTestCase(unittest.TestCase):
 
 # 游戏开发
 
-## <a id= 'pygame'>`Pygame`小游戏</a>
+## &lt;a id= 'pygame'&gt;`Pygame`小游戏&lt;/a&gt;
 
 1. 使用`pip`安装`pygame`
 

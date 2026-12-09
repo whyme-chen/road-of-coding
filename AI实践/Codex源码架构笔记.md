@@ -12,7 +12,7 @@
 ## 1. Codex 是什么
 
 - OpenAI 的编码智能体，形态包括 CLI、IDE 插件、云端任务，核心是同一套 Agent 运行时
-- 源码开源：<https://github.com/openai/codex>，主体是 Rust workspace `codex-rs/`，按 crate 拆分（app-server、core、rollout、memories、skills、hooks、exec-server……）
+- 源码开源：&lt;https://github.com/openai/codex&gt;，主体是 Rust workspace `codex-rs/`，按 crate 拆分（app-server、core、rollout、memories、skills、hooks、exec-server……）
 - 与 ChatGPT 的关系：ChatGPT 是聊天产品，Codex 是面向编码任务的 Agent；两者共用 OpenAI 模型服务，但运行架构完全不同
 
 ## 2. Harness 是什么

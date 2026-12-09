@@ -190,12 +190,12 @@ git管理的文件有三种状态：已修改（modified）,已暂存（staged�
 
 * git clean [options]：移除所有未跟踪文件，一般会加上参数-df，-d表示包含目录，-f表示强制清除
 
-* git mv <oldName> <newName>：给文件改名
+* git mv &lt;oldName&gt; &lt;newName&gt;：给文件改名
 
 * git checkout
 
-  > * 当执行 “git checkout .” 或者 “git checkout — <file>” 命令时，会用暂存区全部或指定的文件替换工作区的文件。这个操作很危险，会清除工作区中未添加到暂存区的改动。
-  > * 当执行 “git checkout HEAD .” 或者 “git checkout HEAD <file>” 命令时，会用 HEAD 指向的 master 分支中的全部或者部分文件替换暂存区和以及工作区中的文件。这个命令也是极具危险性的，因为不但会清除工作区中未提交的改动，也会清除暂存区中未提交的改 动。
+  > * 当执行 “git checkout .” 或者 “git checkout — &lt;file&gt;” 命令时，会用暂存区全部或指定的文件替换工作区的文件。这个操作很危险，会清除工作区中未添加到暂存区的改动。
+  > * 当执行 “git checkout HEAD .” 或者 “git checkout HEAD &lt;file&gt;” 命令时，会用 HEAD 指向的 master 分支中的全部或者部分文件替换暂存区和以及工作区中的文件。这个命令也是极具危险性的，因为不但会清除工作区中未提交的改动，也会清除暂存区中未提交的改 动。
   >
   > $ git checkout branch
   > #检出branch分支。要完成图中的三个步骤，更新HEAD以指向branch分支，以及用branch  指向的树更新暂存区和工作区。
@@ -340,11 +340,11 @@ $ git branch -dr [remote/branch]
 
    ~~~shell
    # 添加轻标签
-   git tag <tagname>
+   git tag &lt;tagname&gt;
    git tag v1.0.0-light
    
    # 添加注解标签
-   git tag -a <tagname> -m <tagmessage>
+   git tag -a &lt;tagname&gt; -m &lt;tagmessage&gt;
    git tag -a v1.0.0 -m "Release version 1.0.0"
    
    # 为特定的提交打附注标签
@@ -369,7 +369,7 @@ $ git branch -dr [remote/branch]
    git show v1.0.0
    
    # 删除标签
-   git tag -d <tagname>
+   git tag -d &lt;tagname&gt;
    ~~~
 
 #### 合并
@@ -396,7 +396,7 @@ path/to/file merge=ours // path/to/file 是要排除的文件的相对路径
 
 1. 查看远程仓库：git remote
 
-2. 添加远程仓库：git remote add <shortname> <url>
+2. 添加远程仓库：git remote add &lt;shortname&gt; &lt;url&gt;
 
 3. 从远程仓库抓取与拉取
 

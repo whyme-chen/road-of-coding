@@ -2,7 +2,7 @@
 title: 首页
 icon: home
 home: true
-layout: Blog # 博客布局
+layout: BlogHome # 博客主页布局（v2 新写法）
 # heroImage: home.jpg # logo
 heroText: Whymechen 的编码之路 # 主标题
 tagline: 用心记录，用笔思考，记录编程知识与实践经验 # 副标题

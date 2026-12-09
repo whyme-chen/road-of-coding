@@ -437,7 +437,7 @@ podman run -d -p 8080:80 nginx
 podman ps
 
 # 停止容器
-podman stop <container_id>
+podman stop &lt;container_id&gt;
 
 # 别名Docker为Podman（无缝迁移）
 alias docker=podman

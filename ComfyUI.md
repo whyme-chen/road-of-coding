@@ -331,7 +331,6 @@ KSampler 参数说明：
 <svg viewBox="0 0 680 305" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
 <title>三个姿势参考项目的关系</title>
 <desc>三个项目均独立创建、非 fork，共享同一批上游素材；PoseWear 明确致谢 gen-ai-pose-image 为灵感来源。</desc>
-<style>text{font-family:var(--font-sans);}</style>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

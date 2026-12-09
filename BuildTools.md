@@ -510,125 +510,125 @@ project
    under the License.
     -->
    <!--  START SNIPPET: superpom  -->
-   <project>
-   <modelVersion>4.0.0</modelVersion>
-   <repositories>
-   <repository>
-   <id>central</id>
-   <name>Central Repository</name>
-   <url>https://repo.maven.apache.org/maven2</url>
-   <layout>default</layout>
-   <snapshots>
-   <enabled>false</enabled>
-   </snapshots>
-   </repository>
-   </repositories>
-   <pluginRepositories>
-   <pluginRepository>
-   <id>central</id>
-   <name>Central Repository</name>
-   <url>https://repo.maven.apache.org/maven2</url>
-   <layout>default</layout>
-   <snapshots>
-   <enabled>false</enabled>
-   </snapshots>
-   <releases>
-   <updatePolicy>never</updatePolicy>
-   </releases>
-   </pluginRepository>
-   </pluginRepositories>
-   <build>
-   <directory>${project.basedir}/target</directory>
-   <outputDirectory>${project.build.directory}/classes</outputDirectory>
-   <finalName>${project.artifactId}-${project.version}</finalName>
-   <testOutputDirectory>${project.build.directory}/test-classes</testOutputDirectory>
-   <sourceDirectory>${project.basedir}/src/main/java</sourceDirectory>
-   <scriptSourceDirectory>${project.basedir}/src/main/scripts</scriptSourceDirectory>
-   <testSourceDirectory>${project.basedir}/src/test/java</testSourceDirectory>
-   <resources>
-   <resource>
-   <directory>${project.basedir}/src/main/resources</directory>
-   </resource>
-   </resources>
-   <testResources>
-   <testResource>
-   <directory>${project.basedir}/src/test/resources</directory>
-   </testResource>
-   </testResources>
-   <pluginManagement>
+   &lt;project&gt;
+   &lt;modelVersion&gt;4.0.0&lt;modelVersion&gt;
+   &lt;repositories&gt;
+   &lt;repository&gt;
+   &lt;id&gt;central&lt;id&gt;
+   &lt;name&gt;Central Repository&lt;name&gt;
+   &lt;url&gt;https://repo.maven.apache.org/maven2&lt;url&gt;
+   &lt;layout&gt;default&lt;layout&gt;
+   &lt;snapshots&gt;
+   &lt;enabled&gt;false&lt;enabled&gt;
+   &lt;snapshots&gt;
+   &lt;repository&gt;
+   &lt;repositories&gt;
+   &lt;pluginRepositories&gt;
+   &lt;pluginRepository&gt;
+   &lt;id&gt;central&lt;id&gt;
+   &lt;name&gt;Central Repository&lt;name&gt;
+   &lt;url&gt;https://repo.maven.apache.org/maven2&lt;url&gt;
+   &lt;layout&gt;default&lt;layout&gt;
+   &lt;snapshots&gt;
+   &lt;enabled&gt;false&lt;enabled&gt;
+   &lt;snapshots&gt;
+   &lt;releases&gt;
+   &lt;updatePolicy&gt;never&lt;updatePolicy&gt;
+   &lt;releases&gt;
+   &lt;pluginRepository&gt;
+   &lt;pluginRepositories&gt;
+   &lt;build&gt;
+   &lt;directory&gt;${project.basedir}/target&lt;directory&gt;
+   &lt;outputDirectory&gt;${project.build.directory}/classes&lt;outputDirectory&gt;
+   &lt;finalName&gt;${project.artifactId}-${project.version}&lt;finalName&gt;
+   &lt;testOutputDirectory&gt;${project.build.directory}/test-classes&lt;testOutputDirectory&gt;
+   &lt;sourceDirectory&gt;${project.basedir}/src/main/java&lt;sourceDirectory&gt;
+   &lt;scriptSourceDirectory&gt;${project.basedir}/src/main/scripts&lt;scriptSourceDirectory&gt;
+   &lt;testSourceDirectory&gt;${project.basedir}/src/test/java&lt;testSourceDirectory&gt;
+   &lt;resources&gt;
+   &lt;resource&gt;
+   &lt;directory&gt;${project.basedir}/src/main/resources&lt;directory&gt;
+   &lt;resource&gt;
+   &lt;resources&gt;
+   &lt;testResources&gt;
+   &lt;testResource&gt;
+   &lt;directory&gt;${project.basedir}/src/test/resources&lt;directory&gt;
+   &lt;testResource&gt;
+   &lt;testResources&gt;
+   &lt;pluginManagement&gt;
    <!--  NOTE: These plugins will be removed from future versions of the super POM  -->
    <!--  They are kept for the moment as they are very unlikely to conflict with lifecycle mappings (MNG-4453)  -->
-   <plugins>
-   <plugin>
-   <artifactId>maven-antrun-plugin</artifactId>
-   <version>1.3</version>
-   </plugin>
-   <plugin>
-   <artifactId>maven-assembly-plugin</artifactId>
-   <version>2.2-beta-5</version>
-   </plugin>
-   <plugin>
-   <artifactId>maven-dependency-plugin</artifactId>
-   <version>2.8</version>
-   </plugin>
-   <plugin>
-   <artifactId>maven-release-plugin</artifactId>
-   <version>2.5.3</version>
-   </plugin>
-   </plugins>
-   </pluginManagement>
-   </build>
-   <reporting>
-   <outputDirectory>${project.build.directory}/site</outputDirectory>
-   </reporting>
-   <profiles>
+   &lt;plugins&gt;
+   &lt;plugin&gt;
+   &lt;artifactId&gt;maven-antrun-plugin&lt;artifactId&gt;
+   &lt;version&gt;1.3&lt;version&gt;
+   &lt;plugin&gt;
+   &lt;plugin&gt;
+   &lt;artifactId&gt;maven-assembly-plugin&lt;artifactId&gt;
+   &lt;version&gt;2.2-beta-5&lt;version&gt;
+   &lt;plugin&gt;
+   &lt;plugin&gt;
+   &lt;artifactId&gt;maven-dependency-plugin&lt;artifactId&gt;
+   &lt;version&gt;2.8&lt;version&gt;
+   &lt;plugin&gt;
+   &lt;plugin&gt;
+   &lt;artifactId&gt;maven-release-plugin&lt;artifactId&gt;
+   &lt;version&gt;2.5.3&lt;version&gt;
+   &lt;plugin&gt;
+   &lt;plugins&gt;
+   &lt;pluginManagement&gt;
+   &lt;build&gt;
+   &lt;reporting&gt;
+   &lt;outputDirectory&gt;${project.build.directory}/site&lt;outputDirectory&gt;
+   &lt;reporting&gt;
+   &lt;profiles&gt;
    <!--  NOTE: The release profile will be removed from future versions of the super POM  -->
-   <profile>
-   <id>release-profile</id>
-   <activation>
-   <property>
-   <name>performRelease</name>
-   <value>true</value>
-   </property>
-   </activation>
-   <build>
-   <plugins>
-   <plugin>
-   <inherited>true</inherited>
-   <artifactId>maven-source-plugin</artifactId>
-   <executions>
-   <execution>
-   <id>attach-sources</id>
-   <goals>
-   <goal>jar-no-fork</goal>
-   </goals>
-   </execution>
-   </executions>
-   </plugin>
-   <plugin>
-   <inherited>true</inherited>
-   <artifactId>maven-javadoc-plugin</artifactId>
-   <executions>
-   <execution>
-   <id>attach-javadocs</id>
-   <goals>
-   <goal>jar</goal>
-   </goals>
-   </execution>
-   </executions>
-   </plugin>
-   <plugin>
-   <inherited>true</inherited>
-   <artifactId>maven-deploy-plugin</artifactId>
-   <configuration>
-   <updateReleaseInfo>true</updateReleaseInfo>
-   </configuration>
-   </plugin>
-   </plugins>
-   </build>
-   </profile>
-   </profiles>
-   </project>
+   &lt;profile&gt;
+   &lt;id&gt;release-profile&lt;id&gt;
+   &lt;activation&gt;
+   &lt;property&gt;
+   &lt;name&gt;performRelease&lt;name&gt;
+   &lt;value&gt;true&lt;value&gt;
+   &lt;property&gt;
+   &lt;activation&gt;
+   &lt;build&gt;
+   &lt;plugins&gt;
+   &lt;plugin&gt;
+   &lt;inherited&gt;true&lt;inherited&gt;
+   &lt;artifactId&gt;maven-source-plugin&lt;artifactId&gt;
+   &lt;executions&gt;
+   &lt;execution&gt;
+   &lt;id&gt;attach-sources&lt;id&gt;
+   &lt;goals&gt;
+   &lt;goal&gt;jar-no-fork&lt;goal&gt;
+   &lt;goals&gt;
+   &lt;execution&gt;
+   &lt;executions&gt;
+   &lt;plugin&gt;
+   &lt;plugin&gt;
+   &lt;inherited&gt;true&lt;inherited&gt;
+   &lt;artifactId&gt;maven-javadoc-plugin&lt;artifactId&gt;
+   &lt;executions&gt;
+   &lt;execution&gt;
+   &lt;id&gt;attach-javadocs&lt;id&gt;
+   &lt;goals&gt;
+   &lt;goal&gt;jar&lt;goal&gt;
+   &lt;goals&gt;
+   &lt;execution&gt;
+   &lt;executions&gt;
+   &lt;plugin&gt;
+   &lt;plugin&gt;
+   &lt;inherited&gt;true&lt;inherited&gt;
+   &lt;artifactId&gt;maven-deploy-plugin&lt;artifactId&gt;
+   &lt;configuration&gt;
+   &lt;updateReleaseInfo&gt;true&lt;updateReleaseInfo&gt;
+   &lt;configuration&gt;
+   &lt;plugin&gt;
+   &lt;plugins&gt;
+   &lt;build&gt;
+   &lt;profile&gt;
+   &lt;profiles&gt;
+   &lt;project&gt;
    <!--  END SNIPPET: superpom  -->
    ~~~
 
@@ -653,14 +653,14 @@ project
 
    ~~~xml
    <!-- 所有当前项目依赖的所有jar-->
-   <dependencies>
+   &lt;dependencies&gt;
        <!-- 具体的依赖-->
        <dependency>
            <groupId><groupId/>
            <artifacted></artifacted>
            <version></version>
       <dependency/>
-   </dependencies>
+   &lt;dependencies&gt;
    ~~~
 
 2. 依赖传递
@@ -674,7 +674,7 @@ project
 
    > 在依赖中添加选项
    >
-   > <optional>true</optional>
+   > &lt;optional&gt;true&lt;optional&gt;
 
 4. 排除依赖：排除依赖指**主动断开依赖的资源**，被排除的资源无需指定版本
 
@@ -845,7 +845,7 @@ project
 * 本地仓库：默认情况下，本地仓库位于用户目录下的`.m2/repository`目录中。可以在maven安装目录中找到conf\settings.xml更改如下标签中的路径位置来修改本地仓库地址。
 
   ~~~xml
-  <localRepository>xxxx</localRepository>
+  &lt;localRepository&gt;xxxx&lt;localRepository&gt;
   ~~~
 
 * 远程仓库

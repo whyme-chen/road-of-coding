@@ -300,7 +300,7 @@ Alibaba Cloud Linux 2(原Aliyun Linux 2)是阿里云官方操作系统，为云�
 
 参考：[超详细Windows10/Windows11 子系统（WSL2）安装Ubuntu20.04（带桌面环境）_wsl安装ubuntu20.04-CSDN博客](https://blog.csdn.net/weixin_44301630/article/details/122390018)
 
-## <a id='instruct'>Linux常用命令</a>
+## &lt;a id='instruct'&gt;Linux常用命令&lt;/a&gt;
 
 1. 常用命令
 
@@ -612,7 +612,7 @@ Alibaba Cloud Linux 2(原Aliyun Linux 2)是阿里云官方操作系统，为云�
 
 ![image-20221119122455628](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202211191353373.png)
 
-### <a id='userOperation'>用户操作命令</a>
+### &lt;a id='userOperation'&gt;用户操作命令&lt;/a&gt;
 
 1. `su`
 
@@ -718,7 +718,7 @@ Alibaba Cloud Linux 2(原Aliyun Linux 2)是阿里云官方操作系统，为云�
 
       > source文件夹中，除 _posts 文件夹之外，开头命名为 _ (下划线)的文件 / 文件夹和隐藏的文件将会被忽略。Markdown 和 HTML 文件会被解析并放到 public 文件夹，而其他文件会被拷贝过去。
 
-### <a id="caculater">计算命令</a>
+### &lt;a id="caculater"&gt;计算命令&lt;/a&gt;
 
 1. `expr`：expr是 evaluate expressions 的缩写，译为“求值表达式”。Shell expr 是一个功能强大，并且比较复杂的命令它除了可以实现整数计算，还可以结合一些选项对字符串进行处理，例如计算字符串长度、字符串比较、字符串匹配、字符串提取等。
 
@@ -1185,7 +1185,7 @@ drwxr-xr-x 4 root root  4096 5月  18 23:44 project_management
        # 将文件 f01 的读、写、执行的权限赋给当前用户，将读和执行权限赋给用户组、将写和执行权限赋给其他用户。
        ~~~
 
-## <a id="install">软件安装</a>
+## &lt;a id="install"&gt;软件安装&lt;/a&gt;
 
 参考：
 
@@ -2712,7 +2712,7 @@ Nginx 和 Tomcat 都是广泛使用的服务器软件，但它们有着不同的
 
 # 资源&路线&工具
 
-## <a id="terminal">远程连接工具</a>
+## &lt;a id="terminal"&gt;远程连接工具&lt;/a&gt;
 
 参考：
 
@@ -2749,7 +2749,7 @@ Nginx 和 Tomcat 都是广泛使用的服务器软件，但它们有着不同的
 
 GitHub地址：https://link.zhihu.com/?target=https%3A//github.com/1Panel-dev/1Panel
 
-### <a id = "ohmyzsh">Oh My Zsh</a>
+### &lt;a id = "ohmyzsh"&gt;Oh My Zsh&lt;/a&gt;
 
 * [Oh My Zsh, 『 安装 & 配置 』](https://zhuanlan.zhihu.com/p/35283688)
 

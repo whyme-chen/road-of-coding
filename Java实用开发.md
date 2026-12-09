@@ -62,7 +62,7 @@ DO 现在主要有两个版本：
    * 使用设计模式
    * 使用封装、继承、多态等特性，是代码尽量遵循软件设计原则
 
-## <a id= 'tools'>开源第三方工具包</a>
+## &lt;a id= 'tools'&gt;开源第三方工具包&lt;/a&gt;
 
 参考：https://pdai.tech/md/develop/package/dev-package-x-overview.html
 
@@ -187,21 +187,21 @@ Dozer是Java Bean到Java Bean映射器，它以递归方式将数据从一个对
 dozer的maven坐标：
 
 ~~~xml
-<dependency>
-    <groupId>com.github.dozermapper</groupId>
-    <artifactId>dozer-core</artifactId>
-    <version>6.5.0</version>
-</dependency>
+&lt;dependency&gt;
+    &lt;groupId&gt;com.github.dozermapper&lt;/groupId&gt;
+    &lt;artifactId&gt;dozer-core&lt;/artifactId&gt;
+    &lt;version&gt;6.5.0&lt;/version&gt;
+&lt;dependency&gt;
 ~~~
 
 为了简化使用方式，dozer还提供了starter，其maven坐标为：
 
 ~~~xml
-<dependency>
-    <groupId>com.github.dozermapper</groupId>
-    <artifactId>dozer-spring-boot-starter</artifactId>
-    <version>6.5.0</version>
-</dependency>
+&lt;dependency&gt;
+    &lt;groupId&gt;com.github.dozermapper&lt;/groupId&gt;
+    &lt;artifactId&gt;dozer-spring-boot-starter&lt;/artifactId&gt;
+    &lt;version&gt;6.5.0&lt;/version&gt;
+&lt;dependency&gt;
 ~~~
 
 ### Lombok
@@ -231,11 +231,11 @@ dozer的maven坐标：
 2. 使用
 
    ~~~xml
-   <dependency>
-       <groupId>com.alibaba</groupId>
-       <artifactId>fastjson</artifactId>
-       <version>1.2.79</version>
-   </dependency>
+   &lt;dependency&gt;
+       &lt;groupId&gt;com.alibaba&lt;/groupId&gt;
+       &lt;artifactId&gt;fastjson&lt;/artifactId&gt;
+       &lt;version&gt;1.2.79&lt;/version&gt;
+   &lt;dependency&gt;
    ~~~
 
 ## 字符集
@@ -285,11 +285,11 @@ AntiSamy是OWASP的一个开源项目，通过对用户输入的 HTML / CSS / Ja
 AntiSamy的maven坐标：
 
 ~~~xml
-<dependency>
-  <groupId>org.owasp.antisamy</groupId>
-  <artifactId>antisamy</artifactId>
-  <version>1.5.7</version>
-</dependency>
+&lt;dependency&gt;
+  &lt;groupId&gt;org.owasp.antisamy&lt;groupId&gt;
+  &lt;artifactId&gt;antisamy&lt;artifactId&gt;
+  &lt;version&gt;1.5.7&lt;version&gt;
+&lt;dependency&gt;
 ~~~
 
 ### SQL注入攻击
@@ -582,7 +582,7 @@ import java.time.LocalDateTime;
  **/
 @Data
 @Accessors(chain = true)
-public class ApiResult<T> {
+public class ApiResult&lt;T&gt; {
 
     /**
      * 返回码
@@ -616,36 +616,36 @@ public class ApiResult<T> {
         this(returnCodeEnum, null);
     }
 
-    public static <T> ApiResult<T> success() {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), ReturnCodeEnum.SUCCESS.getMessage(), null);
+    public static &lt;T&gt; ApiResult&lt;T&gt; success() {
+        return new ApiResult&lt;T&gt;(ReturnCodeEnum.SUCCESS.getCode(), ReturnCodeEnum.SUCCESS.getMessage(), null);
     }
 
-    public static <T> ApiResult<T> success(String msg) {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), msg, null);
+    public static &lt;T&gt; ApiResult&lt;T&gt; success(String msg) {
+        return new ApiResult&lt;T&gt;(ReturnCodeEnum.SUCCESS.getCode(), msg, null);
     }
 
-    public static <T> ApiResult<T> success(T data) {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), ReturnCodeEnum.SUCCESS.getMessage(), data);
+    public static &lt;T&gt; ApiResult&lt;T&gt; success(T data) {
+        return new ApiResult&lt;T&gt;(ReturnCodeEnum.SUCCESS.getCode(), ReturnCodeEnum.SUCCESS.getMessage(), data);
     }
 
-    public static <T> ApiResult<T> success(String msg, T data) {
-        return new ApiResult<T>(ReturnCodeEnum.SUCCESS.getCode(), msg, data);
+    public static &lt;T&gt; ApiResult&lt;T&gt; success(String msg, T data) {
+        return new ApiResult&lt;T&gt;(ReturnCodeEnum.SUCCESS.getCode(), msg, data);
     }
 
-    public static <T> ApiResult<T> error() {
-        return new ApiResult<T>(ReturnCodeEnum.UNKNOWN_ERROR.getCode(), ReturnCodeEnum.UNKNOWN_ERROR.getMessage(), null);
+    public static &lt;T&gt; ApiResult&lt;T&gt; error() {
+        return new ApiResult&lt;T&gt;(ReturnCodeEnum.UNKNOWN_ERROR.getCode(), ReturnCodeEnum.UNKNOWN_ERROR.getMessage(), null);
     }
 
-    public static <T> ApiResult<T> error(String msg) {
-        return new ApiResult<T>(ReturnCodeEnum.UNKNOWN_ERROR.getCode(), msg, null);
+    public static &lt;T&gt; ApiResult&lt;T&gt; error(String msg) {
+        return new ApiResult&lt;T&gt;(ReturnCodeEnum.UNKNOWN_ERROR.getCode(), msg, null);
     }
 
-    public static <T> ApiResult<T> error(ReturnCodeEnum returnCodeEnum) {
-        return new ApiResult<T>(returnCodeEnum.getCode(), returnCodeEnum.getMessage(), null);
+    public static &lt;T&gt; ApiResult&lt;T&gt; error(ReturnCodeEnum returnCodeEnum) {
+        return new ApiResult&lt;T&gt;(returnCodeEnum.getCode(), returnCodeEnum.getMessage(), null);
     }
 
-    public static <T> ApiResult<T> error(ReturnCodeEnum returnCodeEnum, T data) {
-        return new ApiResult<T>(returnCodeEnum.getCode(), returnCodeEnum.getMessage(), data);
+    public static &lt;T&gt; ApiResult&lt;T&gt; error(ReturnCodeEnum returnCodeEnum, T data) {
+        return new ApiResult&lt;T&gt;(returnCodeEnum.getCode(), returnCodeEnum.getMessage(), data);
     }
 }
 ~~~

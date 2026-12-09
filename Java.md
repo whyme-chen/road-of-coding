@@ -1376,11 +1376,11 @@ public class LambdaDemo3 {
      > 双列集合：转换为单列集合后创建
      >
      > ~~~java
-     > Map<String,Integer> map=new HashMap<>();
+     > Map&lt;String,Integer&gt; map=new HashMap<>();
      > map.put(1,"chen");
      > map.put(2,"wang");
      > map.put(3,"li");
-     > Stream<Map<String,Integer>> steam = map.entrySet().stream();
+     > Stream<Map&lt;String,Integer&gt;> steam = map.entrySet().stream();
      > ~~~
 
    * 中间操作
@@ -1700,8 +1700,8 @@ public class MyException extends Exception{
     */
    public class GenericsWildCard {
        public static void main(String[] args) {
-           ArrayList<BENGCI> bengcis = new ArrayList<>();
-           ArrayList<BAOMA> baomas = new ArrayList<>();
+           ArrayList&lt;BENGCI&gt; bengcis = new ArrayList<>();
+           ArrayList&lt;BAOMA&gt; baomas = new ArrayList<>();
    
            compete(bengcis);
            compete(baomas);
@@ -1741,7 +1741,7 @@ public class MyException extends Exception{
     * 泛型类
     在类的名字后加上泛型标识
     */
-   public class MyArrayList<E> {
+   public class MyArrayList&lt;E&gt; {
        
        private E list;
        
@@ -1755,12 +1755,12 @@ public class MyException extends Exception{
    
    }
    // 子类是泛型类，则子类的泛型（标识）需要与父类泛型（标识）保持一致
-   public MyChildrenList<T> extends MyArrayList<T>{
+   public MyChildrenList&lt;T&gt; extends MyArrayList&lt;T&gt;{
        
    }
    
    // 子类不是泛型类，父类要明确泛型数据类型
-   public MyChildrenList extends MyArrayList<String>{
+   public MyChildrenList extends MyArrayList&lt;String&gt;{
        
    }
    ```
@@ -1770,7 +1770,7 @@ public class MyException extends Exception{
    ```java
    package generics;
    
-   public interface Date<T> {
+   public interface Date&lt;T&gt; {
        public void add(T t);
        public void delete(T t);
    }
@@ -1783,12 +1783,12 @@ public class MyException extends Exception{
         * 泛型方法
         * 作用：方法中可以使用泛型接受一切实际类型的参数，方法更具备通用性
         * 形式：
-        *  public <T> void print(T t){}
+        *  public &lt;T&gt; void print(T t){}
         *
         *  自定义一个打印数组的方法
         * @param arr
         */
-       public static <E> void print(E[] arr){
+       public static &lt;E&gt; void print(E[] arr){
            if (arr!=null){
                StringBuilder builder = new StringBuilder("[");
                for (int i = 0; i < arr.length; i++) {
@@ -1817,7 +1817,7 @@ public class MyException extends Exception{
     
         public static void main(String[] args) throws Exception {
     
-            ArrayList<Integer> list = new ArrayList<Integer>();
+            ArrayList&lt;Integer&gt; list = new ArrayList&lt;Integer&gt;();
     
             list.add(1);  //这样调用 add 方法只能存储整形，因为泛型类型的实例为 Integer
     
@@ -1954,7 +1954,7 @@ import java.util.LinkedList;
 public class LinkedListDemo {
     public static void main(String[] args) {
         /*栈*/
-        LinkedList<String> stack = new LinkedList<>();
+        LinkedList&lt;String&gt; stack = new LinkedList<>();
 
         /*入栈*/
         stack.addFirst("第1颗子弹");
@@ -1971,7 +1971,7 @@ public class LinkedListDemo {
 
 
         /*队列*/
-        LinkedList<String> queue = new LinkedList<>();
+        LinkedList&lt;String&gt; queue = new LinkedList<>();
 
         /*入队*/
         queue.addLast("排第1");
@@ -2877,7 +2877,7 @@ public class Thread extends Object implements Runnable {}
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 
-class MyThread implements Callable<String>{
+class MyThread implements Callable&lt;String&gt;{
     @Override
     public String call() throw Exception{
         for(int i=0;i<10;i++){
@@ -2889,7 +2889,7 @@ class MyThread implements Callable<String>{
 
 public class ThreadDemo{
     public static void mainf(String[] args) throw Exception{
-        FutureTask<String> task=new FutureTask<>(new MyThread());
+        FutureTask&lt;String&gt; task=new FutureTask<>(new MyThread());
         new Thread(task).start();
         System.out.println("【线程返回数据】："+task.get());
     }
@@ -3192,7 +3192,7 @@ public class ThreadDemo{
        /**
         * 任务队列集合
         */
-       private List<Runnable> taskQueue = Collections.synchronizedList(new LinkedList<>());
+       private List&lt;Runnable&gt; taskQueue = Collections.synchronizedList(new LinkedList<>());
    
        /**
         * 任务队列的长度
@@ -3269,9 +3269,9 @@ public class ThreadDemo{
    
        private String threadName;
    
-       private List<Runnable> tasks;
+       private List&lt;Runnable&gt; tasks;
    
-       public ThreadWorkerDemo(String threadName, List<Runnable> tasks) {
+       public ThreadWorkerDemo(String threadName, List&lt;Runnable&gt; tasks) {
            this.threadName = threadName;
            this.tasks = tasks;
        }
@@ -3415,7 +3415,7 @@ public class ReflectDemo {
         person.setId("123456789");
         Class<? extends Person> personClass = person.getClass();
 //        Class<?> personClass = Class.forName("reflect.Person");
-//        Class<Person> personClass = Person.class;
+//        Class&lt;Person&gt; personClass = Person.class;
         System.out.println("成员变量");
         for (Field field : personClass.getFields()) {
             System.out.println(field);
@@ -3757,7 +3757,7 @@ public class Test04 {
    @Property(className = "reflect.Person",methodName = "eat")
    public class ReflectDemo {
        public static void main(String[] args) throws IOException, InstantiationException, IllegalAccessException, InvocationTargetException {
-           Class<ReflectDemo> reflectDemoClass = ReflectDemo.class;
+           Class&lt;ReflectDemo&gt; reflectDemoClass = ReflectDemo.class;
            Property annotation = reflectDemoClass.getAnnotation(Property.class);
            String className = annotation.className();
            String methodName = annotation.methodName();
@@ -4684,8 +4684,8 @@ public class JDBCTemplateDemo2 {
     @Test
     public void test1(){
         String sql = "select * from user";
-        List<Map<String, Object>> maps = jdbcTemplate.queryForList(sql);
-        for (Map<String, Object> map : maps) {
+        List<Map&lt;String, Object&gt;> maps = jdbcTemplate.queryForList(sql);
+        for (Map&lt;String, Object&gt; map : maps) {
             System.out.println(map);
         }
 
@@ -4694,14 +4694,14 @@ public class JDBCTemplateDemo2 {
     @Test
     public void test2(){
         String sql = "select * from user where id = ?";
-        Map<String, Object> stringObjectMap = jdbcTemplate.queryForMap(sql, 1);
+        Map&lt;String, Object&gt; stringObjectMap = jdbcTemplate.queryForMap(sql, 1);
         System.out.println(stringObjectMap);
     }
 
     @Test
     public void test3(){
         String sql = "select * from user";
-//        List<User> users = jdbcTemplate.query(sql, new RowMapper<User>() {
+//        List&lt;User&gt; users = jdbcTemplate.query(sql, new RowMapper&lt;User&gt;() {
 //            @Override
 //            public User mapRow(ResultSet resultSet, int i) throws SQLException {
 //                User user = new User();
@@ -4711,7 +4711,7 @@ public class JDBCTemplateDemo2 {
 //                return user;
 //            }
 //        });
-        List<User> users = jdbcTemplate.query(sql, new BeanPropertyRowMapper<User>(User.class));
+        List&lt;User&gt; users = jdbcTemplate.query(sql, new BeanPropertyRowMapper&lt;User&gt;(User.class));
         for (User u :users) {
             System.out.println(u);
         }
@@ -4759,12 +4759,12 @@ public class JDBCTemplateDemo2 {
    
    ```xml
    <?xml version="1.0" encoding="UTF-8"?><!--xml声明,声明版本和字符编码-->
-   <note><!--根元素-->
-       <to>Tove</to><!--子元素-->
-       <from>Jani</from><!--子元素-->
-       <heading>Reminder</heading><!--子元素-->
-       <body>Don't forget me</body><!--子元素-->
-   </note>
+   &lt;note&gt;<!--根元素-->
+       &lt;to&gt;Tove&lt;/to&gt;<!--子元素-->
+       &lt;from&gt;Jani&lt;/from&gt;<!--子元素-->
+       &lt;heading&gt;Reminder&lt;/heading&gt;<!--子元素-->
+       &lt;body&gt;Don't forget me&lt;/body&gt;<!--子元素-->
+   &lt;/note&gt;
    ```
    
    说明：
@@ -4872,12 +4872,12 @@ public class JDBCTemplateDemo2 {
 ```xml
 ?xml version="1.0" encoding="ISO-8859-1"?>
 <!DOCTYPE note SYSTEM "Note.dtd"><!--声明对外部DTD文件的引用-->
-<note>
-<to>Tove</to>
-<from>Jani</from>
-<heading>Reminder</heading>
-<body>Don't forget me this weekend!</body>
-</note>
+&lt;note&gt;
+&lt;to&gt;Tove&lt;/to&gt;
+&lt;from&gt;Jani&lt;/from&gt;
+&lt;heading&gt;Reminder&lt;/heading&gt;
+&lt;body&gt;Don't forget me this weekend!&lt;/body&gt;
+&lt;/note&gt;
 ```
 
 ​    DTD的目的是定义XML文档的结构，它使用一系列合法的元素来定义文档的结构。
@@ -4904,12 +4904,12 @@ public class JDBCTemplateDemo2 {
      <!DOCTYPE note [
          <!ELEMENT note (to,from,heading,body)>
      ]>
-     <note>
-         <to>Tove</to>
-         <from>Jani</from>
-         <heading>Reminder</heading>
-         <body>Don't forget me this weekend!</body>
-     </note>
+     &lt;note&gt;
+         &lt;to&gt;Tove&lt;/to&gt;
+         &lt;from&gt;Jani&lt;/from&gt;
+         &lt;heading&gt;Reminder&lt;/heading&gt;
+         &lt;body&gt;Don't forget me this weekend!&lt;/body&gt;
+     &lt;/note&gt;
      ```
    
    * 使用外部dtd文件（网络上的dtd文件）
@@ -5065,7 +5065,7 @@ public class JDBCTemplateDemo2 {
 
 4. Tomcat目录结构
 
-![image-20210206095655879](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20210206095655879.png)
+<!-- 图片缺失（原本地路径）：image-20210206095655879 -->
 
 5. 启动、访问
    
@@ -5086,7 +5086,7 @@ public class JDBCTemplateDemo2 {
      
      * 配置conf/server.xml文件
        
-       在<Host>标签体中配置<Context docBase="D:\hello" path="/hehe"/>
+       在&lt;Host&gt;标签体中配置&lt;Context docBase="D:\hello" path="/hehe"/&gt;
        
        docBase：项目存放路径
        
@@ -5146,21 +5146,21 @@ public class JDBCTemplateDemo2 {
    在web xml中配置
    
    ```
-   <servlet>
-       <servlet-name>demo1</servlet-name>
-       <servlet-class>cn.itcast.web.servlet.ServletDemo1</servlet-class>
-   </servlet>
-   <servlet-mapping>
-       <servlet-name>demo1</servlet-name>
-       <url-pattern>/demo1</url-pattern>
-   </servlet-mapping>
+   &lt;servlet&gt;
+       &lt;servlet-name&gt;demo1&lt;/servlet-name&gt;
+       &lt;servlet-class&gt;cn.itcast.web.servlet.ServletDemo1&lt;/servlet-class&gt;
+   &lt;/servlet&gt;
+   &lt;servlet-mapping&gt;
+       &lt;servlet-name&gt;demo1&lt;/servlet-name&gt;
+       &lt;url-pattern&gt;/demo1&lt;/url-pattern&gt;
+   &lt;/servlet-mapping&gt;
    ```
 
 #### 底层逻辑执行原理
 
 1. 当服务器接收到客户端浏览器的请求后，会解析请求URL路径，获取访问的Servlet资源路径
-2. 查找web.xml文件，是否有对象的<utl-pattern>标签内容
-3. 如果有，则再找到对应的<servlet-class>全类名
+2. 查找web.xml文件，是否有对象的&lt;utl-pattern&gt;标签内容
+3. 如果有，则再找到对应的&lt;servlet-class&gt;全类名
 4. tomcat会将字节码文件加载进内存，并且创建其对象
 5. 调用其方法
 
@@ -5177,9 +5177,9 @@ public class JDBCTemplateDemo2 {
      ```
      <!--        指定servlet的创建时间
                  1.第一次被访问时，创建
-                     <load-on-startup>的值为负数
+                     &lt;load-on-startup&gt;的值为负数
                  2.在服务器启动时，创建
-                     <load-on-startup>的值为0或正整数
+                     &lt;load-on-startup&gt;的值为0或正整数
      -->
      ```
    
@@ -5346,7 +5346,7 @@ HttpServlet --抽象类
      * 获取请求头数据
        * 方法
          * 通过请求头的名称获取请求头的值：String getHeader(String name)
-         * 获取所有请求头名称：Enumeration<String> getHeaderNames()
+         * 获取所有请求头名称：Enumeration&lt;String&gt; getHeaderNames()
      * 获取请求体数据
        * 请求体：只有POST请求方式才有请求体，在请求体中封装了POST请求的请求参数
        * 步骤：
@@ -5358,8 +5358,8 @@ HttpServlet --抽象类
      * 获取请求参数通用方式
        * String getParameter(String name) ：根据参数名称获取参数值
        * String[ ] getParameterValues(String name) ：根据参数名称获取参数值数组
-       * Enumeration<String> getParameterNames()：获取所有请求的参数名称
-       * Map<String,String[ ]> getParameterMap()：获取所有参数的map集合
+       * Enumeration&lt;String&gt; getParameterNames()：获取所有请求的参数名称
+       * Map&lt;String,String[ ]&gt; getParameterMap()：获取所有参数的map集合
        * 中文乱码问题的解决
          * get方式：tomcat自动解决乱码问题
          * post方式：获取参数前需要设置request编码（request.setCharacterEncoding("utf-8")）
@@ -5483,7 +5483,7 @@ HttpServlet --抽象类
                try {
                    String sql="select * from user where username=? and password=?";
                    User user = template.queryForObject(sql,
-                           new BeanPropertyRowMapper<User>(User.class),
+                           new BeanPropertyRowMapper&lt;User&gt;(User.class),
                            loginUser.getName(), loginUser.getPassword());
                    return user;
                }catch (Exception e){
@@ -6298,49 +6298,51 @@ HttpServlet --抽象类
   
   ```jsp
   <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+~~~html
   <html>
   <head>
       <title>login</title>
       <script type="text/javascript">
+~~~
           window.onload = function () {
               document.getElementById("img").onclick = function () {
                   this.src = "/UserLogin/CheckCodeServlet?time="+new Date().getTime();
               }
           }
-      </script>
-      <style type="text/css" rel="stylesheet">
+      &lt;/script&gt;
+      &lt;style type="text/css" rel="stylesheet"&gt;
           div{
               color: red;
           }
-      </style>
-  </head>
-  <body>
-      <form action="/UserLogin/LoginServlet" method="post">
-          <table>
-              <tr>
-                  <td>用户名</td>
-                  <td><input type="text" name="username"></td>
-              </tr>
-              <tr>
-                  <td>密码</td>
-                  <td><input type="password" name="password"></td>
-              </tr>
-              <tr>
-                  <td>验证码</td>
-                  <td><input type="text" name="checkCode"></td>
-              </tr>
-              <tr align="center">
-                  <td colspan="2" ><img id="img" src="/UserLogin/CheckCodeServlet"></td>
-              </tr>
-              <tr align="center">
-                  <td colspan="2" ><input type="submit" value="登录"></td>
-              </tr>
-          </table>
-      </form>
-      <div><%=request.getAttribute("cc_error") == null ? "" : request.getAttribute("cc_error")%></div>
-      <div><%=request.getAttribute("login_error") == null ? "" : request.getAttribute("login_error")%></div>
-  </body>
-  </html>
+      &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+      &lt;form action="/UserLogin/LoginServlet" method="post"&gt;
+          &lt;table&gt;
+              &lt;tr&gt;
+                  &lt;td&gt;用户名&lt;/td&gt;
+                  &lt;td&gt;&lt;input type="text" name="username"&gt;&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                  &lt;td&gt;密码&lt;/td&gt;
+                  &lt;td&gt;&lt;input type="password" name="password"&gt;&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr&gt;
+                  &lt;td&gt;验证码&lt;/td&gt;
+                  &lt;td&gt;&lt;input type="text" name="checkCode"&gt;&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr align="center"&gt;
+                  &lt;td colspan="2" &gt;&lt;img id="img" src="/UserLogin/CheckCodeServlet"&gt;&lt;/td&gt;
+              &lt;/tr&gt;
+              &lt;tr align="center"&gt;
+                  &lt;td colspan="2" &gt;&lt;input type="submit" value="登录"&gt;&lt;/td&gt;
+              &lt;/tr&gt;
+          &lt;/table&gt;
+      &lt;/form&gt;
+      &lt;div&gt;<%=request.getAttribute("cc_error") == null ? "" : request.getAttribute("cc_error")%>&lt;/div&gt;
+      &lt;div&gt;<%=request.getAttribute("login_error") == null ? "" : request.getAttribute("login_error")%>&lt;/div&gt;
+  &lt;/body&gt;
+  &lt;/html&gt;
   ```
 
 * success.jsp
@@ -6348,17 +6350,19 @@ HttpServlet --抽象类
   ```jsp
   <%@ page import="cn.itcast.domain.User" %>
   <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+~~~html
   <html>
   <head>
       <title>success</title>
   </head>
   <body>
       <%
+~~~
           User user=(User)request.getSession().getAttribute("user");
       %>
-      <h1><%=user.getUsername()%>,欢迎您！</h1>
-  </body>
-  </html>
+      &lt;h1&gt;<%=user.getUsername()%>,欢迎您！&lt;/h1&gt;
+  &lt;/body&gt;
+  &lt;/html&gt;
   ```
 
 ## 令牌技术token
@@ -6523,6 +6527,7 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
    * 编写页面
 
      ```html
+~~~html
      <!DOCTYPE html>
      <html lang="en" xmlns:th="http://www.thymeleaf.org">
      <head>
@@ -6535,6 +6540,7 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
          <h1 th:text="${str}"></h1>
      </body>
      </html>
+~~~
      ```
 
 4. 常用语法标签
@@ -6667,7 +6673,7 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
    >    
    >    * 获取客户端相关信息
    >      
-   >      ![image-20211112193622070](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20211112193622070.png)
+   >      <!-- 图片缺失（原本地路径）：image-20211112193622070 -->
    >    
    >    * 在作用域中管理属性：setAttribute（），getAttribute（），removeAttribute（）
    >    
@@ -6681,7 +6687,7 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
    >    
    >    * 设置输出缓冲
    >      
-   >      ![image-20211112194500530](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20211112194500530.png)
+   >      <!-- 图片缺失（原本地路径）：image-20211112194500530 -->
    >    
    >    * 处理HTTP文件头：setContentType（），setHeader（）
    > 
@@ -6689,7 +6695,7 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
    >    
    >    * session中常用方法
    >      
-   >      ![image-20211112195036752](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20211112195036752.png)
+   >      <!-- 图片缺失（原本地路径）：image-20211112195036752 -->
    > 
    > 4. out：通过out对象向客户端浏览器输出信息并管理应用服务器的输出缓冲区
    >    
@@ -6697,7 +6703,7 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
    >    
    >    * 管理相应缓冲区：clear（），clearBuffer（）
    >      
-   >      ![image-20211112200846954](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20211112200846954.png)
+   >      <!-- 图片缺失（原本地路径）：image-20211112200846954 -->
    > 
    > 5. application：用于保存所有应用程序中的共有数据，在服务器启动时自动创建，服务器停止时自动销毁
    >    
@@ -6705,17 +6711,17 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
    > 
    > 6. pageContext：可以通过该对象获得其他内置对象
    >    
-   >    ![image-20211112201007238](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20211112201007238.png)
+   >    <!-- 图片缺失（原本地路径）：image-20211112201007238 -->
    > 
    > 7. page：代表JSP页面本身，只在JSP页面内才是合法的
    > 
    > 8. config：获得服务器的配置信息
    >    
-   >    ![image-20211112201203556](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20211112201203556.png)
+   >    <!-- 图片缺失（原本地路径）：image-20211112201203556 -->
    > 
    > 9. exception：只用在包含“isErrorPage=true”的页面才可以使用
    >    
-   >    ![image-20211112201433931](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20211112201433931.png)
+   >    <!-- 图片缺失（原本地路径）：image-20211112201433931 -->
 
 ### EL表达式
 
@@ -6917,16 +6923,16 @@ Token是一种用于身份验证和授权的令牌。在计算机系统中，Tok
             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
             version="4.0">
    
-       <filter>
-           <filter-name>demo2</filter-name>
-           <filter-class>cn.itcast.filter.FilterDemo2</filter-class>
-       </filter>
-       <filter-mapping>
-           <filter-name>demo2</filter-name>
+       &lt;filter&gt;
+           &lt;filter-name&gt;demo2&lt;/filter-name&gt;
+           &lt;filter-class&gt;cn.itcast.filter.FilterDemo2&lt;/filter-class&gt;
+       &lt;/filter&gt;
+       &lt;filter-mapping&gt;
+           &lt;filter-name&gt;demo2&lt;/filter-name&gt;
            <!--        拦截路径-->
-           <url-pattern>/*</url-pattern>
-       </filter-mapping>
-   </web-app>
+           &lt;url-pattern&gt;/*&lt;/url-pattern&gt;
+       &lt;/filter-mapping&gt;
+   &lt;web-app&gt;
    ~~~
    
 4. 拦截配置
@@ -7311,18 +7317,18 @@ JPA是官方推出的Java持久层操作标准（现主要使用Hibernate实现�
 
    ~~~xml
        <!--Slf4j日志门面-->
-       <dependency>
-         <groupId>org.slf4j</groupId>
-         <artifactId>slf4j-api</artifactId>
-         <version>2.0.4</version>
-       </dependency>
+       &lt;dependency&gt;
+         &lt;groupId&gt;org.slf4j&lt;/groupId&gt;
+         &lt;artifactId&gt;slf4j-api&lt;/artifactId&gt;
+         &lt;version&gt;2.0.4&lt;/version&gt;
+       &lt;/dependency&gt;
    
        <!--Slf4j简单内置实现-->
-       <dependency>
-         <groupId>org.slf4j</groupId>
-         <artifactId>slf4j-simple</artifactId>
-         <version>2.0.4</version>
-       </dependency>
+       &lt;dependency&gt;
+         &lt;groupId&gt;org.slf4j&lt;/groupId&gt;
+         &lt;artifactId&gt;slf4j-simple&lt;/artifactId&gt;
+         &lt;version&gt;2.0.4&lt;/version&gt;
+       &lt;/dependency&gt;
    ~~~
 
 2. 使用示例
@@ -7379,16 +7385,16 @@ JPA是官方推出的Java持久层操作标准（现主要使用Hibernate实现�
    导入依赖：
 
    ~~~xml
-   <dependency>
-   <groupId>org.slf4j</groupId>
-   <artifactId>slf4j-api</artifactId>
-   <version>1.7.25</version>
-   </dependency>
-   <dependency>
-   <groupId>ch.qos.logback</groupId>
-   <artifactId>logback-classic</artifactId>
-   <version>1.2.3</version>
-   </dependency>
+   &lt;dependency&gt;
+   &lt;groupId&gt;org.slf4j&lt;groupId&gt;
+   &lt;artifactId&gt;slf4j-api&lt;artifactId&gt;
+   &lt;version&gt;1.7.25&lt;version&gt;
+   &lt;dependency&gt;
+   &lt;dependency&gt;
+   &lt;groupId&gt;ch.qos.logback&lt;groupId&gt;
+   &lt;artifactId&gt;logback-classic&lt;artifactId&gt;
+   &lt;version&gt;1.2.3&lt;version&gt;
+   &lt;dependency&gt;
    ~~~
 
    配置相关信息，如日志类型，级别等。logback会依次读取以下名字和类型配置文件：
@@ -7431,13 +7437,13 @@ JPA是官方推出的Java持久层操作标准（现主要使用Hibernate实现�
 
      ```xml
      <?xml version="1.0" encoding="UTF-8"?>
-     <included>
-         <contextName>logback</contextName>
+     &lt;included&gt;
+         &lt;contextName&gt;logback&lt;/contextName&gt;
          <!-- 
      		name的值是变量的名称，value的值时变量定义的值
      		定义变量后，可以使“${}”来使用变量
      	-->
-         <property name="log.path" value="d:\\logs" />
+         &lt;property name="log.path" value="d:\\logs" /&gt;
      <!-- 彩色日志 -->
      <!-- 彩色日志依赖的渲染类 -->
      <conversionRule 
@@ -7445,48 +7451,48 @@ JPA是官方推出的Java持久层操作标准（现主要使用Hibernate实现�
                converterClass="org.springframework.boot.logging.logback.ColorConverter" />
      <conversionRule 
                conversionWord="wex" converterClass="org.springframework.boot.logging.logback.WhitespaceThrowableProxyConverter" />
-     <conversionRule conversionWord="wEx" converterClass="org.springframework.boot.logging.logback.ExtendedWhitespaceThrowableProxyConverter" />
+     &lt;conversionRule conversionWord="wEx" converterClass="org.springframework.boot.logging.logback.ExtendedWhitespaceThrowableProxyConverter" /&gt;
      <!-- 彩色日志格式 -->
-     <property name="CONSOLE_LOG_PATTERN" value="${CONSOLE_LOG_PATTERN:-%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}}"/>
+     &lt;property name="CONSOLE_LOG_PATTERN" value="${CONSOLE_LOG_PATTERN:-%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}}"/&gt;
      
      <!--输出到控制台-->
-     <appender name="LOG_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-         <encoder>
-             <Pattern>${CONSOLE_LOG_PATTERN}</Pattern>
+     &lt;appender name="LOG_CONSOLE" class="ch.qos.logback.core.ConsoleAppender"&gt;
+         &lt;encoder&gt;
+             &lt;Pattern&gt;${CONSOLE_LOG_PATTERN}&lt;/Pattern&gt;
              <!-- 设置字符集 -->
-             <charset>UTF-8</charset>
-         </encoder>
-     </appender>
+             &lt;charset&gt;UTF-8&lt;/charset&gt;
+         &lt;/encoder&gt;
+     &lt;/appender&gt;
      
      <!--输出到文件-->
-     <appender name="LOG_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+     &lt;appender name="LOG_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender"&gt;
          <!-- 正在记录的日志文件的路径及文件名 -->
-         <file>${log.path}/logback.log</file>
+         &lt;file&gt;${log.path}/logback.log&lt;/file&gt;
          <!--日志文件输出格式-->
-         <encoder>
-             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
-             <charset>UTF-8</charset>
-         </encoder>
+         &lt;encoder&gt;
+             &lt;pattern&gt;%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n&lt;/pattern&gt;
+             &lt;charset&gt;UTF-8&lt;/charset&gt;
+         &lt;/encoder&gt;
          <!-- 日志记录器的滚动策略，按日期，按大小记录 -->
-         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+         &lt;rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy"&gt;
              <!-- 每天日志归档路径以及格式 -->
-             <fileNamePattern>${log.path}/info/log-info-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
-             <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
-                 <maxFileSize>100MB</maxFileSize>
-             </timeBasedFileNamingAndTriggeringPolicy>
+             &lt;fileNamePattern&gt;${log.path}/info/log-info-%d{yyyy-MM-dd}.%i.log&lt;/fileNamePattern&gt;
+             &lt;timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP"&gt;
+                 &lt;maxFileSize&gt;100MB&lt;/maxFileSize&gt;
+             &lt;/timeBasedFileNamingAndTriggeringPolicy&gt;
              <!--日志文件保留天数-->
-             <maxHistory>15</maxHistory>
-         </rollingPolicy>
-     </appender>
+             &lt;maxHistory&gt;15&lt;/maxHistory&gt;
+         &lt;/rollingPolicy&gt;
+     &lt;/appender&gt;
      ```
      ~~~xml
      <?xml version="1.0" encoding="UTF-8"?>
-     <configuration>
+     &lt;configuration&gt;
          <!--引入其他配置文件-->
-         <include resource="logback-base.xml" />
+         &lt;include resource="logback-base.xml" /&gt;
          <!--
-         <logger>用来设置某一个包或者具体的某一个类的日志打印级别、
-         以及指定<appender>。<logger>仅有一个name属性，
+         &lt;logger&gt;用来设置某一个包或者具体的某一个类的日志打印级别、
+         以及指定&lt;appender&gt;。&lt;logger&gt;仅有一个name属性，
          一个可选的level和一个可选的addtivity属性。
          name:用来指定受此logger约束的某一个包或者具体的某一个类。
          level:用来设置打印级别，大小写无关：TRACE, DEBUG, INFO, WARN, ERROR, ALL 和 OFF，
@@ -7495,28 +7501,28 @@ JPA是官方推出的Java持久层操作标准（现主要使用Hibernate实现�
           -->
      
          <!--开发环境-->
-         <springProfile name="dev">
-             <logger name="cn.itcast.controller" additivity="false" level="debug">
-                 <appender-ref ref="LOG_CONSOLE"/>
-             </logger>
-         </springProfile>
+         &lt;springProfile name="dev"&gt;
+             &lt;logger name="cn.itcast.controller" additivity="false" level="debug"&gt;
+                 &lt;appender-ref ref="LOG_CONSOLE"/&gt;
+             &lt;/logger&gt;
+         &lt;/springProfile&gt;
          <!--生产环境-->
-         <springProfile name="pro">
-             <logger name="cn.itcast.controller" additivity="false" level="info">
-                 <appender-ref ref="LOG_FILE"/>
-             </logger>
-         </springProfile>
+         &lt;springProfile name="pro"&gt;
+             &lt;logger name="cn.itcast.controller" additivity="false" level="info"&gt;
+                 &lt;appender-ref ref="LOG_FILE"/&gt;
+             &lt;/logger&gt;
+         &lt;/springProfile&gt;
      
          <!--
          root节点是必选节点，用来指定最基础的日志输出级别，只有一个level属性
          level:设置打印级别，大小写无关：TRACE, DEBUG, INFO, WARN, ERROR, ALL 和 OFF 默认是DEBUG
          可以包含零个或多个元素，标识这个appender将会添加到这个logger。
          -->
-         <root level="info">
-             <appender-ref ref="LOG_CONSOLE" />
-             <appender-ref ref="LOG_FILE" />
-         </root>
-     </configuration>
+         &lt;root level="info"&gt;
+             &lt;appender-ref ref="LOG_CONSOLE" /&gt;
+             &lt;appender-ref ref="LOG_FILE" /&gt;
+         &lt;/root&gt;
+     &lt;/configuration&gt;
      ~~~
 
    * 编写application.yml配置文件
@@ -7664,11 +7670,11 @@ Springfox是一套可以帮助Java开发者自动生成API文档的工具，它�
 maven依赖：
 
 ```xml
-	<dependency>
-        <groupId>io.springfox</groupId>
-        <artifactId>springfox-boot-starter</artifactId>
-        <version>3.0.0</version>
-    </dependency>
+	&lt;dependency&gt;
+        &lt;groupId&gt;io.springfox&lt;/groupId&gt;
+        &lt;artifactId&gt;springfox-boot-starter&lt;/artifactId&gt;
+        &lt;version&gt;3.0.0&lt;/version&gt;
+    &lt;/dependency&gt;
 ```
 > 随着时间的推移，Swagger2.x终究成为历史，springfox-boot-starter的坐标从3.0.0版本（2020年7月14日）开始就一直没有更新；也得注意的是springfox-swagger2坐标和springfox-boot-start是一样的，但springfox-boot-start只有3.0.0版本。因此不推荐你使用springfox
 
@@ -7744,11 +7750,11 @@ SpringDoc除了可以生成Swagger UI风格的接口文档，还提供了ReDoc�
 坐标依赖：
 
 ~~~xml
-<dependency>
-    <groupId>org.springdoc</groupId>
-    <artifactId>springdoc-openapi-ui</artifactId>
-    <version>1.7.0</version>
-</dependency>
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+    &lt;artifactId&gt;springdoc-openapi-ui&lt;/artifactId&gt;
+    &lt;version&gt;1.7.0&lt;/version&gt;
+&lt;dependency&gt;
 ~~~
 
 > 说明：上面的坐标内部导入了Swagger3.0的原生依赖（我们只需要在SpringBoot导入springdoc-openapi-ui即可）

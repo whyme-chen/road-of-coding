@@ -840,7 +840,7 @@ html使用<!---->表示注释
    * 外部引入
    * 行内
 
-   注意：<script>标签中使用了src属性，则不能在标签内部写代码
+   注意：&lt;script&gt;标签中使用了src属性，则不能在标签内部写代码
 
 ## 基本语法
 
@@ -1860,7 +1860,7 @@ DOM是将标记型文档中所有内容（标签、文本、属性）都封装�
 
 ### DOM树
 
-![image-20210610161008121](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20210610161008121.png)
+<!-- 图片缺失（原本地路径）：image-20210610161008121 -->
 
 * 每个标签会被加载成DOM树上的一个元素节点对象
 * 每个标签的属性会被加载成DOM树上的一个属性节点对象
@@ -2973,7 +2973,7 @@ bootstrap是基于HTML、CSS、javaScript的前端框架。
    * 请求数据：JSON字符串转为java对象
    * 响应数据：java对象转为JSON字符串
 
-   > ![image-20220317155620854](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20220317155620854.png)
+   > <!-- 图片缺失（原本地路径）：image-20220317155620854 -->
    >
    > ```java
    > import com.alibaba.fastjson.JSON;
@@ -3102,7 +3102,7 @@ bootstrap是基于HTML、CSS、javaScript的前端框架。
      ~~~
 * 配置webpack
   
-  ![image-20220521123744928](C:\Users\hp\AppData\Roaming\Typora\typora-user-images\image-20220521123744928.png)
+  <!-- 图片缺失（原本地路径）：image-20220521123744928 -->
   
    * 空间
 
@@ -3181,6 +3181,7 @@ bootstrap是基于HTML、CSS、javaScript的前端框架。
   * v-model:value可以简写为v-model，应为v-model默认收集value的值
 
 
+~~~html
 	<!DOCTYPE html>
 	<html>
 		<head>
@@ -3204,6 +3205,8 @@ bootstrap是基于HTML、CSS、javaScript的前端框架。
 			});
 		</script>
 	</body>
+~~~
+
 #### el与data的两种写法
 
 data与el的2种写法：
@@ -3873,7 +3876,7 @@ data与el的2种写法：
     * 写法:
 
       ~~~
-       <style scoped> 
+       &lt;style scoped&gt; 
       ~~~
 
 11. 插槽：让父组件可以向子组件指定位置插入html结构， 也是一种组件间通信的方式，适用于父组件===>子组件。
@@ -3994,13 +3997,13 @@ data与el的2种写法：
 4. 使用
 
    ~~~vue
-   <template>
-   <div id="app">
-   	<router-link to="/home">Home</router-link><br>
-   	<router-link to="/about">About</router-link>
-   	<router-view></router-view>
-   </div>
-   </template>
+   &lt;template&gt;
+   &lt;div id="app"&gt;
+   	&lt;router-link to="/home"&gt;Home&lt;/router-link&gt;&lt;br&gt;
+   	&lt;router-link to="/about"&gt;About&lt;/router-link&gt;
+   	&lt;router-view&gt;&lt;/router-view&gt;
+   &lt;/div&gt;
+   &lt;/template&gt;
    ~~~
 
 > 注意点：
@@ -4040,7 +4043,7 @@ data与el的2种写法：
 2. 使用完整路径进行路由跳转
 
    ~~~vue
-   <router-link to="/home/message">Message</router-link>
+   &lt;router-link to="/home/message"&gt;Message&lt;router-link&gt;
    ~~~
 
 ### 命名路由
@@ -4080,14 +4083,14 @@ data与el的2种写法：
 
    ~~~vue
    //简化前使用path				
-   <router-link to="/home/message/detail">
+   &lt;router-link to="/home/message/detail"&gt;
        跳转
-   </router-link>
+   &lt;router-link&gt;
    
    //简化后可以使用name			
-   <router-link :to="{name='detail'}">
+   &lt;router-link :to="{name='detail'}"&gt;
        跳转
-   </router-link>
+   &lt;router-link&gt;
    ~~~
 
 ### 参数传递
@@ -4098,8 +4101,8 @@ data与el的2种写法：
 
    ~~~vue
    <!-- 跳转路由并传递query参数，to的字符串写法 -->
-   <router-link :to="`/home/message/detail?id=${m.id}&title=${m.title}`">
-       {{m.title}}</router-link>
+   &lt;router-link :to="`/home/message/detail?id=${m.id}&title=${m.title}`"&gt;
+       {{m.title}}&lt;/router-link&gt;
    				
    <!-- 跳转路由并传递query参数，to的对象写法 -->
    <router-link :to="{
@@ -4110,14 +4113,14 @@ data与el的2种写法：
    			}
    		}">
    		{{m.title}}
-   		</router-link>
+   		&lt;/router-link&gt;
    ~~~
 
 2. 接收参数
 
    ~~~vue
-   <li>消息编号:{{$route.query.id}}</li>
-   <li>消息标题:{{$route.query.title}}</li>
+   &lt;li&gt;消息编号:{{$route.query.id}}&lt;/li&gt;
+   &lt;li&gt;消息标题:{{$route.query.title}}&lt;/li&gt;
    ~~~
 
 #### params
@@ -4142,7 +4145,7 @@ data与el的2种写法：
 
    ~~~vue
    <!-- 路由跳转使用params参数 ，字符串写法-->
-   <router-link :to="`/home/message/detail/${m.id}/${m.title}`">{{m.title}}</router-link>
+   &lt;router-link :to="`/home/message/detail/${m.id}/${m.title}`"&gt;{{m.title}}&lt;router-link&gt;
    
    <!-- 跳转路由并传递param参数，to的对象写法 -->
    	<router-link :to="{
@@ -4153,7 +4156,7 @@ data与el的2种写法：
    		}
    	}">
    	{{m.title}}
-   	</router-link>
+   	&lt;/router-link&gt;
    ~~~
 
    > 注意：路由携带params参数时，若使用to的对象写法，则不能使用path配置项，必须使用name配置!
@@ -4176,10 +4179,10 @@ data与el的2种写法：
 
    ~~~vue
    <!-- 简写方式 -->
-   <router-link replace></router-link>
+   &lt;router-link replace&gt;&lt;router-link&gt;
    
    <!-- 完整方式 -->
-   <router-link :replace='true'></router-link>
+   &lt;router-link :replace='true'&gt;&lt;router-link&gt;
    ~~~
 
 ### 编程式路由导航
@@ -4219,9 +4222,9 @@ data与el的2种写法：
 2. 具体实现
 
    ~~~vue
-   <keep-alive include="组件名">
-   	<router-view></router-view>
-   </keep-alive>
+   &lt;keep-alive include="组件名"&gt;
+   	&lt;router-view&gt;&lt;/router-view&gt;
+   &lt;keep-alive&gt;
    ~~~
 
 ### 生命周期钩子
@@ -4376,13 +4379,13 @@ data与el的2种写法：
 官网API地址：https://uniapp.dcloud.io/api/request/request.html
 
 ~~~ vue
-<template>
-	<view>
-		<button type="default" @click="getData">发送请求</button>
-	</view>
-</template>
+&lt;template&gt;
+	&lt;view&gt;
+		&lt;button type="default" @click="getData"&gt;发送请求&lt;/button&gt;
+	&lt;view&gt;
+&lt;/template&gt;
 
-<script>
+&lt;script&gt;
 	export default {
 		data() {
 			return {
@@ -4405,11 +4408,11 @@ data与el的2种写法：
 			}
 		}
 	}
-</script>
+&lt;/script&gt;
 
-<style>
+&lt;style&gt;
 
-</style>
+&lt;/style&gt;
 
 ~~~
 
@@ -4491,6 +4494,7 @@ uni.setStorage({
 ### 快速上手
 
 ```html
+~~~html
 <!DOCTYPE html>
 <html>
 <head>
@@ -4500,20 +4504,23 @@ uni.setStorage({
   <link rel="stylesheet" href="./layui/css/layui.css">
 </head>
 <body>
+~~~
 
 <!-- 你的 HTML 代码 -->
 
+~~~html
 <script src="./layui/layui.js"></script>
 <script>
+~~~
 layui.use(['layer', 'form'], function(){
   var layer = layui.layer
   ,form = layui.form;
 
   layer.msg('Hello World');
 });
-</script> 
-</body>
-</html>
+&lt;/script&gt; 
+&lt;/body&gt;
+&lt;/html&gt;
 ```
 
 ### 页面元素
@@ -4523,6 +4530,7 @@ layui.use(['layer', 'form'], function(){
 #### 布局容器
 
 ```html
+~~~html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -4532,22 +4540,23 @@ layui.use(['layer', 'form'], function(){
 </head>
 <body>
     <!--
+~~~
         布局容器
             1. 固定宽度（两侧有留白）
             2. 完成宽度（占据屏幕的完整宽度）
      -->
 
     <!--固定宽度-->
-    <div class="layui-container" style="background: #00F7DE;height: 500px">
+    &lt;div class="layui-container" style="background: #00F7DE;height: 500px"&gt;
 
-    </div>
+    &lt;/div&gt;
     <!--完整宽度-->
-    <div class="layui-fluid" style="background: #00F7DE;height: 500px">
+    &lt;div class="layui-fluid" style="background: #00F7DE;height: 500px"&gt;
 
-    </div>
+    &lt;/div&gt;
 
-</body>
-</html>
+&lt;/body&gt;
+&lt;/html&gt;
 ```
 
 #### 栅格系统
@@ -4558,6 +4567,7 @@ layui.use(['layer', 'form'], function(){
 4. 列嵌套
 
 ```html
+~~~html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -4578,6 +4588,7 @@ layui.use(['layer', 'form'], function(){
     </div>
 </body>
 </html>
+~~~
 ```
 
 ## wti-form
