@@ -2,8 +2,6 @@
 title: Windows
 ---
 
-# Windows
-
 # 使用&技巧
 
 ## 基础概念

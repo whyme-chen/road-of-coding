@@ -4,8 +4,6 @@ title: GraphQL
 
 # GraphQL
 
-# GraphQL
-
 参考：
 * [GraphQL 官方文档](https://graphql.org/learn/)
 * [GraphQL | A query language for your API](https://graphql.cn/)

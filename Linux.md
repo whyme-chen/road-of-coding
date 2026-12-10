@@ -4,8 +4,6 @@ title: Linux
 
 # Linux
 
-# Linux
-
 ## Linux简介
 
 1. 不同应用领域的主流操作系统

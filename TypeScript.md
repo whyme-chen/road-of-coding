@@ -4,8 +4,6 @@ title: TypeScript
 
 # TypeScript
 
-# TypeScript
-
 ## 简介
 
 1. 简介

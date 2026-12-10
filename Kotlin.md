@@ -4,8 +4,6 @@ title: Kotlin
 
 # Kotlin
 
-# Kotlin
-
 官网：[Kotlin Programming Language (kotlinlang.org)](https://kotlinlang.org/)
 
 中文文档：[关于本书 · Kotlin 官方文档 中文版 (kotlincn.net)](https://book.kotlincn.net/)

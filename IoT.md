@@ -2,8 +2,6 @@
 title: IoT
 ---
 
-# IoT
-
 # IOT
 
 ## MQTT

@@ -2,8 +2,6 @@
 title: BuildTools
 ---
 
-# BuildTools
-
 # 基础理论
 
 **构建是指将源代码和资源文件转换为可执行软件的过程**。构建工具的作用在于自动化和简化这一过程，使得开发人员能够更加高效地进行软件构建、测试和部署。
@@ -26,7 +24,7 @@ Java项目的构建经历了三个时代：
 
 ![image-20240324213933631](https://whymechen.oss-cn-chengdu.aliyuncs.com/image/202403242139828.png)
 
-+++
+---
 
 Gradle 和 Maven 都是流行的构建工具，用于构建、管理和部署Java项目，它们有一些区别：
 

@@ -4,8 +4,6 @@ title: DevOps
 
 # DevOps
 
-# DevOps
-
 参考：
 
 * [The Convergence of DevOps - IT Revolution](https://itrevolution.com/articles/the-convergence-of-devops/)

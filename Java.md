@@ -2,8 +2,6 @@
 title: Java
 ---
 
-# Java
-
 # 简介
 
 Java：https://docs.oracle.com/en/java/index.html
@@ -5124,7 +5122,7 @@ public class JDBCTemplateDemo2 {
 * 继承java.servlet.GenericServlet类
 * 继承java.servlet.http.HttpServlet类
 
-+++
+---
 
 1. 创建javaEE项目
 

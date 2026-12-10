@@ -2,8 +2,6 @@
 title: Maven-SNAPSHOT
 ---
 
-# Maven-SNAPSHOT
-
 # Maven SNAPSHOT 完整笔记
 
 > 适用场景：本地仓库缓存、IDEA 依赖指向旧快照、离线构建、多仓库元数据排查。

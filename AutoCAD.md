@@ -2,8 +2,6 @@
 title: AutoCAD
 ---
 
-# AutoCAD
-
 # 界面与基本操作
 
 ## 界面
