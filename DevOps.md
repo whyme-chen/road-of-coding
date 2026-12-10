@@ -1,5 +1,11 @@
 ---
 title: DevOps
+category:
+  - 云原生与运维
+tag:
+  - DevOps
+  - CI/CD
+  - 运维
 ---
 
 # DevOps

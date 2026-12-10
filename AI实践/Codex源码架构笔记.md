@@ -1,5 +1,10 @@
 ---
 title: Codex源码架构笔记
+category:
+  - AI与数据
+tag:
+  - AI数据
+  - Codex源码架构笔记
 ---
 
 # Codex 源码架构笔记（详尽版）

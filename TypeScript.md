@@ -1,5 +1,10 @@
 ---
 title: TypeScript
+category:
+  - 编程语言
+tag:
+  - 编程语言
+  - TypeScript
 ---
 
 # TypeScript

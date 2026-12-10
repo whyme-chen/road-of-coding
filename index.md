@@ -1,6 +1,7 @@
 ---
 title: 首页
 icon: home
+permalink: /
 home: true
 layout: BlogHome # 博客主页布局（v2 新写法）
 # heroImage: home.jpg # logo

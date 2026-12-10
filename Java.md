@@ -1,5 +1,11 @@
 ---
 title: Java
+category:
+  - 编程语言
+tag:
+  - Java
+  - 后端
+  - 基础
 ---
 
 # 简介

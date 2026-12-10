@@ -1,5 +1,10 @@
 ---
 title: Favorite List
+category:
+  - 职业发展
+tag:
+  - 职业发展
+  - Favorite List
 ---
 
 # Favorite List

@@ -1,5 +1,10 @@
 ---
 title: Java实用开发
+category:
+  - 编程语言
+tag:
+  - 编程语言
+  - Java实用开发
 ---
 
 # 实用开发

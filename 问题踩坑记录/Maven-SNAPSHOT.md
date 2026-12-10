@@ -1,5 +1,10 @@
 ---
 title: Maven-SNAPSHOT
+category:
+  - 项目与实践
+tag:
+  - 项目实践
+  - Maven-SNAPSHOT
 ---
 
 # Maven SNAPSHOT 完整笔记

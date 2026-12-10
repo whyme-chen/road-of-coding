@@ -1,5 +1,10 @@
 ---
 title: AI
+category:
+  - AI与数据
+tag:
+  - AI数据
+  - AI
 ---
 
 # 基础通识

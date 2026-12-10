@@ -1,5 +1,10 @@
 ---
 title: Windows
+category:
+  - 云原生与运维
+tag:
+  - 云原生运维
+  - Windows
 ---
 
 # 使用&技巧

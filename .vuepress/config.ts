@@ -59,16 +59,40 @@ export default defineUserConfig({
     lastUpdated: false,
     contributors: false,
 
-    // 开启文章页右侧章节目录（TOC），覆盖 H1-H4
-    toc: {
-      levels: [1, 4],
-    },
+    // 开启文章页右侧章节目录（TOC）
+    // 注意：toc 只接受 boolean；标题深度由 headerDepth 控制
+    toc: true,
+    headerDepth: 6,
 
-    // 导航栏配置（链接填路由路径，不带 .md 后缀）
+    // 导航栏：按知识领域划分，替代原有的"文章/标签"入口
     navbar: [
       { text: "首页", link: "/", icon: "home" },
-      { text: "文章", link: "/article/", icon: "article" },
-      { text: "标签", link: "/tag/", icon: "tag" },
+      {
+        text: "技术栈",
+        icon: "code",
+        children: [
+          { text: "编程语言", link: "/category/编程语言/", icon: "code" },
+          { text: "框架与中间件", link: "/category/框架与中间件/", icon: "puzzle-piece" },
+          { text: "云原生与运维", link: "/category/云原生与运维/", icon: "server" },
+        ],
+      },
+      {
+        text: "计算机基础",
+        icon: "book-open",
+        children: [
+          { text: "计算机基础", link: "/category/计算机基础/", icon: "book" },
+          { text: "架构与设计", link: "/category/架构与设计/", icon: "drafting-compass" },
+        ],
+      },
+      {
+        text: "AI 与数据",
+        icon: "brain",
+        children: [
+          { text: "AI与数据", link: "/category/AI与数据/", icon: "microchip" },
+          { text: "项目与实践", link: "/category/项目与实践/", icon: "folder-open" },
+        ],
+      },
+      { text: "职业发展", link: "/category/职业发展/", icon: "briefcase" },
       { text: "关于", link: "/About.html", icon: "info" },
     ],
 
