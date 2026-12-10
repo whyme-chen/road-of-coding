@@ -1,5 +1,10 @@
 ---
 title: Kotlin
+category:
+  - 编程语言
+tag:
+  - 编程语言
+  - Kotlin
 ---
 
 # Kotlin

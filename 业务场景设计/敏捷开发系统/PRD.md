@@ -1,5 +1,10 @@
 ---
 title: PRD
+category:
+  - 架构与设计
+tag:
+  - 架构设计
+  - PRD
 ---
 
 # 修订记录

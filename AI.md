@@ -3,9 +3,10 @@ title: AI
 star: true # 收藏文章
 sticky: true # 置顶文章
 category:
-   - AI
+  - AI与数据
 tag:
-   - AI
+  - AI
+  - 基础通识
 ---
 
 # 基础通识

@@ -5,11 +5,9 @@ author: Whymechen
 date: 2026-02-08
 category:
   - 编程语言
-  - Java
-  - 后端开发
 tag:
   - Java
-  - 编程
+  - 后端
   - 学习笔记
 ---
 

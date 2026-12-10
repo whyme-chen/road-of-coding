@@ -1,5 +1,10 @@
 ---
 title: Redis
+category:
+  - 框架与中间件
+tag:
+  - 框架中间件
+  - Redis
 ---
 
 #  Redis

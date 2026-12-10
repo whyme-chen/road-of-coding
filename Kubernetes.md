@@ -1,5 +1,11 @@
 ---
 title: Kubernetes
+category:
+  - 云原生与运维
+tag:
+  - Kubernetes
+  - K8s
+  - 云原生
 ---
 
 # Kubernetes

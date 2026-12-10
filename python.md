@@ -1,5 +1,10 @@
 ---
 title: python
+category:
+  - 编程语言
+tag:
+  - 编程语言
+  - python
 ---
 
 # Python基础

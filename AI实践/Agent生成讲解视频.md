@@ -1,5 +1,10 @@
 ---
 title: Agent生成讲解视频
+category:
+  - AI与数据
+tag:
+  - AI数据
+  - Agent生成讲解视频
 ---
 
 # Agent生成讲解视频

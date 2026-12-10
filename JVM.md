@@ -1,5 +1,10 @@
 ---
 title: JVM
+category:
+  - 编程语言
+tag:
+  - 编程语言
+  - JVM
 ---
 
 # JVM简介

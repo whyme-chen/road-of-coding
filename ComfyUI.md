@@ -1,5 +1,10 @@
 ---
 title: ComfyUI
+category:
+  - AI与数据
+tag:
+  - AI数据
+  - ComfyUI
 ---
 
 # ComfyUI

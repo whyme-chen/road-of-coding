@@ -1,5 +1,10 @@
 ---
 title: Lua
+category:
+  - 编程语言
+tag:
+  - 编程语言
+  - Lua
 ---
 
 # Lua

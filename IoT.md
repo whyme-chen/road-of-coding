@@ -1,5 +1,10 @@
 ---
 title: IoT
+category:
+  - 架构与设计
+tag:
+  - 架构设计
+  - IoT
 ---
 
 # IOT

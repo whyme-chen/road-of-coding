@@ -1,5 +1,11 @@
 ---
 title: AI大模型
+category:
+  - AI与数据
+tag:
+  - AI
+  - 大模型
+  - LLM
 ---
 
 # 概述

@@ -1,5 +1,10 @@
 ---
 title: GraphQL
+category:
+  - 框架与中间件
+tag:
+  - 框架中间件
+  - GraphQL
 ---
 
 # GraphQL

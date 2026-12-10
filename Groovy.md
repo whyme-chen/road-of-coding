@@ -1,5 +1,10 @@
 ---
 title: Groovy
+category:
+  - 编程语言
+tag:
+  - 编程语言
+  - Groovy
 ---
 
 # Groovy

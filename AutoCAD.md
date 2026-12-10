@@ -1,5 +1,10 @@
 ---
 title: AutoCAD
+category:
+  - 架构与设计
+tag:
+  - 架构设计
+  - AutoCAD
 ---
 
 # 界面与基本操作
