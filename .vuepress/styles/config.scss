@@ -1,0 +1,10 @@
+// VuePress Hope Theme - 主题色与断点配置
+// 官方文档: https://theme-hope.vuejs.press/zh/config/style.html
+// 注意: 固定颜色(如主题色、断点)应在 config.scss 中设置
+
+// 核心主题色 - 蓝色
+$theme-color: #2563eb;
+
+// 桌面断点：默认是 1440px，导致 1400px 以下的窗口看不到右侧 TOC
+// 降到 1100px，让 common 笔记本宽度也能显示章节目录
+$pc: 1100px;
