@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve('.vuepress/dist-v2');
+const ROOT = path.resolve(process.env.DIST_DIR || '.vuepress/dist-v4');
 const PREFIX = '/road-of-coding/';
 const PORT = 8091;
 
