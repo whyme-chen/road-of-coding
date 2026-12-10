@@ -3,8 +3,6 @@ title: MongoDB
 ---
 
 # MongoDB
-
-# MongoDB
 参考：
 * [MongoDB](https://www.mongodb.com/)
 * [MongoDB 教程](https://www.runoob.com/mongodb/mongodb-tutorial.html)

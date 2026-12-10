@@ -4,8 +4,6 @@ title: ComfyUI
 
 # ComfyUI
 
-# ComfyUI
-
 官网：[Comfy - Professional Control of Visual AI](https://comfy.org/)
 
 模型下载
@@ -269,7 +267,7 @@ title: ComfyUI
 | VAE Decode               | 把潜空间结果解码成真实像素图                 | 一般不用改                                                   |
 | Save Image               | 保存结果到 `output` 目录                     | 设文件名前缀                                                 |
 
-+++
+---
 
 KSampler 参数说明：
 

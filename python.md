@@ -2,8 +2,6 @@
 title: python
 ---
 
-# python
-
 # Python基础
 
 官网：https://www.python.org/
@@ -1457,7 +1455,7 @@ __pycache__/
 - **PyCharm**：Settings → Project → Python Interpreter → Add → Existing → 指向 `.venv\Scripts\python.exe`。
 - **Jupyter**：如果想在 notebook 里用这个环境，先 `pip install ipykernel`，再 `python -m ipykernel install --user --name my-project`。
 
-+++
+---
 
 #### 常见误区对照表
 

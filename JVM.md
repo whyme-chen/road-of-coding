@@ -2,8 +2,6 @@
 title: JVM
 ---
 
-# JVM
-
 # JVM简介
 
 ## 简介

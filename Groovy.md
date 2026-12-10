@@ -4,8 +4,6 @@ title: Groovy
 
 # Groovy
 
-# Groovy
-
 官网：https://groovy-lang.org/
 
 参考：

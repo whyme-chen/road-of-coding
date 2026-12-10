@@ -4,8 +4,6 @@ title: Mybatis
 
 # Mybatis
 
-# Mybatis
-
 官网参考文档：
 
 * https://mybatis.org/mybatis-3/zh/getting-started.html

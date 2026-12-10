@@ -2,8 +2,6 @@
 title: Redis
 ---
 
-# Redis
-
 #  Redis
 
 学习参考：

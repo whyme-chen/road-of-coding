@@ -2,8 +2,6 @@
 title: AI大模型
 ---
 
-# AI大模型
-
 # 概述
 
 ## 前置知识
@@ -1021,7 +1019,7 @@ title: AI大模型
    * 熔断器（Circuit Breaker）：当错误连续发生时自动“断电”停止重试——就像家里电路短路时保险丝会自动跳闸，防止整个系统崩溃
    * 错误恢复机制：捕获异常、回滚到上一稳定状态、重试或交还给人类
 
-+++
+---
 
 > 以下是Harness 工程中三个独立但重要的主题：模型选型、编排模式、护栏与安全性。
 
@@ -2831,7 +2829,7 @@ datawhalechina系列：
 * [面向开发者的LLM入门课程](https://github.com/datawhalechina/llm-cookbook)
 * [GitHub - datawhalechina/Agent-Learning-Hub: AI Agent 学习路线与资料库收集 · GitHub](https://github.com/datawhalechina/Agent-Learning-Hub)
 
-+++
+---
 
 * [《动手学大模型》系列编程实践教程](https://github.com/Lordog/dive-into-llms)
 * [mlabonne/llm-course: Course to get into Large Language Models (LLMs) with roadmaps and Colab notebooks.](https://github.com/mlabonne/llm-course)

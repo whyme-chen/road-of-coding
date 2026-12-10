@@ -114,6 +114,10 @@ export default defineUserConfig({
         author: "Mister Hope",
         license: "MIT",
       },
+      // 启用 LaTeX 公式渲染（$$...$$ 与 $...$）
+      mdEnhance: {
+        katex: true,
+      },
       components: {
         components: [
         ]

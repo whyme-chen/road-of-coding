@@ -4,8 +4,6 @@ title: Lua
 
 # Lua
 
-# Lua
-
 参考：
 
 * [Lua编程完整指南](https://pengcunfu.github.io/lua-docs/)
