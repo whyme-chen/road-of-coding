@@ -4,3 +4,14 @@
 .site-name {
     color: var(--c-brand) !important;
 }
+
+/* 章节目录（TOC）：主题默认仅在 >=1440px 显示，
+   这里放宽到 >=1100px，让常见笔记本宽度也能看到右侧目录 */
+@media (min-width: 1100px) {
+    .has-toc #toc {
+        display: block;
+    }
+    .theme-container.has-toc .page {
+        padding-right: 16rem;
+    }
+}
