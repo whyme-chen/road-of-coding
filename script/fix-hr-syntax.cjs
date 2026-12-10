@@ -20,11 +20,11 @@ function processFile(file) {
 
   const out = lines.map((raw) => {
     const line = raw.replace(/\r$/, '');
-    // 整行是 +++（可能带空格），且不在代码块内由调用方保证（+++ 本身不会在代码块外误用）
-    if (/^\+\+\+\s*$/.test(line)) {
+    // 整行是 +++（允许前导空格），转为标准分割线 ---
+    // 缩进的 +++ 去掉缩进，确保被识别为 hr 而非段落文本
+    if (/^\s*\+\+\+\s*$/.test(line)) {
       changed++;
-      // 保留原有换行风格
-      return raw.startsWith('+++') && raw.endsWith('\r') ? '---\r' : '---';
+      return raw.endsWith('\r') ? '---\r' : '---';
     }
     return raw;
   });
