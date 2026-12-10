@@ -48,6 +48,9 @@ export default defineUserConfig({
     '!diagram/**',       // 排除图表目录
     '!code-source/**',   // 排除代码源码目录
     '!**/*.assets/**',   // 排除图片资源目录
+    '!**/dist*/**',      // 排除所有构建产物目录（dist、dist-v2 等）
+    '!**/.temp*/**',     // 排除所有临时目录
+    '!**/.cache*/**',    // 排除所有缓存目录
   ],
 
   // 主题配置
