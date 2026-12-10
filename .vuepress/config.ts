@@ -15,6 +15,14 @@ export default defineUserConfig({
   ],
   public: "./.vuepress/public",
 
+  // 为目录页(catalog)提供标题元信息，避免子条目显示 Unknown
+  extendsPage: (page) => {
+    page.routeMeta = {
+      ...page.routeMeta,
+      title: page.title,
+    };
+  },
+
   // 将 assets/xxx 这类非标准相对路径按相对路径处理，避免被误判为别名
   markdown: {
     assets: {
@@ -30,7 +38,7 @@ export default defineUserConfig({
     '!.vuepress',
     '!node_modules',
     // === 排除非站点内容 ===
-    '!README.md',        // 仓库说明文件，避免与首页 index.md 路由冲突
+    '!/README.md',       // 只排除根目录 README.md（避免与首页路由冲突），子目录 README.md 作为目录页保留
     '!script/**',        // 排除 script 目录
     '!.vuepress/**',     // 排除 .vuepress 配置目录
     '!.obsidian/**',     // 排除 Obsidian 配置目录
@@ -90,6 +98,10 @@ export default defineUserConfig({
     darkmode: "auto",
     plugins: {
       blog: true,
+      // 排除部分目录的自动生成目录页（改由手动 README.md 提供，避免 Unknown 条目）
+      autoCatalog: {
+        exclude: [/^\/interview\/$/, /^\/业务场景设计\/$/],
+      },
       // comment: {
       //   provider: "Giscus",
       //   repo: "whyme-chen/blog",
