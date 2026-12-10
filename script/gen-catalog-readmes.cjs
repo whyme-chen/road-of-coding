@@ -12,7 +12,7 @@ const dirs = [
 
 for (const { dir, title, exclude } of dirs) {
   const files = fs.readdirSync(dir)
-    .filter(f => f.endsWith('.md') && f !== 'README.md' && !exclude.includes(f.replace('.md', '')))
+    .filter(f => f.endsWith('.md') && f !== 'README.md' && f !== '目录.md' && !exclude.includes(f.replace('.md', '')))
     .sort((a, b) => a.localeCompare(b, 'zh-CN'));
 
   const links = files.map(f => {
@@ -21,8 +21,8 @@ for (const { dir, title, exclude } of dirs) {
     return `- [${name}](./${name}.md)`;
   }).join('\n');
 
-  const content = `---\ntitle: ${title}\narticle: false\n---\n\n# ${title}\n\n${links}\n`;
-  const out = path.join(dir, 'README.md');
+  const content = `---\ntitle: ${title}\npermalink: /${dir}/\narticle: false\n---\n\n# ${title}\n\n${links}\n`;
+  const out = path.join(dir, '目录.md');
   fs.writeFileSync(out, content, 'utf8');
   console.log(`生成 ${out} (${files.length} 篇)`);
 }

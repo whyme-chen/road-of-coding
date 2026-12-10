@@ -38,7 +38,7 @@ export default defineUserConfig({
     '!.vuepress',
     '!node_modules',
     // === 排除非站点内容 ===
-    '!/README.md',       // 只排除根目录 README.md（避免与首页路由冲突），子目录 README.md 作为目录页保留
+    '!README.md',        // 排除所有 README.md：根目录的会抢占首页路由，子目录目录页改用 目录.md
     '!script/**',        // 排除 script 目录
     '!.vuepress/**',     // 排除 .vuepress 配置目录
     '!.obsidian/**',     // 排除 Obsidian 配置目录
@@ -122,7 +122,7 @@ export default defineUserConfig({
     darkmode: "auto",
     plugins: {
       blog: true,
-      // 排除部分目录的自动生成目录页（改由手动 README.md 提供，避免 Unknown 条目）
+      // 排除部分目录的自动生成目录页（改由手动 目录.md 提供，避免 Unknown 条目）
       autoCatalog: {
         exclude: [/^\/interview\/$/, /^\/业务场景设计\/$/],
       },
